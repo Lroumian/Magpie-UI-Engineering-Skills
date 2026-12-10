@@ -44,6 +44,8 @@ Claude Code 2.1.275+ 也可在工具内使用 `/plugin install magpie-ui-enginee
 
 ## 证据与验证
 
+- [有 / 无 Skills 对照协议](benchmarks/PROTOCOL.md)定义两个任务；`python benchmarks/smoke.py` 可在已安装 Node.js Playwright 的环境验证评测能否抓住已知缺陷。
+
 - 每个专项技能将 **源码事实 / 可迁移推论 / 独立改进** 分开，引用固定 Git 提交与行号。
 - `python tests/check_pack.py` 检查技能；`python tests/install_test.py` 检查安装边界。[更多复现方式](docs/INSTALL.md#开发者复验)。
 - 参考 [yetone/magpie](https://github.com/yetone/magpie)（[MIT](https://github.com/yetone/magpie/blob/7a221222aba91424976620debf5dfd2fc5acce59/LICENSE)）。独立项目，不打包上游应用代码、字体或品牌素材。

@@ -1,11 +1,11 @@
 const {chromium}=require('playwright');
-const {join}=require('node:path'), {pathToFileURL}=require('node:url'), assert=require('node:assert/strict');
+const {join,resolve}=require('node:path'), {pathToFileURL}=require('node:url'), assert=require('node:assert/strict');
 (async()=>{
  const browser=await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox']});
  try{
   const page=await browser.newPage({viewport:{width:900,height:550}});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(pathToFileURL(join(__dirname,'../examples/anchored-overlay.html')).href);
+  await page.goto(pathToFileURL(resolve(process.env.OVERLAY_FIXTURE || join(__dirname,'../examples/anchored-overlay.html'))).href);
   const out=await page.evaluate(async()=>{
    const panel=document.getElementById('overlay'), opener=document.getElementById('source');
    const box=el=>{const b=el.getBoundingClientRect();return [b.x,b.y,b.width,b.height];};
