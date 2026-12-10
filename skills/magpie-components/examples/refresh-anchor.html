@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery log · Stable refresh</title>
+<style>
+  :root {
+    color-scheme: dark; font: 1rem/1.5 system-ui, 'DejaVu Sans', sans-serif;
+    --bg: #101827; --card: #182338; --line: #536485; --ink: #f0f4ff;
+    --muted: #becbe4; --accent: #c6d0ff;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); padding: clamp(.65rem, 3vw, 2rem); }
+  main { max-inline-size: 44rem; margin-inline: auto; }
+  h1 { font-size: clamp(1.55rem, 4vw, 2.2rem); margin: 0; }
+  p { margin: .3rem 0 .75rem; color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+  button {
+    min-block-size: 44px; border: 1px solid var(--line); border-radius: .55rem;
+    padding: .4rem .65rem; font: inherit; background: var(--card); color: var(--ink);
+  }
+  button[aria-disabled="true"] { color: var(--muted); border-style: dashed; }
+  label { display: flex; align-items: center; gap: .45rem; margin-block: .45rem 0; min-block-size: 44px; }
+  #status { min-block-size: 3rem; margin-block: .2rem; }
+  #viewport {
+    block-size: min(48vh, 23rem); overflow-y: auto; overscroll-behavior-y: contain;
+    overflow-anchor: none; /* Only this demo viewport owns its own correction. */
+    scroll-behavior: auto; border: 1px solid var(--line);
+    border-radius: .8rem; background: var(--card);
+  }
+  ol { margin: 0; padding: 0; list-style: none; }
+  li { padding: .65rem .8rem; border-block-end: 1px solid var(--line); overflow-wrap: anywhere; }
+  li small { display: block; color: var(--muted); }
+  li strong { color: var(--accent); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Delivery activity</h1>
+  <p>Stage a batch, scroll to a different event, then apply it. The row you are reading should stay put.</p>
+  <div class="actions">
+    <button id="stage" type="button">Stage incoming events</button>
+    <button id="apply" type="button" aria-disabled="true">Apply update</button>
+  </div>
+  <label><input id="drop" type="checkbox"> Remove first visible event when staging</label>
+  <p id="status" role="status">Showing 44 events.</p>
+  <section id="viewport" aria-label="Activity log" tabindex="0"></section>
+</main>
+<script>
+  const view = document.querySelector('#viewport');
+  const apply = document.querySelector('#apply');
+  const status = document.querySelector('#status');
+  let rows = Array.from({ length: 44 }, (_, index) => String(6020 - index));
+  let next = 6021;
+  let pending = null;
+
+  function draw(values) {
+    const list = document.createElement('ol');
+    list.id = 'event-list';
+    list.setAttribute('role', 'list'); // Retain list semantics when visual markers are hidden.
+    const byId = new Map();
+    for (const id of values) {
+      const row = document.createElement('li');
+      const title = document.createElement('strong');
+      const subtitle = document.createElement('small');
+      row.dataset.row = id;
+      title.textContent = 'Delivery event #' + id;
+      subtitle.textContent = Number(id) % 3 === 0
+        ? 'Provider acknowledged the request after a scheduled retry. Delivery appears in the daily report.'
+        : 'Delivery acknowledged.';
+      row.append(title, subtitle);
+      list.append(row);
+      byId.set(id, row);
+    }
+    return { list, byId };
+  }
+
+  const viewportTop = () => view.getBoundingClientRect().top + view.clientTop;
+
+  function visibleOffsets() {
+    const top = viewportTop();
+    const bottom = top + view.clientHeight;
+    return Array.from(view.querySelectorAll('[data-row]')).flatMap(row => {
+      const rect = row.getBoundingClientRect();
+      return rect.bottom > top && rect.top < bottom ? [{ id: row.dataset.row, y: rect.top - top }] : [];
+    });
+  }
+
+  document.querySelector('#stage').addEventListener('click', () => {
+    const added = [String(next + 2), String(next + 1), String(next)];
+    next += 3;
+    const drop = document.querySelector('#drop').checked ? visibleOffsets()[0]?.id : null;
+    pending = [...added, ...rows.filter(id => id !== drop)];
+    apply.setAttribute('aria-disabled', 'false');
+    status.textContent = 'Three new events are staged. You can keep scrolling.';
+  });
+
+  apply.addEventListener('click', () => {
+    if (!pending) return;
+    const rendered = draw(pending);
+    // Read the currently visible rows, not the coordinates at request time.
+    const previousTop = view.scrollTop;
+    const anchor = visibleOffsets().find(candidate => rendered.byId.has(candidate.id));
+    rows = pending;
+    pending = null;
+    view.replaceChildren(rendered.list);
+    // One instant correction in the same task; nothing competes with later input.
+    if (anchor) {
+      const y = rendered.byId.get(anchor.id).getBoundingClientRect().top - viewportTop();
+      view.scrollTop += y - anchor.y;
+    } else {
+      view.scrollTop = previousTop; // Browser clamps if the replacement is shorter.
+    }
+    apply.setAttribute('aria-disabled', 'true');
+    status.textContent = 'Update applied. Showing ' + rows.length + ' events.';
+  });
+
+  view.replaceChildren(draw(rows).list);
+</script>
+</body>
+</html>

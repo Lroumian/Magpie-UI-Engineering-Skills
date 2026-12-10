@@ -52,6 +52,8 @@ Claude Code 2.1.275+ 也可在工具内使用 `/plugin install magpie-ui-enginee
 
 [触屏就地帮助](skills/magpie-components/examples/touch-help.html)不依赖悬停或 JavaScript；点开帮助不覆盖表单，也不丢草稿。
 
+[列表刷新不跳行](skills/magpie-components/examples/refresh-anchor.html)演示有新事件插到前面时，留住你现在读的那一行；刷新后滚轮仍由浏览器接管。
+
 下载仓库后用浏览器打开 [可反转面板](skills/magpie-motion/examples/reversible-panel.html) 或 [工单收件箱](examples/triage.html)。GIF 展示的是本仓库原创实现，不是 Magpie 应用截图。
 
 ## 证据与验证

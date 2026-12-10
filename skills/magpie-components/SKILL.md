@@ -34,6 +34,10 @@ description: Use when implementing or refactoring UI controls, dialogs, account 
 
 只用气泡补充短说明；必要信息直接显示。鼠标稍等，键盘可见焦点立即显示，不移焦。允许指针进入气泡阅读，Escape 后同一轮悬停或焦点不立即重开。实现前看 [提示气泡规则与双引擎验收](references/tooltip.md)。
 
+## 列表重建时的阅读位置
+
+能按稳定 ID 就地更新时不重建。必须重建时，在提交前读取用户**此刻**可见行 ID 与偏移，提交后在绘制前校正一次；不得用请求发出时的坐标拉回用户。参阅 [重绘锚定协议与回归](references/refresh-anchor.md)。
+
 ## 就地帮助与触屏
 
 必要信息直接显示。需要详细说明、链接或与表单同时保留时，增加有文字的原生折叠入口。原生折叠不移焦、不截获全局 Escape；展开后内容参与文档布局，关闭后链接不能出现在 Tab 路径。不要凭设备检测切换语义。读 [触屏帮助的规则与双引擎验收](references/touch-help.md)。

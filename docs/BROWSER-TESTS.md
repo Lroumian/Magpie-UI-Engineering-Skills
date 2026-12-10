@@ -35,3 +35,11 @@ node skills/magpie-components/tests/touch-help.cjs chromium webkit
 ```
 
 两引擎以 320×520 仿真触屏确认 `touchend.isTrusted`、开合、44px 目标、正文不横滚、触碰别处保留状态与草稿。Chromium 140.0.7339.0 报一个触点；Playwright WebKit 26.5 报零个，但浏览器确实派发可信触摸事件。另以禁用 JS 的桌面上下文验证键盘操作与关闭后 Tab 路径。不等同于实机 iOS/Android 或读屏验收。
+
+## 列表重绘与滚动锚定
+
+```sh
+node skills/magpie-components/tests/refresh-anchor.cjs chromium webkit
+```
+
+Chromium 140.0.7339.0 / WebKit 26.5 在 320 和 900 CSS px 验证：列表内部 DOM 确实被替换，行锚点相对位置误差 ≤2 CSS px；准备刷新后的真实滚轮改写当前读取行；提交后的滚轮仍能向下；锚点删除后保留同屏后继位置。样例固定外层容器，未覆盖更换交互行焦点、触摸惯性或嵌套滚动。
