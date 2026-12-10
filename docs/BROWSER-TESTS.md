@@ -94,3 +94,11 @@ node skills/magpie-interaction/tests/copy-recovery.cjs chromium webkit
 ```
 
 两引擎各在 320/960 CSS px 验证键盘选取内容、模拟剪贴板成功/拒绝/缺失、未决去重与换值后的过时回执。不写入真实系统剪贴板。
+
+## 随设置变化的紧凑图解
+
+```sh
+node skills/magpie-layout/tests/policy-preview.cjs chromium webkit
+```
+
+两引擎在 320/960 CSS px 验证英德文及桌面压窄容器，另用 Chromium 模拟强制颜色。比较选择后的实际文本归属、边界、键盘焦点与不适用时隐藏。

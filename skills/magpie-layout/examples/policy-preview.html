@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dispatch desk · Policy preview</title>
+<style>
+  :root { color-scheme:light dark; font-family:"DejaVu Sans",system-ui,sans-serif; --page:light-dark(#edf2fb,#151e2d); --text:light-dark(#182742,#edf4ff); --muted:light-dark(#405372,#b8c8e2); --border:light-dark(#adbdd7,#50637d); --accent:light-dark(#21519b,#a6c8ff); --paper:Canvas; --chip-bg:light-dark(#e4edfd,#293a58); --chip-ink:light-dark(#173e7b,#d6e4ff); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--text); }
+  main { max-inline-size:55rem; margin:2rem auto; padding-inline:1rem; }
+  h1 { overflow-wrap:anywhere; margin:.25rem 0; font-size:clamp(1.5rem,5vw,2.5rem); line-height:1.2; }
+  p { line-height:1.5; }
+  .kicker { color:var(--muted); margin:0; font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; }
+  fieldset,figure { min-inline-size:0; background:var(--paper); border:1px solid var(--border); border-radius:.9rem; padding:1rem; margin:1.15rem 0; }
+  legend,figcaption { font-weight:750; overflow-wrap:anywhere; }
+  label { display:flex; align-items:flex-start; gap:.55rem; min-block-size:2rem; padding:.35rem 0; }
+  label input { flex:none; margin:.21rem .2rem 0 0; accent-color:var(--accent); }
+  label:focus-within { outline:2px solid var(--accent); outline-offset:3px; border-radius:.35rem; }
+  .summary { color:var(--muted); }
+  .diagram { display:grid; gap:.7rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); margin-top:.75rem; }
+  .batch { min-inline-size:0; border:1px solid var(--border); border-radius:.75rem; padding:.75rem; }
+  .batch h2 { overflow-wrap:anywhere; font-size:1rem; margin:0; }
+  .batch ol { margin-block:.2rem 0; padding-inline-start:1.25rem; }
+  .batch li { padding-block:.45rem; }
+  .batch li + li { border-block-start:1px solid var(--border); }
+  .task { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.35rem .75rem; }
+  .step,.worker { min-inline-size:0; max-inline-size:100%; overflow-wrap:anywhere; }
+  .worker { display:inline-block; padding:.16rem .48rem; border:1px solid currentColor; border-radius:.55rem; background:var(--chip-bg); color:var(--chip-ink); font-size:.82rem; font-weight:750; }
+  .worker[data-team="south"] { --chip-bg:light-dark(#d8f2eb,#263e40); --chip-ink:light-dark(#155845,#abe0d0); }
+  @media (forced-colors: active) { .worker { border-color:CanvasText; } label:focus-within { outline-color:Highlight; } }
+</style>
+<main>
+  <p class="kicker" data-text="kicker"></p>
+  <h1 data-text="heading"></h1>
+  <p data-text="intro"></p>
+  <fieldset>
+    <legend data-text="legend"></legend>
+    <label><input type="radio" name="policy" value="batch" checked><span data-text="batch"></span></label>
+    <label><input type="radio" name="policy" value="task"><span data-text="task"></span></label>
+    <label><input type="radio" name="policy" value="manual"><span data-text="manual"></span></label>
+  </fieldset>
+  <p id="summary" class="summary" role="status"></p>
+  <figure aria-labelledby="caption" id="preview">
+    <figcaption id="caption" data-text="preview"></figcaption>
+    <div class="diagram" id="diagram"></div>
+  </figure>
+</main>
+<script>
+  const messages = {
+    en: {
+      kicker:'Dispatch desk / Settings', heading:'Work assignment', intro:'Choose what moves between teams. The preview uses fictional work; it does not change any real assignment.',
+      legend:'Assignment rule', batch:'Keep each batch together', task:'Alternate teams after each task', manual:'Assign work manually',
+      preview:'Assignment preview', titles:['Batch 01 · Warehouse', 'Batch 02 · Returns'], steps:['Check shipment', 'Review documents', 'Confirm completion'],
+      teams:{north:'Team North',south:'Team South'}, explain:{batch:'The team changes after the whole batch.',task:'The team changes after each task, even within a batch.',manual:'Work is assigned manually. There is no automatic preview.'},
+    },
+    de: {
+      kicker:'Leitstand / Einstellungen', heading:'Aufgabenverteilung', intro:'Wählen Sie, wann das zuständige Team wechselt. Die Vorschau enthält fiktive Aufgaben und ändert keine echten Zuweisungen.',
+      legend:'Zuweisungsregel', batch:'Alle Aufgaben eines Arbeitsblocks zusammenhalten', task:'Nach jedem Arbeitsschritt das zuständige Team wechseln', manual:'Aufgaben manuell zuweisen',
+      preview:'Vorschau der Aufgabenverteilung', titles:['Arbeitsblock 01 · Lagerabwicklung','Arbeitsblock 02 · Rücksendungsbearbeitung'], steps:['Versandinformationen prüfen','Auftragsdokumentation überprüfen','Abschlussbestätigung erfassen'],
+      teams:{north:'Team Nord',south:'Team Süd'}, explain:{batch:'Das zuständige Team wechselt erst nach dem gesamten Arbeitsblock.',task:'Das zuständige Team wechselt nach jeder Aufgabe, auch innerhalb eines Arbeitsblocks.',manual:'Aufgaben werden manuell zugewiesen. Es gibt keine automatische Vorschau.'},
+    },
+  };
+  const lang = new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : 'en';
+  const msg = messages[lang];
+  document.documentElement.lang = lang;
+  document.title = msg.heading + ' · ' + msg.kicker;
+  const get = id => document.getElementById(id);
+  document.querySelectorAll('[data-text]').forEach(el => { el.textContent = msg[el.dataset.text]; });
+  const box = get('diagram'), badge = [];
+  function node(tag, className, text) {
+    const el = document.createElement(tag);
+    el.className = className;
+    if (text) el.textContent = text;
+    return el;
+  }
+  msg.titles.forEach(title => {
+    const batch = node('div','batch'), list = node('ol','steps');
+    batch.append(node('h2','batch-title',title),list);
+    msg.steps.forEach(step => {
+      const li = node('li','item'), row = node('div','task'), worker = node('span','worker');
+      row.append(node('span','step',step),worker);
+      li.append(row);
+      list.append(li);
+      badge.push(worker);
+    });
+    box.append(batch);
+  });
+  function render(policy) {
+    get('summary').textContent = msg.explain[policy];
+    get('preview').hidden = policy === 'manual';
+    if (policy === 'manual') return;
+    badge.forEach((el, i) => {
+      const index = policy === 'batch' ? Math.floor(i / msg.steps.length) : i;
+      const team = index % 2 ? 'south' : 'north';
+      el.dataset.team = team;
+      el.textContent = msg.teams[team];
+    });
+  }
+  document.querySelector('fieldset').addEventListener('change', event => render(event.target.value));
+  render('batch');
+</script>
+</html>
