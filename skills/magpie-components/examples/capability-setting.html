@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archive profiles · Capability settings</title>
+<style>
+  :root { color-scheme: light dark; font: 1rem/1.55 system-ui, "Segoe UI", Arial, "DejaVu Sans", sans-serif; --accent: light-dark(#244f96, #a6c8ff); --subtle: light-dark(#4b5568, #bac5d6); --line: light-dark(#b7c3d8, #4d5c70); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: light-dark(#f2f5fa, #151c28); color: light-dark(#17253b, #edf2fb); }
+  main { max-width: 40rem; margin: 2rem auto; padding-inline: 1rem; }
+  h1 { font-size: clamp(1.45rem, 5vw, 2rem); margin: .1rem 0; }
+  h2 { font-size: 1rem; margin: 0; }
+  p { margin: .35rem 0; }
+  form { padding: 1rem; margin-block: 1rem; background: Canvas; color: CanvasText; border: 1px solid var(--line); border-radius: .9rem; }
+  label { display: block; font-weight: 620; }
+  select, button { font: inherit; min-height: 2.75rem; border: 1px solid var(--line); border-radius: .5rem; padding: .35rem .65rem; }
+  select { display: block; width: 100%; margin-block: .35rem; }
+  button { color: Canvas; background: var(--accent); font-weight: 700; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  details { border-block: 1px solid var(--line); margin-block: 1rem; padding-block: .45rem; }
+  summary { cursor: pointer; padding-block: .45rem; font-weight: 650; }
+  #metadata { padding-block: .45rem .85rem; }
+  .check { display: flex; gap: .55rem; align-items: center; min-height: 2.75rem; }
+  .check input { accent-color: var(--accent); margin: 0; }
+  .muted { color: var(--subtle); font-size: .875rem; }
+  pre { padding: .75rem; border: 1px solid var(--line); border-radius: .5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+<main>
+  <p class="muted">WORKSPACE / STORAGE</p>
+  <h1>Archive profiles</h1>
+  <p class="muted">Set what export archives include. The workspace default for detailed metadata is on.</p>
+  <form id="settings">
+    <label for="profile">Archive profile</label>
+    <select id="profile">
+      <option value="standard">Standard archive</option>
+      <option value="legacy">Legacy archive</option>
+    </select>
+    <details>
+      <summary>Advanced</summary>
+      <div id="metadata">
+        <label for="mode">Detailed metadata</label>
+        <select id="mode" aria-describedby="policy-note">
+          <option value="inherit">Use workspace default</option>
+          <option value="on">On for this profile</option>
+          <option value="off">Off for this profile</option>
+        </select>
+        <p class="muted" id="policy-note">Include additional file properties and archive diagnostics.</p>
+      </div>
+      <p class="muted" id="unavailable" hidden>Detailed metadata is not supported by Legacy archive.</p>
+      <label class="check"><input id="verify" type="checkbox"> Verify checksum</label>
+    </details>
+    <button>Save changes</button>
+    <p role="status" id="state" class="muted"></p>
+  </form>
+  <section aria-labelledby="request-label">
+    <h2 id="request-label">Last simulated PATCH</h2>
+    <pre id="payload">No request yet</pre>
+    <p class="muted">This demo runs offline; nothing is sent or stored after reload.</p>
+  </section>
+</main>
+<script>
+  const get = id => document.getElementById(id);
+  const profile = get('profile'), mode = get('mode'), verify = get('verify');
+  const capabilities = { standard: { detailedMetadata: true }, legacy: { detailedMetadata: false } };
+  // Legacy keeps a stale override, as may happen after a backend migration.
+  const saved = { standard: { verifyChecksum: true }, legacy: { detailedMetadata: true, verifyChecksum: true } };
+  const drafts = {
+    standard: { mode: 'inherit', verifyChecksum: true },
+    legacy: { mode: 'on', verifyChecksum: true },
+  };
+  const supportsMetadata = () => capabilities[profile.value].detailedMetadata;
+  const modeOf = value => value === undefined ? 'inherit' : value ? 'on' : 'off';
+  function render(prefix = 'Current policy') {
+    const id = profile.value, supported = supportsMetadata();
+    get('metadata').hidden = !supported;
+    mode.disabled = !supported;
+    mode.value = drafts[id].mode;
+    get('unavailable').hidden = supported;
+    verify.checked = drafts[id].verifyChecksum;
+    const current = modeOf(saved[id].detailedMetadata);
+    const label = { inherit: 'Workspace default (on)', on: 'On for this profile', off: 'Off for this profile' }[current];
+    get('state').textContent = prefix + ' · ' + (supported ? label : 'Not supported by this profile');
+  }
+  profile.addEventListener('change', () => render());
+  mode.addEventListener('change', () => { drafts[profile.value].mode = mode.value; });
+  verify.addEventListener('change', () => { drafts[profile.value].verifyChecksum = verify.checked; });
+  get('settings').addEventListener('submit', event => {
+    event.preventDefault();
+    const id = profile.value, previous = saved[id], draft = drafts[id];
+    const patch = {};
+    if (supportsMetadata() && draft.mode !== modeOf(previous.detailedMetadata)) {
+      patch.detailedMetadata = draft.mode === 'inherit' ? null : draft.mode === 'on';
+    }
+    if (draft.verifyChecksum !== previous.verifyChecksum) patch.verifyChecksum = draft.verifyChecksum;
+    get('payload').textContent = JSON.stringify(patch, null, 2);
+    // Independent example contract: omission preserves, null clears, booleans override.
+    if (Object.hasOwn(patch, 'detailedMetadata')) {
+      if (patch.detailedMetadata === null) delete previous.detailedMetadata;
+      else previous.detailedMetadata = patch.detailedMetadata;
+    }
+    if (Object.hasOwn(patch, 'verifyChecksum')) previous.verifyChecksum = patch.verifyChecksum;
+    render(Object.keys(patch).length ? 'Saved' : 'No changes');
+  });
+  render();
+</script>
+</html>

@@ -78,3 +78,11 @@ node skills/magpie-components/tests/save-verify.cjs chromium webkit
 ```
 
 两引擎在 320/960 CSS px 用受控页面时钟验证「保存成功、验证超时」、不重复写入的重验、保存拒绝、晚到旧响应和键盘留焦。夹具没有网络和持久化，不能视为真实连通性或端口测试。
+
+## 高级设置的能力与覆盖值
+
+```sh
+node skills/magpie-components/tests/capability-setting.cjs chromium webkit
+```
+
+两引擎各在 320/960 CSS px 断言关闭、开启、无改动省略、不支持省略、明确恢复继承及相邻字段保存。检查隐藏项不占用 Tab 顺序；测试离线 PATCH 模型，不是 Magpie 后端验证。

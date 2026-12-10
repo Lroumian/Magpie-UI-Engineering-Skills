@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.18
+# 覆盖状态 / v0.2.19
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -7,7 +7,7 @@
 | 设计系统 | 主应用样式、语义变量、主题对比度与客户端图标降级 | 逐类字号与密度、插件各主题 |
 | 动效 | 主 GUI 与插件过渡、运行中减动效、浮层重排、非线性反转、折叠同步高度、轻量折叠与滚动接管；[Chromium/WebKit 回归矩阵](BROWSER-TESTS.md) | 真实宿主的帧率、原生窗口与长列表；[长表单 Chromium 压测基线](../benchmarks/DISCLOSURE-PERF.md)已建立 |
 | 交互 | 键盘、IME、焦点、点击与反馈的代表路径 | 触摸、跨屏与拖拽替代方案深测 |
-| 组件 | 异步保存与验证、模型选择、排序列表/表格、稳态刷新、显示名与筛选口径、响应竞态与重建列表滚动锚定、高级设置折叠、错误显露、提示气泡与 320 CSS px 仿真触摸就地帮助 | 实机触摸与读屏、输入错误、虚拟列表完整矩阵 |
+| 组件 | 能力与配置值分离、异步保存与验证、模型选择、排序列表/表格、稳态刷新、显示名与筛选口径、响应竞态与重建列表滚动锚定、高级设置折叠、错误显露、提示气泡与 320 CSS px 仿真触摸就地帮助 | 实机触摸与读屏、输入错误、虚拟列表完整矩阵 |
 | 布局 | 桌面/窄屏的样式及滚动边界、编辑区能力降级 | 宿主插件壳和原生平台差异 |
 | 工程评审 | 复用状态、加载失败与负例、视觉与键盘测试规程；[有无技能盲测计划与产物复跑](../benchmarks/PROTOCOL.md) | 真实项目 A/B 任务表现、Firefox、原生 WebView |
 | 宿主 | 标准 SKILL.md；Codex、Claude Code、OpenCode 均确认 7 个；Magpie 项目分发后实际在 Codex 发现全部 | Windows 原生、四工具自动调用及生成基准 |
@@ -48,3 +48,5 @@ v0.2.16 复核上游 [3d47e7a](https://github.com/yetone/magpie/commit/3d47e7a12
 v0.2.17 复核上游 [cf2ca6c](https://github.com/yetone/magpie/commit/cf2ca6c79305f4847d99540b738618873de55e59)（新增四提交，GUI 含远程配置探测结果），fork 仍为 `7a22122`。沿用固定 `b69d71c` 的 Usage 筛选证据；下一批审计已保存但连通性未通过时的表单提示，分开存储回执和探测结果。
 
 v0.2.18 复核上游 [b25360f](https://github.com/yetone/magpie/commit/b25360fef8a760c24e7ce640bd8254fbb470a097)（新增九提交，GUI 含按供应商能力显示的高级选项），fork 仍为 `7a22122`。保存警告锁定 `cf2ca6c`；下一批检查高级配置只在支持时出现，以及显式关闭、未配置和不支持三者如何提交。
+
+v0.2.19 复核上游 [d9da968](https://github.com/yetone/magpie/commit/d9da968b789ca9e314fca4aacb943602f96f7143)（两个提交，GUI 涉及复制降级和登录说明）；fork 仍为 `7a22122`。能力门控固定审计 `b25360f`，继承和清除是独立示例；下一批审计自动复制失败时的手动路径。
