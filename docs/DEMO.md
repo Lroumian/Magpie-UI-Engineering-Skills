@@ -1,0 +1,37 @@
+# 示例展厅
+
+每个演示都是本仓库的原创离线 HTML，不含 Magpie 应用代码。先下载或克隆本仓库，再用浏览器打开对应的本地文件。GitHub 的文件链接用于看源码，不是已部署的演示。无需安装 Skill、启动服务或调用模型。
+
+在仓库目录的 Windows PowerShell 中试其中一个：
+
+```powershell
+Start-Process (Resolve-Path 'skills/magpie-layout/examples/policy-preview.html').Path
+```
+
+不使用终端也可以：在解压后的目录找到对应的 `.html`，双击用默认浏览器打开。
+
+## 动效与布局
+
+| 试什么 | 怎么试 |
+|---|---|
+| [可反转面板](../skills/magpie-motion/examples/reversible-panel.html) | 还没开完就关，再打开；画面从当前状态继续。 |
+| [设置规则预览](../skills/magpie-layout/examples/policy-preview.html) | Tab 到规则组，按方向键切换；只有变化项有微反馈。把浏览器缩窄，或在本地文件 URL 后加 `?lang=de` 看长文案。 |
+| [归档设置浮层](../skills/magpie-motion/examples/disclosure-shell.html) | 对比双层高度动画和 **Light: arrow only**；快速往返开合检查中断。 |
+| [缓动浮层与减动效](../skills/magpie-motion/examples/anchored-overlay.html) | 在非线性进退过程中反向，或开启减少动效，观察立即落定。 |
+| [滚动接管](../skills/magpie-motion/examples/scroll-handoff.html) | 向下滚后打开筛选，再用滚轮接管回顶。 |
+| [嵌套滚动](../skills/magpie-layout/examples/nested-scroll.html) | 对比预览到底后是否把后续滚动交给外层。 |
+
+## 组件与交互
+
+| 试什么 | 怎么试 |
+|---|---|
+| [高级设置折叠](../skills/magpie-components/examples/advanced-disclosure.html) | 触发折叠区里的校验错误，检查展开、聚焦与保留草稿。 |
+| [提示气泡](../skills/magpie-components/examples/tooltip.html) / [触屏帮助](../skills/magpie-components/examples/touch-help.html) | 用指针、Tab 和 Escape 比较；必要说明不依赖悬停。 |
+| [列表刷新不跳行](../skills/magpie-components/examples/refresh-anchor.html) | 用户正在读时模拟新事件插在前面，确认仍停在当前行。 |
+| [客户端身份表](../skills/magpie-design-system/examples/client-identity.html) | 给两个客户端同名，按真实身份筛选；图标失败时保留来源。 |
+| [保存与验证](../skills/magpie-components/examples/save-verify.html) | 模拟保存成功但验证超时；重验已保存版本，不覆盖未提交草稿。 |
+| [高级配置状态](../skills/magpie-components/examples/capability-setting.html) | 对比显式关闭、继承和不支持，再看下方模拟提交内容。 |
+| [复制失败恢复](../skills/magpie-interaction/examples/copy-recovery.html) | 允许访问时按按钮复制演示用编号；浏览器拒绝自动复制时可按 Tab 手动选字。 |
+| [工单收件箱](../examples/triage.html) | 在一个完整小页面中观察分栏、工单行与键盘操作。 |
+
+[可复现的浏览器检测](BROWSER-TESTS.md)说明哪些输入、版本和平台实际测过。

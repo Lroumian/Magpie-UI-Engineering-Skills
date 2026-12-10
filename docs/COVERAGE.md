@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.22
+# 覆盖状态 / v0.2.23
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -56,3 +56,5 @@ v0.2.20 复核上游 [ededd3b](https://github.com/yetone/magpie/commit/ededd3bb2
 v0.2.21 复核上游 [f74b319](https://github.com/yetone/magpie/commit/f74b3199dbde322e8a665780c654d1a107e0cca7)（三个提交，GUI 涉及同步与插件/提供者状态），fork 仍为 `7a22122`。轮转图证据固定 `ededd3b`，原创图使用 HTML 列表；下一批在已有图解上研究轻量动效，验收连续切换与减动效。
 
 v0.2.22 复核上游 [19fb531](https://github.com/yetone/magpie/commit/19fb531b8d14e9bec43c6d3af35b6ffd8447e136)（六提交，GUI 涉及同步和用量说明），fork 仍为 `7a22122`。图解与局部反馈证据分开固定；下一批整理可直接预览的 README 示例与安装后首次使用路径。
+
+v0.2.23 复核上游 [1ec3d3c](https://github.com/yetone/magpie/commit/1ec3d3c888dbf798073263bbfcf746032d5786aa)（三个新提交无 GUI 路径变化），fork 仍为 `7a22122`。本轮整理示例与首次使用路径，保留已有源码固定点；下一批把跨项目演示做成可复跑的 UI 验收任务。

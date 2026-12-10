@@ -11,7 +11,7 @@ npx skills add Lroumian/Magpie-UI-Engineering-Skills --list
 npx skills add Lroumian/Magpie-UI-Engineering-Skills
 ```
 
-第一条列出包内容，第二条交互选择。只想装 Motion 给 Codex，可用 `--skill magpie-motion -a codex`。需要仓库权限时，用已有 Git 凭据，或把来源换成可访问的本地克隆目录。不要用可能公开的 URL 参数传任何令牌。使用该工具的团队可检查生成的项目锁文件并评估是否提交它，便于复现；独立 Python 路径不生成第三方锁文件。
+第一条只列出包内容；第二条执行安装，CLI 可能根据运行环境默认选择宿主。只想装 Motion 给 Codex，可用 `--skill magpie-motion -a codex`。需要仓库权限时，用已有 Git 凭据，或把来源换成可访问的本地克隆目录。不要用可能公开的 URL 参数传任何令牌。使用该工具的团队可检查生成的项目锁文件并评估是否提交它，便于复现；独立 Python 路径不生成第三方锁文件。
 
 ## 本地：先预览，再写入
 
@@ -64,17 +64,26 @@ magpie library project plugin on "D:\Work\MyApp" magpie-ui-engineering agents=co
 
 v0.2.2 在 Linux 隔离配置实测 Magpie 0.1.6110 导入并分发全部 7 个目录，检查了配套示例，Codex App Server 在该项目再次发现同一组 7 个技能。未测试 Windows 站点的实际分发及模型自动选用。复验：`python tests/magpie_bridge.py --magpie /path/to/magpie --codex /path/to/codex`。
 
+## 第一次验证
+
+先确认选的是项目级目录，再让宿主重新发现技能。可以用 [README 的首轮提示词](../README.md#第一次使用)让 Agent 说清它实际加载了哪个技能，之后再改 UI。只想看效果，直接打开[离线原型](DEMO.md)，它和安装/模型调用无关。
+
 ## 开发者复验
 
 ```sh
 python tests/check_pack.py
 python tests/install_test.py
+python tests/check_quickstart.py
 python -m pip install playwright
 python -m playwright install chromium
 python tests/browser.py
 ```
 
 可用 `MAGPIE_SOURCE` 指向上游 Git 工作区附带验证源码行号，可用 `CHROMIUM_PATH` 指向已有 Chromium。更深的独立回归见技能中的 tests/examples。
+
+### 当前引导复验
+
+v0.2.23 用 Skills CLI 1.10.1 和本地源在空项目中验证 `--list` 发现七项且没有落盘。独立安装器在隔离目录先预览、再写入，随后 Codex CLI 0.172.0-alpha.2 的 `skills/list` 重新发现全部七项。没有调用模型，也没有用当前验证替代下面的历史宿主结果。
 
 ### v0.2 验证边界
 

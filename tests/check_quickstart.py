@@ -1,0 +1,35 @@
+"""Check local onboarding documentation links without making network requests."""
+from pathlib import Path
+import re
+from urllib.parse import unquote, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def validate(root):
+    checked = 0
+    for source in (root / "README.md", root / "docs/INSTALL.md", root / "docs/DEMO.md"):
+        markdown = source.read_text(encoding="utf-8")
+        body = re.sub(r"(?ms)^```[^\n]*\n.*?^```[^\n]*$", "", markdown)
+        refs = re.findall(r"\[[^\]\n]*\]\(([^)\s]+)\)", body)
+        refs += re.findall(r'<img\s+[^>]*?src="([^"]+)"', body)
+        for ref in refs:
+            url = urlsplit(ref)
+            if url.scheme or url.netloc:
+                continue
+            file = (source.parent / unquote(url.path)).resolve() if url.path else source
+            assert file.is_relative_to(root), f"{source.name}: link escapes repository: {ref}"
+            assert file.exists(), f"{source.name}: missing target: {ref}"
+            if url.fragment and file.suffix == ".md":
+                headings = re.findall(r"(?m)^#{1,6}\s+(.+)$", file.read_text(encoding="utf-8"))
+                anchors = {re.sub(r"[^\w -]", "", h.lower()).strip().replace(" ", "-") for h in headings}
+                assert unquote(url.fragment) in anchors, f"{source.name}: missing heading: {ref}"
+            checked += 1
+    preview = root / "docs/assets/policy-preview.webp"
+    assert 0 < preview.stat().st_size < 100_000, "policy preview exceeds 100 KB"
+    assert checked >= 12, "quickstart links unexpectedly missing"
+    return checked
+
+
+if __name__ == "__main__":
+    print(f"PASS {validate(ROOT)} local quickstart and gallery links")
