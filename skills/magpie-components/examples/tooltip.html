@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delivery preview · Accessible tooltip</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eff2f6;color:#17283a;font:1rem/1.55 system-ui,sans-serif}
+main{display:flex;min-block-size:100dvh;max-inline-size:44rem;margin:auto;padding:clamp(.8rem,4vw,2rem);flex-direction:column;justify-content:space-between;gap:1.75rem}
+h1{margin:.2rem 0;font-size:clamp(1.65rem,7vw,2.45rem);line-height:1.13}
+small,p{color:#3c5066}
+footer{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:.5rem}
+button{padding:.55rem .7rem;border:1px solid #a9b7c6;border-radius:.5rem;background:#fff;color:inherit;font:inherit;cursor:pointer}
+#test-delivery{background:#20528e;color:#fff;border-color:#20528e}
+button:focus-visible{outline:3px solid #9e590c;outline-offset:3px}
+#delivery-tip{position:fixed;z-index:1;inline-size:max-content;max-inline-size:min(18rem,calc(100% - 16px));background:#20354d;color:#fff;border-radius:.55rem;padding:.55rem .75rem;box-shadow:0 6px 19px #20354d38;overflow-wrap:anywhere;font-size:.9rem}
+#delivery-tip::after{content:"";position:absolute;inset-inline:0;block-size:8px}
+#delivery-tip[data-side=above]::after{inset-block-start:100%}
+#delivery-tip[data-side=below]::after{inset-block-end:100%}
+</style>
+</head>
+<body>
+<main>
+ <section><small>WORKSPACE / NOTIFICATIONS</small>
+  <h1>Delivery preview</h1>
+  <p>The preview is local to this workspace. No message is sent by this demo.</p>
+  <button id="preview" type="button">Preview delivery</button>
+  <p id="status" role="status"></p>
+ </section>
+ <footer>
+  <button id="test-delivery" type="button" aria-describedby="delivery-tip">Test delivery</button>
+  <button id="close-preview" type="button">Close preview</button>
+ </footer>
+</main>
+<div id="delivery-tip" role="tooltip" hidden>Uses the current preview payload, including unsaved field changes.</div>
+<script>
+const trigger = document.querySelector('#test-delivery');
+const hint = document.querySelector('#delivery-tip');
+const openDelay = 380;
+const leaveGrace = 120;
+const input = { onTrigger:false, onHint:false, keyboard:false, dismissed:false };
+let showTimer;
+let hideTimer;
+const owned = () => input.onTrigger || input.onHint || input.keyboard;
+
+function place() {
+  if (hint.hidden) return;
+  const anchor = trigger.getBoundingClientRect();
+  const { width, height } = hint.getBoundingClientRect();
+  const { clientWidth, clientHeight } = document.documentElement;
+  const gap = 8;
+  const margin = 8;
+  const above = anchor.bottom + gap + height > clientHeight - margin &&
+    anchor.top > clientHeight - anchor.bottom;
+  const top = above ? anchor.top - gap - height : anchor.bottom + gap;
+  const centered = anchor.left + (anchor.width-width)/2;
+  hint.style.left = Math.max(margin,Math.min(centered,clientWidth-width-margin))+'px';
+  hint.style.top = Math.max(margin,Math.min(top,clientHeight-height-margin))+'px';
+  hint.dataset.side = above ? 'above' : 'below';
+}
+
+function reveal() {
+  if (!owned() || input.dismissed) return;
+  hint.hidden = false;
+  place();
+}
+
+function conceal() {
+  clearTimeout(showTimer);
+  clearTimeout(hideTimer);
+  hint.hidden = true;
+  input.onHint = false;
+}
+
+function enter(source) {
+  if (!owned()) input.dismissed = false;
+  input[source] = true;
+  clearTimeout(hideTimer);
+  if (input.dismissed || source === 'onHint') return;
+  clearTimeout(showTimer);
+  if (source === 'keyboard') reveal();
+  else if (hint.hidden) showTimer = setTimeout(reveal,openDelay);
+}
+
+function leave(source) {
+  input[source] = false;
+  if (owned()) return;
+  input.dismissed = false;
+  clearTimeout(showTimer);
+  if (!hint.hidden) {
+    if (source === 'keyboard') conceal();
+    else hideTimer = setTimeout(conceal,leaveGrace);
+  }
+}
+
+for (const [element,source] of [[trigger,'onTrigger'],[hint,'onHint']]) {
+  element.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') enter(source); });
+  element.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') leave(source); });
+}
+trigger.addEventListener('focus', () => { if (trigger.matches(':focus-visible')) enter('keyboard'); });
+trigger.addEventListener('blur', () => leave('keyboard'));
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.isComposing || hint.hidden) return;
+  input.dismissed = true;
+  conceal();
+  e.preventDefault();
+  e.stopPropagation();
+}, true);
+window.addEventListener('resize', place);
+window.addEventListener('scroll', place, {passive:true,capture:true});
+
+const status = document.querySelector('#status');
+document.querySelector('#preview').addEventListener('click', () => {status.textContent='Preview ready.';});
+trigger.addEventListener('click', () => {status.textContent='Local test completed.';});
+document.querySelector('#close-preview').addEventListener('click', () => {status.textContent='Preview closed.';});
+</script>
+</body>
+</html>

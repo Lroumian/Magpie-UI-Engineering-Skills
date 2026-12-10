@@ -30,6 +30,10 @@ description: Use when implementing or refactoring UI controls, dialogs, account 
 
 默认只折真正低频的选项。手动开合按对象保存，静默刷新保留表单草稿、焦点和选择。保存被拦截时先显露错误字段的全部祖先，再关联错误文字、聚焦并确认可见；这个临时展开不覆盖手动偏好，也不等待动画。涉及该场景时读 [折叠规则与源码](references/advanced-disclosure.md)，运行 [原创通知策略表单](examples/advanced-disclosure.html)。
 
+## 提示气泡
+
+只用气泡补充短说明；必要信息直接显示。鼠标稍等，键盘可见焦点立即显示，不移焦。允许指针进入气泡阅读，Escape 后同一轮悬停或焦点不立即重开。实现前看 [提示气泡规则与双引擎验收](references/tooltip.md)。
+
 ## 验收
 
 - 全路径不用鼠标可完成；焦点可见，退出所有覆盖层后落到原入口或合理的后继。

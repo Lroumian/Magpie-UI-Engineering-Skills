@@ -48,6 +48,8 @@ Claude Code 2.1.275+ 也可在工具内使用 `/plugin install magpie-ui-enginee
 
 [归档设置浮层](skills/magpie-motion/examples/disclosure-shell.html)展示内外两层高度一起变化，快速点两次仍从当前大小反转。可切换 **Light: arrow only** 对比长表单用的轻量效果。
 
+[提示气泡](skills/magpie-components/examples/tooltip.html)演示鼠标延时、Tab 即时提示、Escape 不移焦，以及窄窗口靠边翻转。
+
 下载仓库后用浏览器打开 [可反转面板](skills/magpie-motion/examples/reversible-panel.html) 或 [工单收件箱](examples/triage.html)。GIF 展示的是本仓库原创实现，不是 Magpie 应用截图。
 
 ## 证据与验证
