@@ -58,6 +58,8 @@ Claude Code 2.1.275+ 也可在工具内使用 `/plugin install magpie-ui-enginee
 
 [缓动浮层与减动效](skills/magpie-motion/examples/anchored-overlay.html)支持缓动中反向，从当前画面接着走；勾选「减少动效」则直接落定，不失焦、不重播。
 
+[客户端身份表](skills/magpie-design-system/examples/client-identity.html)演示同名不同来源，图标坏了仍能辨认，名称和行高不跳。
+
 下载仓库后用浏览器打开 [可反转面板](skills/magpie-motion/examples/reversible-panel.html) 或 [工单收件箱](examples/triage.html)。GIF 展示的是本仓库原创实现，不是 Magpie 应用截图。
 
 ## 证据与验证

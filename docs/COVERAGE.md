@@ -1,10 +1,10 @@
-# 覆盖状态 / v0.2.15
+# 覆盖状态 / v0.2.16
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
 | 范围 | 首轮证据 | 未覆盖/下一轮 |
 |---|---|---|
-| 设计系统 | 主应用样式、语义变量、主题与对比度 | 逐类字号与密度、插件各主题 |
+| 设计系统 | 主应用样式、语义变量、主题对比度与客户端图标降级 | 逐类字号与密度、插件各主题 |
 | 动效 | 主 GUI 与插件过渡、运行中减动效、浮层重排、非线性反转、折叠同步高度、轻量折叠与滚动接管；[Chromium/WebKit 回归矩阵](BROWSER-TESTS.md) | 真实宿主的帧率、原生窗口与长列表；[长表单 Chromium 压测基线](../benchmarks/DISCLOSURE-PERF.md)已建立 |
 | 交互 | 键盘、IME、焦点、点击与反馈的代表路径 | 触摸、跨屏与拖拽替代方案深测 |
 | 组件 | 异步操作、模型选择、排序列表/表格、稳态刷新、响应竞态与重建列表滚动锚定、高级设置折叠、错误显露、提示气泡与 320 CSS px 仿真触摸就地帮助 | 实机触摸与读屏、输入错误、虚拟列表完整矩阵 |
@@ -42,3 +42,5 @@ v0.2.13 复核上游 [c3f8133](https://github.com/yetone/magpie/commit/c3f813392
 v0.2.14 复核上游 [5d16dda](https://github.com/yetone/magpie/commit/5d16ddaf45bdbf8fbac33e868a5678ae9b0b87a9)（新增两提交，含 GUI 的余额预设与旧 WebKit 测试路径），fork 仍为 `7a22122`。缓动证据保留固定旧版；下一批看缺少关键动效 API 时如何保留状态与交互，结合旧 WebKit 的实际兼容点。
 
 v0.2.15 复核上游 [b69d71c](https://github.com/yetone/magpie/commit/b69d71ccb25ac68a0125a74f45d7f7c8588fb91f)（新增三提交，GUI 涉及 Usage 客户端显示），fork 仍为 `7a22122`。依据固定 `5d16dda` 的旧 WebKit 检查做独立能力缺失回归；下一批审计 Usage 表格身份标签与缺图标时的降级。
+
+v0.2.16 复核上游 [3d47e7a](https://github.com/yetone/magpie/commit/3d47e7a12e20494de2cac22fc2d8eafd6119204e)（新增两提交，无 GUI 路径改动），fork 仍为 `7a22122`。固定 `b69d71c` 的 Usage 身份证据；下一批验证显示名变化时，筛选与统计仍按真实键而不串到同名客户端。

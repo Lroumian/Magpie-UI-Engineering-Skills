@@ -54,3 +54,11 @@ node skills/magpie-layout/tests/nested-scroll.cjs chromium webkit
 ```
 
 Chromium 140.0.7339.0 / WebKit 26.5 在 360/960 CSS px 验证外层中心被预览占据、真实滚轮命中、边界时局部 contain 与默认链式滚动的差异及键盘进出。每个边界用新页面隔离上一次滚轮。真机触控板动量、触屏和原生 WebView 不在范围内。
+
+## 客户端身份与图标降级
+
+```sh
+node skills/magpie-design-system/tests/client-identity.cjs chromium webkit
+```
+
+在 320/960 CSS px 的浅/暗组合中用真实解码错误对照健康图标。预留槽、名称区和整行几何不变；同名来源和未知值可在行头读取；主字/次字色在示例底色分别达浅色 15.48/7.03、暗色 13.87/9.58。旧图片的迟到事件用合成错误单独复验，未测生产 CDN 与辅助技术。

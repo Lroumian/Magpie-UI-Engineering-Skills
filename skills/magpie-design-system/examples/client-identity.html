@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usage · Client identity</title>
+<style>
+  :root {
+    color-scheme:light dark; font:1rem/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans","DejaVu Sans","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    --bg:#eff3f9; --surface:#fff; --ink:#18243c; --muted:#495979;
+    --line:#ccd5e5; --badge:#e5ecff; --badge-ink:#233e89; --link:#29489e;
+  }
+  @media(prefers-color-scheme:dark){:root{
+    --bg:#0e182a; --surface:#17243b; --ink:#edf2ff; --muted:#becce5;
+    --line:#506181; --badge:#293b62; --badge-ink:#d5e1ff; --link:#b3c5ff;
+  }}
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;padding:clamp(.65rem,4vw,2.5rem);background:var(--bg);color:var(--ink)}
+  main{max-inline-size:48rem;margin-inline:auto}
+  h1{font-size:clamp(1.8rem,5vw,2.55rem);letter-spacing:-.025em;margin:.2rem 0 .3rem}
+  p{margin:0 0 1rem;color:var(--muted)}
+  .eyebrow{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--link)}
+  button{font:inherit;min-block-size:44px;margin-block-end:1rem;padding:.45rem .7rem;border:1px solid var(--line);border-radius:.5rem;background:var(--surface);color:var(--link)}
+  button[aria-pressed=true]{background:var(--badge);color:var(--badge-ink)}
+  :focus-visible{outline:3px solid var(--link);outline-offset:3px}
+  .board{border:1px solid var(--line);border-radius:.9rem;background:var(--surface)}
+  table{inline-size:100%;border-collapse:collapse;table-layout:fixed}
+  caption{text-align:start;padding:.8rem;color:var(--ink);font-weight:650}
+  col.metric{inline-size:6.5rem}
+  th,td{text-align:start;padding:.7rem .65rem;border-block-start:1px solid var(--line)}
+  thead{color:var(--muted);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase}
+  .metric-value{text-align:end;font-variant-numeric:tabular-nums}
+  th[scope=row]{font-weight:400}
+  .identity{display:grid;grid-template-columns:2rem minmax(0,1fr);align-items:start;gap:.55rem}
+  .avatar{position:relative;display:grid;place-items:center;inline-size:2rem;block-size:2rem;border-radius:.55rem;overflow:hidden;background:var(--badge);color:var(--badge-ink)}
+  .monogram{font-size:.72rem;font-weight:720}
+  .avatar img{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover}
+  .identity-text{min-inline-size:0;overflow-wrap:anywhere}
+  .client-name,.client-key{display:block}
+  .client-name{font-weight:650;color:var(--ink)}
+  .client-key{font-size:.8rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <span class="eyebrow">Observability · Last 24 hours</span>
+  <h1>Client activity</h1>
+  <p>Names and client keys stay readable even if icon assets fail.</p>
+  <button type="button" id="switch-icon" aria-pressed="false">Simulate icon failure</button>
+  <div class="board">
+    <table>
+      <caption>Usage by client</caption>
+      <colgroup><col><col class="metric"></colgroup>
+      <thead><tr><th scope="col">Client</th><th scope="col" class="metric-value">Requests</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</main>
+<script>
+const good = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#263f88"/><path d="m7 23 8-15 4 7 6-2-4 10z" fill="#dfebff"/></svg>');
+const broken = 'data:image/svg+xml,not-an-svg';
+const rows = [
+  { id:'relay-desktop', name:'Relay Studio', key:'Desktop · relay-desktop', letters:'RS', requests:'1,408' },
+  { id:'relay-nightly', name:'Relay Studio', key:'Nightly · relay-nightly', letters:'RS', requests:'642' },
+  { id:'import-agent', name:'数据导入助手', lang:'zh-Hans', key:'workspace.stream-import.production_default', letters:'导', requests:'91' },
+  { id:'unknown', name:'Unknown client', key:'Identity unavailable', letters:'?', requests:'18' }
+];
+
+function node(tag, cls, value) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (value) el.textContent = value;
+  return el;
+}
+
+const placements = new Map();
+for (const client of rows) {
+  const row = node('tr'); row.dataset.client = client.id;
+  const header = node('th'); header.scope = 'row';
+  const identity = node('div', 'identity');
+  const avatar = node('span', 'avatar'); avatar.setAttribute('aria-hidden', 'true');
+  if (client.lang) avatar.lang = client.lang;
+  avatar.append(node('span', 'monogram', client.letters));
+  placements.set(client.id, avatar);
+  const text = node('span', 'identity-text');
+  const name = node('span', 'client-name', client.name);
+  if (client.lang) name.lang = client.lang;
+  text.append(name, node('small', 'client-key', client.key));
+  identity.append(avatar, text);
+  header.append(identity);
+  row.append(header, node('td', 'metric-value', client.requests));
+  document.querySelector('#rows').append(row);
+}
+
+function placeIcon(slot, url) {
+  slot.querySelector('img')?.remove();
+  if (!url) return;
+  const img = node('img');
+  img.alt = '';
+  img.hidden = true;
+  img.addEventListener('load', () => { if (img.parentElement === slot) img.hidden = false; }, { once:true });
+  img.addEventListener('error', () => img.remove(), { once:true });
+  slot.append(img);
+  img.src = url;
+}
+
+const target = placements.get('relay-desktop');
+placeIcon(target, good);
+const button = document.querySelector('#switch-icon');
+button.addEventListener('click', () => {
+  const next = button.getAttribute('aria-pressed') !== 'true';
+  button.setAttribute('aria-pressed', String(next));
+  placeIcon(target, next ? broken : good);
+});
+</script>
+</body>
+</html>
