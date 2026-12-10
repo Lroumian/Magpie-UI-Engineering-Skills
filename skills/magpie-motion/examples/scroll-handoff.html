@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scroll handoff lab</title>
+<style>
+body{background:#eaf1ee;color:#15332f;font:1rem/1.5 system-ui;max-width:52rem;margin:2rem auto;padding:0 1rem}
+button{padding:.55rem .9rem;font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #6030a5;outline-offset:3px}
+#viewport{block-size:min(60vh,430px);overflow:auto;overscroll-behavior:contain;background:white;border:1px solid #8ca39c;border-radius:1rem}
+#filter,#results{padding:1rem}#filter{background:#ddeee6}#results p{padding:.65rem;border-bottom:1px solid #d7e4df}
+</style>
+<main>
+ <h1>Scroll handoff lab</h1>
+ <p>Scroll down, reveal filters, then interrupt the trip with your wheel.</p>
+ <button id="reveal" aria-controls="filter" aria-expanded="false">Reveal filters</button>
+ <section id="viewport" aria-label="Activity viewport" tabindex="0" style="overflow-anchor:auto">
+  <form id="filter" hidden><h2>Filters</h2><label>Keyword <input></label></form>
+  <div id="results"></div>
+ </section>
+</main>
+<script>
+const view = document.querySelector('#viewport');
+const button = document.querySelector('#reveal');
+const filter = document.querySelector('#filter');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const results = document.querySelector('#results');
+for (let i=1; i<=55; i++) {
+  const row = document.createElement('p');
+  row.textContent = 'Operations event ' + i;
+  results.append(row);
+}
+let flight;
+function reveal() {
+  flight?.finish(true);
+  const prior = view.style.overflowAnchor;
+  const abort = new AbortController();
+  let watchdog;
+  const trip = { finish(stay=false) {
+    if (flight !== trip) return;
+    flight = null;
+    if (stay) view.scrollTo({top: view.scrollTop, behavior:'instant'});
+    abort.abort();
+    clearTimeout(watchdog);
+    view.style.overflowAnchor = prior;
+  }};
+  flight = trip;
+  view.style.overflowAnchor = 'none';
+  filter.hidden = false;
+  button.setAttribute('aria-expanded', 'true');
+  if (reduced.matches || view.scrollTop <= 1) {
+    view.scrollTo({top:0, behavior:'instant'});
+    trip.finish();
+    return;
+  }
+  const options = {passive:true, signal:abort.signal};
+  for (const event of ['wheel','pointerdown','touchstart']) {
+    view.addEventListener(event, () => trip.finish(true), options);
+  }
+  view.addEventListener('keydown', e => {
+    if (['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)) trip.finish(true);
+  }, options);
+  view.addEventListener('scroll', () => {
+    if (view.scrollTop <= 1) trip.finish();
+  }, options);
+  reduced.addEventListener('change', () => {
+    if (!reduced.matches) return;
+    view.scrollTo({top:0,behavior:'instant'});
+    trip.finish();
+  }, options);
+  watchdog = setTimeout(() => trip.finish(true), 2000);
+  view.scrollTo({top:0, behavior:'smooth'});
+}
+button.addEventListener('click', reveal);
+window.addEventListener('pagehide', () => flight?.finish(true));
+</script>
+</html>

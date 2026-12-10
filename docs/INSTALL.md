@@ -50,7 +50,19 @@ Claude Code 2.1.275+ 可用一条命令：
 
 ## Magpie：一次导入，分发给多个工具
 
-先把技能仓库克隆到本地。打开 **Library → Skills**，从本地选择 `skills/` 下需要的 Skill 目录，在分发设置里只勾要使用的工具。想自动路由就导入入口和所需子技能；只要动效就单独导入 Motion。已在现有项目安装同名技能时不要再分发一份。Magpie 实机尚未验证。
+只选一种安装路径。若已经用本地安装器写入目标项目，先不要再让 Magpie 接管同名技能。
+
+先克隆技能仓库，替换两个示例路径。用 Magpie CLI 一次导入整套包，然后只对一个项目启用；不会因导入就自动给全局 Agent 安装：
+
+```powershell
+magpie library plugin import "D:\Tools\Magpie-UI-Engineering-Skills" magpie-ui-engineering agents=none
+magpie library project add "D:\Work\MyApp"
+magpie library project plugin on "D:\Work\MyApp" magpie-ui-engineering agents=codex
+```
+
+需要管理或停用时，参照 `magpie library project help`。治理方式不同的项目（例如已自行安装同名技能）请先用 list 检查。只要单个技能，可以在 **Library → Skills** 从 `skills/` 下选择那个子目录导入。用统一入口时一并安装需要的子技能。
+
+v0.2.2 在 Linux 隔离配置实测 Magpie 0.1.6110 导入并分发全部 7 个目录，检查了配套示例，Codex App Server 在该项目再次发现同一组 7 个技能。未测试 Windows 站点的实际分发及模型自动选用。复验：`python tests/magpie_bridge.py --magpie /path/to/magpie --codex /path/to/codex`。
 
 ## 开发者复验
 

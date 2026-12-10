@@ -23,3 +23,7 @@
 - **研究推论：** 源对象可在异步刷新中被重建，动画也会跟随数据渲染节奏结束；稳定的交互身份比 CSS 选择器偶然匹配更重要。
 - **独立改进：** [anchored-overlay.html](../examples/anchored-overlay.html) 的线性曲线不复用 Magpie spring。它从上一轨迹和当前 playhead 重建可见矩形，在 ResizeObserver 中用新布局重新投影，续跑剩余时间；完成回调核对轨迹对象。示例只比较无旋转几何，未声称保留逐字字形或 Magpie 也达到同一像素误差。生产应用还要涵盖滚动中锚点移动、字体载入、缩放和带弹簧的速度接续。
 - **实测：** `node tests/anchored-resize.cjs`（可用 `CHROMIUM_EXECUTABLE` 指定浏览器）冻结入场第 120ms，将浮层从 300px 改为 420px，验证相邻帧四个几何量以及接着退出起点各在 2 CSS px 以内；并检查焦点与语义终态。Chromium 140 通过；未测 WebKit、Firefox 或原生桌面壳。
+
+### M07 · 滚动由谁控制
+
+[最新 routing/client.js L7792–L7815](https://github.com/yetone/magpie/blob/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0/internal/gui/assets/plugins/routing/client.js#L7792-L7815) 通过临时禁用滚动锚定化解程序滚动与展开内容的冲突，到顶或用户输入后恢复。见 [事实、推论和独立回归](scroll-handoff.md)。

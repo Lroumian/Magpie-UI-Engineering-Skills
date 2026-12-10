@@ -18,6 +18,8 @@ npx skills add Lroumian/Magpie-UI-Engineering-Skills
 
 Claude Code 2.1.275+ 也可在工具内使用 `/plugin install magpie-ui-engineering --marketplace Lroumian/Magpie-UI-Engineering-Skills`。
 
+**用 Magpie 管理多个工具？** 也能把整个包一次导入 Library，再按项目分发，不用手动导入 7 次。
+
 已经下载本仓库、想明确控制写入位置？[安装说明](docs/INSTALL.md)包含 Windows 本地安装、仅预览、Claude Code 市场清单、Magpie 分发与宿主实测状态。
 
 装好后，新开一轮对话试一句：
@@ -39,6 +41,8 @@ Claude Code 2.1.275+ 也可在工具内使用 `/plugin install magpie-ui-enginee
 ## 动效演示
 
 ![原创面板演示：中途反向切换后动画从当前画面继续](docs/assets/motion-demo.gif)
+
+还可以试 [滚动接管](skills/magpie-motion/examples/scroll-handoff.html)：向下滚动后点开筛选，再用滚轮接管回顶动画。
 
 下载仓库后用浏览器打开 [可反转面板](skills/magpie-motion/examples/reversible-panel.html) 或 [工单收件箱](examples/triage.html)。GIF 展示的是本仓库原创实现，不是 Magpie 应用截图。
 
