@@ -15,3 +15,16 @@
 4. 同时报告稳定性与安装代价。有缺失的数据填 N/A，不算 0 分。同一宿主各组差异才可比较；不同宿主表现分开列。
 
 `python benchmarks/smoke.py` 对已知正确的独立示例和故意引入缺陷的对照做裁判自检：滚动/焦点丢失、旧请求获胜或动效跳帧识别失败，应阻止发布基准。需 Node.js Playwright 和 Chromium 环境。通过不等于已经执行 A/B。
+
+## 可复跑：冻结任务，盲测产物
+
+- 固定题面：[动态浮层](tasks/overlay.md) · [作业队列](tasks/queue.md)。每个任务的 A/B 使用对应文件的**同一文本**。两组都不看本仓库的示例和裁判；B 只使用实际项目安装的 Skills。
+- 冻结分组以后，按计划顺序启动全新会话。A 不安装本包，B 安装锁定版本；通用说明、预算、模型和时间限制一致。若工具不能设相同预算，不把结果混成公平对照。记录真实使用的模型和预算设置，而不是照抄命令里的占位值。
+
+```sh
+python benchmarks/replay.py plan plan.json --host 'tool + version' --model 'model + revision' --budget 'same output/time limits' --skills-revision 'git SHA' --seed 47
+# 各样本的输出放入 artifacts/<case-id>/index.html，先审查再在隔离环境运行。
+python benchmarks/replay.py grade plan.json artifacts > blind-results.json
+```
+
+计划生成两题 × 两组 × 各三次，共 12 个交错样本。评分输出不写入 A/B 标签；人工评审只拿到编号与产物，记录完视觉层级、焦点可见性和反馈后再解盲。 `missing` 是未交付，`runner_error` 是评测器故障，两者不记作通过，也不要并入模型失败率；`fail` 回看失败断言。评测只覆盖指定的浏览器行为子集；例如浮层的减动效和连续重开需另作人工复核。评测器不调用模型、不判断预算有没有真的被宿主遵守，也不自动宣称 Skills 有提升。
