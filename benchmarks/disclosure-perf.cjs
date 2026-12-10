@@ -64,11 +64,16 @@ async function main() {
       const waitClosed = () => page.waitForFunction(() =>
         document.querySelector('#options').hidden && !document.getAnimations().length);
       const metrics = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m => [m.name,m.value]));
-      const samples = {height:[],instant:[]};
+      const samples = {height:[],light:[],instant:[]};
       for (let i=-1; i<repeats; i++) {
-        const order = i%2 === 0 ? ['height','instant'] : ['instant','height'];
+        const modes = Object.keys(samples);
+        const offset = (i+1)%modes.length;
+        const order = [...modes.slice(offset),...modes.slice(0,offset)];
         for (const mode of order) {
+          await page.locator('dialog').evaluate(e => e.close());
+          await page.locator('#motion-policy').selectOption(mode === 'light' ? 'light' : 'height');
           await page.emulateMedia({reducedMotion:mode === 'instant' ? 'reduce' : 'no-preference'});
+          await page.locator('#launch').click();
           await waitClosed();
           const before = await metrics();
           const observation = await page.evaluate(windowMs => new Promise((resolve,reject) => {
@@ -89,7 +94,7 @@ async function main() {
               requestAnimationFrame(collect);
             });
           }), report.requestedWindowMs);
-          assert.equal(observation.initialTracks,mode==='height' ? 2 : 0, 'must compare the intended A/B modes');
+          assert.equal(observation.initialTracks,{height:2,light:1,instant:0}[mode], 'must compare the intended motion policies');
           assert.ok(observation.open, 'benchmark must actually open the fold');
           const d = delta(before,await metrics());
           if (i >= 0) samples[mode].push({...d, frameGaps:observation.frameGaps.map(round), observedWindowMs:round(observation.observedWindowMs)});

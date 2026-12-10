@@ -1,11 +1,11 @@
-# 覆盖状态 / v0.2.7
+# 覆盖状态 / v0.2.8
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
 | 范围 | 首轮证据 | 未覆盖/下一轮 |
 |---|---|---|
 | 设计系统 | 主应用样式、语义变量、主题与对比度 | 逐类字号与密度、插件各主题 |
-| 动效 | 主 GUI 与插件过渡、减动效、浮层重排、中断、折叠同步高度与滚动接管；[Chromium/WebKit 回归矩阵](BROWSER-TESTS.md) | 真实宿主的帧率、原生窗口与长列表；[长表单 Chromium 压测基线](../benchmarks/DISCLOSURE-PERF.md)已建立 |
+| 动效 | 主 GUI 与插件过渡、减动效、浮层重排、中断、折叠同步高度、轻量折叠与滚动接管；[Chromium/WebKit 回归矩阵](BROWSER-TESTS.md) | 真实宿主的帧率、原生窗口与长列表；[长表单 Chromium 压测基线](../benchmarks/DISCLOSURE-PERF.md)已建立 |
 | 交互 | 键盘、IME、焦点、点击与反馈的代表路径 | 触摸、跨屏与拖拽替代方案深测 |
 | 组件 | 异步操作、模型选择、排序列表/表格、稳态刷新与响应竞态、高级设置折叠与错误显露 | Tooltip、输入错误、虚拟列表完整矩阵 |
 | 布局 | 桌面/窄屏的代表性样式与结构 | 宿主插件壳和原生平台差异 |
@@ -26,3 +26,5 @@
 v0.2.6 调查时上游 main 为 [0c7e192](https://github.com/yetone/magpie/commit/0c7e192902aa08359824a0f5f08e397ac72e2c62)，较 `ee17f8e` 的 GUI 差异在路由工具相关；fork 仍为 `7a22122`。折叠证据仍钉在核对过的 `fe12465`。
 
 v0.2.7 调查时上游 main 为 [8eba3cc](https://github.com/yetone/magpie/commit/8eba3ccf41cfff8ed533a370e6c0721dc641b2c6)，较 `0c7e192` 的 GUI 变更在同步设置及翻译；fork 仍为 `7a22122`。动效证据继续固定在已审计版本。
+
+v0.2.8 调查时上游 main 为 [7bdf642](https://github.com/yetone/magpie/commit/7bdf642cb1fe7c98b4dc1f9536cf16e5641fb453)，比 `8eba3cc` 多一提交，无 GUI 路径变化；fork 仍为 `7a22122`。轻量箭头为独立实现，不归因于上游。

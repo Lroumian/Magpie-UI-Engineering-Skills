@@ -16,7 +16,11 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid #af641a;outline-offset:2px}
 dialog{width:min(32rem,calc(100% - 2rem));max-height:calc(100dvh - 2rem);margin:auto;padding:1rem;border:1px solid #9eb9b0;border-radius:1rem;background:var(--paper);color:inherit;overflow:auto;scrollbar-gutter:stable;box-shadow:0 16px 42px #223e3440}
 dialog::backdrop{background:#172b2666}
-#toggle{inline-size:100%;text-align:start;margin:.6rem 0 .2rem}
+#toggle{inline-size:100%;display:flex;align-items:center;justify-content:space-between;gap:.75rem;text-align:start;margin:.6rem 0 .2rem}
+.motion-label{display:block;margin:.9rem 0}
+.cue{flex:none;width:.5rem;height:.5rem;border-inline-end:2px solid;border-block-end:2px solid;transform:rotate(-45deg)}
+#toggle[aria-expanded=true] .cue{transform:rotate(45deg)}
+@media(prefers-reduced-motion:no-preference){dialog[data-motion=light] .cue{transition:transform 120ms ease-out}}
 #clip[data-moving]{overflow:hidden}
 #options{padding:.75rem;border:1px solid #b8c9c1;border-radius:.65rem;background:#eef5ef}
 #options label{display:block;margin:.55rem 0}
@@ -30,12 +34,15 @@ footer{margin-top:.75rem;text-align:end}
  <small>WORKSPACE / ARCHIVE</small>
  <h1>Retention settings</h1>
  <p>Open the editor and click Advanced storage again mid-transition.</p>
+ <label class="motion-label">Motion style
+  <select id="motion-policy"><option value="height">Coordinated height</option><option value="light">Light: arrow only</option></select>
+ </label>
  <button id="launch">Edit retention</button>
 </main>
 <dialog aria-labelledby="title">
  <header><h2 id="title">Archive retention</h2><p>Choose how much of the processing history to keep.</p></header>
  <label>Retention period <select><option>30 days</option><option>90 days</option></select></label>
- <button id="toggle" autofocus aria-expanded="false" aria-controls="options">Advanced storage</button>
+ <button id="toggle" autofocus aria-expanded="false" aria-controls="options">Advanced storage<span class="cue" aria-hidden="true"></span></button>
  <div id="clip">
   <section id="options" hidden inert>
    <p>These options take effect for new archive jobs only.</p>
@@ -53,6 +60,8 @@ const clip = document.querySelector('#clip');
 const options = document.querySelector('#options');
 const toggle = document.querySelector('#toggle');
 const trigger = document.querySelector('#launch');
+const policy = document.querySelector('#motion-policy');
+const cue = toggle.querySelector('.cue');
 const quiet = matchMedia('(prefers-reduced-motion: reduce)');
 const surfaces = [modal, clip];
 let wanted = false;
@@ -72,25 +81,29 @@ function settle() {
   options.hidden = !wanted;
   options.inert = !wanted;
   toggle.setAttribute('aria-expanded', String(wanted));
+  if (quiet.matches) cue.getAnimations?.().forEach(animation => animation.cancel());
 }
 
 function setOpen(next) {
+  // In light mode only the cue can transition; never read or animate geometry.
+  const animateHeight = policy.value === 'height' && !quiet.matches && typeof clip.animate === 'function';
   // Read both visible heights before changing layout or cancelling either track.
-  const from = geometry();
-  discard();
+  const from = animateHeight ? geometry() : null;
   wanted = next;
   if (!next && options.contains(document.activeElement)) toggle.focus({preventScroll:true});
   settle();
-  if (quiet.matches || !clip.animate) return;
+  if (!animateHeight) return;
 
   // Measure natural layout for the new state before restoring closing pixels.
   const to = geometry();
-  if (from.every((height, i) => Math.abs(height - to[i]) < .5)) return;
+  const changed = surfaces.map((surface,i) => ({surface,from:from[i],to:to[i]}))
+    .filter(track => Math.abs(track.from-track.to) >= .5);
+  if (!changed.length) return;
   options.hidden = false;
   clip.dataset.moving = '';
   const timing = {duration:240, easing:'cubic-bezier(.22,.74,.26,1)', fill:'both'};
-  const tracks = surfaces.map((surface, i) => surface.animate([
-    {height:from[i] + 'px'}, {height:to[i] + 'px'}
+  const tracks = changed.map(track => track.surface.animate([
+    {height:track.from + 'px'}, {height:track.to + 'px'}
   ], timing));
   const run = { tracks };
   active = run;
@@ -99,7 +112,10 @@ function setOpen(next) {
   }, () => { /* Replacement cancels both tracks. */ });
 }
 
-trigger.addEventListener('click', () => modal.showModal());
+trigger.addEventListener('click', () => {
+  modal.dataset.motion = policy.value;
+  modal.showModal();
+});
 toggle.addEventListener('click', () => setOpen(!wanted));
 options.addEventListener('focusin', () => { if (wanted && active) settle(); });
 quiet.addEventListener('change', () => { if (quiet.matches) settle(); });
