@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>仓库工单布局样例</title>
+<style>
+* { box-sizing:border-box }
+body{margin:0;color:#172621;background:#f4f7f5;font:1rem/1.45 system-ui,"Microsoft YaHei UI","Noto Sans CJK SC",sans-serif}
+a{color:#0a5545}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid #0a6552;outline-offset:2px}
+.shell{display:grid;grid-template-columns:minmax(10rem,16rem) minmax(0,1fr);min-block-size:100dvh}
+nav{background:#e9f0ec;padding:1rem;display:flex;align-content:start;align-items:start;gap:.55rem;flex-direction:column}
+nav a{padding:.35rem .55rem;border-radius:.35rem}
+nav a[aria-current]{font-weight:700;background:white}
+main{min-inline-size:0;padding:clamp(.75rem,3vw,1.75rem)}
+header{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between}
+h1{margin-block:.4rem;overflow-wrap:anywhere}
+button{font:inherit;padding:.5rem .7rem;color:white;background:#135c4d;border:0;border-radius:.45rem}
+.scope{container-type:inline-size}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.cards>p{background:white;border:1px solid #b0c0b8;padding:1rem;margin:0;overflow-wrap:anywhere}
+@container (max-width:36rem){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:24rem){.cards{grid-template-columns:1fr}}
+.wide-list{overflow-x:auto;padding:.25rem}
+table{min-inline-size:34rem;border-collapse:collapse;background:#fff;width:100%}
+th,td{text-align:start;padding:.5rem;border-block-end:1px solid #b0c0b8}
+@media(max-width:48rem){.shell{grid-template-columns:minmax(0,1fr)} nav{flex-direction:row;flex-wrap:wrap}}
+</style>
+<div class="shell">
+  <nav aria-label="仓库"><a href="#queue" aria-current="page">工单</a><a href="#incidents">故障摘要</a><a href="#audit">巡检记录</a></nav>
+  <main id="queue">
+    <header><h1>华南仓库设备维护服务台</h1><button id="review">查看巡检</button></header>
+    <div class="scope">
+      <h2 id="incidents">故障摘要</h2>
+      <div class="cards"><p>待处理 <strong>3</strong></p><p>已分派 <strong>11</strong></p><p>等待供应商确认回复 <strong>2</strong></p></div>
+      <h2 id="audit" tabindex="-1">巡检记录</h2>
+      <div class="wide-list" role="region" aria-labelledby="audit" tabindex="0">
+        <table><thead><tr><th scope="col">设备</th><th scope="col">负责团队</th><th scope="col">最后变更</th></tr></thead>
+        <tbody><tr><td>分拣线 2</td><td>机电运维</td><td>等待备件</td></tr><tr><td>装卸区 4</td><td>现场支持</td><td>明天复核</td></tr></tbody></table>
+      </div>
+    </div>
+  </main>
+</div>
+<script>document.querySelector('#review').onclick = () => document.querySelector('#audit').focus()</script>
+</html>

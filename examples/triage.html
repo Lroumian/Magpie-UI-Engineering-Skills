@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operations inbox · original example</title>
+<style>
+:root{color-scheme:light;--bg:#eef2f4;--card:#fff;--text:#132833;--muted:#455963;--line:#aebec8;--accent:#005747;--on-accent:#fff;--focus:#5b2de1;--entry:160ms;--feedback:120ms;--out:cubic-bezier(.2,.65,.3,1)}
+[data-theme=dark]{color-scheme:dark;--bg:#111c22;--card:#1b2a33;--text:#eaf4f7;--muted:#b0c1ca;--line:#526b78;--accent:#91edce;--on-accent:#102c24;--focus:#cebaff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}
+main{inline-size:min(100%,68rem);margin:auto;padding:clamp(1rem,5vw,4rem)}header, .actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem}
+h1,h2,p{margin:0}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.06;letter-spacing:-.045em}.kicker{color:var(--accent);font-weight:750;letter-spacing:.13em;text-transform:uppercase;font-size:.75rem}
+.intro{margin:1rem 0 2rem;color:var(--muted)}.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1rem}.card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.1rem;min-inline-size:0;overflow-wrap:anywhere}
+button{font:inherit;font-weight:650;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.5rem .8rem;min-block-size:44px;cursor:pointer;transition:transform var(--feedback) var(--out)}
+button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}button:active{transform:translateY(1px)}.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.row{display:block;text-align:start;width:100%;margin-top:.8rem}.row small{display:block;color:var(--muted)}
+dialog{inline-size:min(28rem,calc(100% - 2rem));max-inline-size:none;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:1rem;padding:1.25rem;box-shadow:0 1rem 4rem #0005}
+dialog[open]{animation:enter var(--entry) var(--out)}dialog::backdrop{background:#111c2299}dialog p{margin:.8rem 0 1.2rem}
+@keyframes enter{from{opacity:0;transform:translateY(.5rem)}to{opacity:1;transform:none}}
+@media(max-width:42rem){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}button{transition:none}button:active{transform:none}}
+</style>
+<main>
+<header><div><p class="kicker">Field notes / 01</p><h1>Operations inbox</h1></div><button id="theme" aria-label="Theme" aria-pressed="false">Dark theme</button></header>
+<p class="intro">A small queue for incidents that actually need a human.</p>
+<div class="grid"><section class="card"><h2>Review queue</h2><button class="row" id="review" aria-label="Review elevated error rate">Elevated error rate <small>API gateway · 4 minutes ago</small></button></section>
+<section class="card"><h2>Queue status</h2><p id="status" role="status">1 incident waiting</p></section></div>
+</main>
+<dialog id="incident" aria-labelledby="incident-title">
+<h2 id="incident-title">Incident details</h2><p>Errors crossed the alert threshold. Acknowledge this incident to mark it as seen.</p>
+<div class="actions"><button id="close-dialog" autofocus>Close</button><button class="primary" id="ack">Acknowledge</button></div>
+</dialog>
+<script>
+const root = document.documentElement;
+const theme = document.querySelector('#theme');
+const review = document.querySelector('#review');
+const dialog = document.querySelector('#incident');
+const status = document.querySelector('#status');
+theme.addEventListener('click', () => {
+  const dark = root.dataset.theme !== 'dark';
+  root.dataset.theme = dark ? 'dark' : 'light';
+  theme.setAttribute('aria-pressed', String(dark));
+  theme.textContent = dark ? 'Light theme' : 'Dark theme';
+});
+review.addEventListener('click', () => { if (!dialog.open) dialog.showModal(); });
+// Keep keyboard wrap deterministic, including when a browser would focus its chrome.
+dialog.addEventListener('keydown', (event) => {
+  if (event.key !== 'Tab') return;
+  const first = dialog.querySelector('#close-dialog');
+  const last = dialog.querySelector('#ack');
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+});
+document.querySelector('#close-dialog').addEventListener('click', () => dialog.close());
+document.querySelector('#ack').addEventListener('click', () => {
+  status.textContent = 'Incident acknowledged';
+  dialog.close();
+});
+</script>

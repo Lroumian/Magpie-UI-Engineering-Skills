@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工单与可阅读主题</title>
+<script>
+try { document.documentElement.dataset.theme = localStorage.getItem('support-theme') || 'system' } catch {}
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --page:#f3f6f4; --panel:#fff; --ink:#142521; --muted:#465852;
+  --stroke:#a0afa8; --control:#e4eee8; --focus:#006a57;
+  --danger:#822a2a; --problem:#f9e7e6; --space:1rem;
+}
+@media (prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme:dark;
+    --page:#15211f; --panel:#23302e; --ink:#f2f8f6; --muted:#b7c9c3;
+    --stroke:#7e9a91; --control:#344844; --focus:#80eacf;
+    --danger:#ffbdb8; --problem:#493032;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --page:#15211f; --panel:#23302e; --ink:#f2f8f6; --muted:#b7c9c3;
+  --stroke:#7e9a91; --control:#344844; --focus:#80eacf;
+  --danger:#ffbdb8; --problem:#493032;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:1rem/1.55 system-ui,"Microsoft YaHei UI","Noto Sans CJK SC",sans-serif}
+main{max-inline-size:40rem;margin:auto;padding:clamp(.75rem,4vw,2rem)}
+article{padding:var(--space);background:var(--panel);border:1px solid var(--stroke);border-radius:.65rem}
+small{font-size:.9em;color:var(--muted)}
+select{max-inline-size:100%;margin:.25rem;padding:.5rem;background:var(--control);color:var(--ink);border:1px solid var(--stroke);border-radius:.4rem;font:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.problem{color:var(--danger);background:var(--problem);padding:.4em .65em;border-radius:.35rem;width:fit-content}
+</style>
+<main>
+  <h1>支持工单</h1>
+  <p><label for="theme">外观</label> <select id="theme"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></p>
+  <article aria-labelledby="ticket">
+    <h2 id="ticket">知识库同步</h2>
+    <p class="problem"><span aria-hidden="true">×</span> 同步失败</p>
+    <p><small>最后一次成功：今天 10:14。原文件未受影响。</small></p>
+  </article>
+</main>
+<script>
+const theme = document.querySelector('#theme');
+theme.value = /^(dark|light)$/.test(document.documentElement.dataset.theme) ? document.documentElement.dataset.theme : 'system';
+theme.addEventListener('change', () => {
+  document.documentElement.dataset.theme = theme.value;
+  try { localStorage.setItem('support-theme', theme.value) } catch {}
+});
+</script>
+</html>

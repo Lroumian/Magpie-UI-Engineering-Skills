@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>可取消排序示例</title>
+<style>
+body{font:1rem/1.6 system-ui;max-width:40rem;margin:2rem auto;padding:0 1rem;color:#172b43;background:#eff5f9}
+li{padding:.6rem;background:white;border-bottom:1px solid #b5c5d5}button{font:inherit;margin-inline:.2em}
+:focus-visible{outline:3px solid #184bab;outline-offset:2px}
+.grip{touch-action:none;cursor:grab}.preview{outline:2px dashed #234e9e;outline-offset:-2px}
+button[aria-disabled=true]{color:#68778a}
+</style>
+<h1>通知优先级</h1><p>拖动手柄，或使用上移、下移按钮。</p><ol id="entries"></ol><p role="status" id="feedback"></p>
+<script>
+const list = document.querySelector('#entries'), status = document.querySelector('#feedback');
+let order = ['排班','论坛','版本通知'], drag = null;
+function move(item,to,restore) {
+  const from=order.indexOf(item);
+  if(to<0||to>=order.length||to===from) return;
+  order.splice(from,1);order.splice(to,0,item);
+  render(restore,item);
+  status.textContent=item+'移至第 '+(to+1)+' 位';
+}
+function render(restore,item) {
+  list.replaceChildren(...order.map((label,i)=>{
+    const li=document.createElement('li');
+    const h=document.createElement('button');
+    h.type='button';h.className='grip';h.textContent='↕';
+    h.setAttribute('aria-label','排序：'+label);
+    h.setAttribute('aria-describedby','feedback');
+    h.onclick=(e)=>{ if(e.detail && h.dataset.consumeClick) { delete h.dataset.consumeClick; return; } status.textContent='可用相邻的上移或下移按钮调整 '+label; };
+    h.onpointerdown=(e)=>{
+      if(e.button!==0||!e.isPrimary||drag) return;
+      delete h.dataset.consumeClick;
+      h.setPointerCapture(e.pointerId);
+      drag={id:e.pointerId, item:label, to:i, y:e.clientY, started:false, h};
+    };
+    h.onpointermove=(e)=>{
+      const d=drag;if(!d||d.id!==e.pointerId) return;
+      if(!d.started&&Math.abs(e.clientY-d.y)<6)return;
+      d.started=true;
+      const at=document.elementFromPoint(e.clientX,e.clientY)?.closest('li');
+      if(at?.parentNode!==list)return;
+      d.to=[...list.children].indexOf(at);
+      for(const n of list.children)n.classList.toggle('preview',n===at);
+    };
+    h.onpointerup=(e)=>{const d=drag;if(!d||d.id!==e.pointerId)return;finish(true);};
+    h.onpointercancel=h.onlostpointercapture=()=>finish(false);
+    li.append(h,document.createTextNode(label));
+    for(const [name, delta] of [['上移',-1],['下移',1]]){
+      const b=document.createElement('button');b.type='button';b.textContent=name;
+      b.setAttribute('aria-label',name+'：'+label);
+      b.setAttribute('aria-disabled',String(i+delta<0||i+delta>=order.length));
+      b.onclick=()=>move(label,i+delta,name);
+      li.append(b);
+      if(label===item&&name===restore) queueMicrotask(()=>b.focus());
+    }
+    if(label===item&&restore==='grip')queueMicrotask(()=>h.focus());
+    return li;
+  }));
+}
+function finish(save){
+  const d=drag;if(!d)return;
+  drag=null;
+  if(d.started)d.h.dataset.consumeClick='1';
+  list.querySelector('.preview')?.classList.remove('preview');
+  if(d.h.hasPointerCapture(d.id))d.h.releasePointerCapture(d.id);
+  if(save&&d.started)move(d.item,d.to,'grip');
+}
+window.addEventListener('blur',()=>finish(false));
+document.addEventListener('keydown',(e)=>{if(e.key==='Escape'&&drag){e.preventDefault();finish(false);}});
+render();
+</script></html>

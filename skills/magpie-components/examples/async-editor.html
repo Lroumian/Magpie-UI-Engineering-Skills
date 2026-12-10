@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目名称编辑器 · 教学示例</title>
+<style>
+  :root { color-scheme: light dark; font: 1rem/1.5 system-ui; }
+  body { margin: clamp(1rem, 5vw, 3rem); }
+  dialog { box-sizing: border-box; inline-size: min(92vw, 32rem); }
+  form { display: grid; gap: .75rem; }
+  input, button { font: inherit; padding: .45rem .7rem; }
+  input { min-inline-size: 0; }
+  footer { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: end; }
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 3px; }
+</style>
+<main>
+  <h1>项目</h1>
+  <p id="saved">示例项目</p>
+  <button id="edit" type="button">编辑名称</button>
+  <p id="message" role="status"></p>
+</main>
+<dialog id="editor" aria-labelledby="heading">
+  <form>
+    <h2 id="heading">编辑项目名称</h2>
+    <label for="draft">项目名称</label>
+    <input id="draft" required maxlength="48" aria-describedby="hint" autofocus>
+    <div id="hint">最多 48 字符。教学用：输入 fail 模拟服务端拒绝。</div>
+    <div id="error" role="alert"></div>
+    <div id="progress" role="status"></div>
+    <footer>
+      <button id="cancel" type="button">取消</button>
+      <button id="save" type="submit">保存</button>
+    </footer>
+  </form>
+</dialog>
+<script>
+  const byId = id => document.getElementById(id);
+  const editor = byId('editor'), draft = byId('draft'), edit = byId('edit');
+  const save = byId('save'), cancel = byId('cancel'), error = byId('error');
+  const progress = byId('progress'), saved = byId('saved'), message = byId('message');
+  let pending = false, writes = 0;
+  edit.addEventListener('click', () => {
+    draft.value = saved.textContent;
+    error.textContent = '';
+    message.textContent = '';
+    editor.showModal();
+  });
+  cancel.addEventListener('click', () => { if (!pending) editor.close(); });
+  editor.addEventListener('cancel', e => { if (pending) e.preventDefault(); });
+  editor.addEventListener('close', () => edit.focus());
+  editor.querySelector('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (pending) return;
+    const value = draft.value.trim();
+    if (!value) { error.textContent = '名称不能为空。'; draft.focus(); return; }
+    pending = true;
+    save.setAttribute('aria-disabled', 'true');
+    cancel.setAttribute('aria-disabled', 'true');
+    draft.readOnly = true;
+    error.textContent = '';
+    progress.textContent = '保存中…';
+    try {
+      writes++;
+      await new Promise(resolve => setTimeout(resolve, 450));
+      if (value === 'fail') throw new Error('未保存：服务拒绝此名称。可修改后重试。');
+      saved.textContent = value;
+      editor.close();
+      message.textContent = '名称已保存。';
+    } catch (failure) {
+      error.textContent = failure.message;
+      draft.readOnly = false;
+      draft.focus();
+    } finally {
+      pending = false;
+      draft.readOnly = false;
+      save.removeAttribute('aria-disabled');
+      cancel.removeAttribute('aria-disabled');
+      progress.textContent = '';
+      editor.dataset.writes = writes;
+    }
+  });
+</script>
+</html>
