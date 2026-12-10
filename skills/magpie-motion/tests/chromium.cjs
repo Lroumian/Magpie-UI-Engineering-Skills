@@ -1,8 +1,8 @@
-// Requires the optional Playwright package and a Chromium installation.
-const {chromium}=require('playwright'), assert=require('node:assert/strict');
+// Uses Chromium by default; see MOTION_BROWSER in launch-browser.cjs.
+const {launchMotionBrowser}=require('./launch-browser.cjs'), assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url'), path=require('node:path');
 (async()=>{
-const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE || undefined,args:['--no-sandbox']});
+const browser=await launchMotionBrowser();
 try{
 const page=await browser.newPage({viewport:{width:900,height:650}}), errors=[];
 page.on('pageerror',e=>errors.push(e.message));

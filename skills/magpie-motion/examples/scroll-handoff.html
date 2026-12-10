@@ -22,6 +22,8 @@ button{padding:.55rem .9rem;font:inherit;cursor:pointer}
 <script>
 const view = document.querySelector('#viewport');
 const button = document.querySelector('#reveal');
+const anchor = 'overflow-anchor';
+const canAnchor = CSS.supports(anchor, 'none');
 const filter = document.querySelector('#filter');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const results = document.querySelector('#results');
@@ -32,20 +34,23 @@ for (let i=1; i<=55; i++) {
 }
 let flight;
 function reveal() {
-  flight?.finish(true);
-  const prior = view.style.overflowAnchor;
+  flight?.finish();
+  const prior = canAnchor ? view.style.getPropertyValue(anchor) : '';
+  const priority = canAnchor ? view.style.getPropertyPriority(anchor) : '';
   const abort = new AbortController();
-  let watchdog;
-  const trip = { finish(stay=false) {
+  let frame;
+  const trip = { finish() {
     if (flight !== trip) return;
     flight = null;
-    if (stay) view.scrollTo({top: view.scrollTop, behavior:'instant'});
     abort.abort();
-    clearTimeout(watchdog);
-    view.style.overflowAnchor = prior;
+    cancelAnimationFrame(frame);
+    if (canAnchor) {
+      if (prior) view.style.setProperty(anchor, prior, priority);
+      else view.style.removeProperty(anchor);
+    }
   }};
   flight = trip;
-  view.style.overflowAnchor = 'none';
+  if (canAnchor) view.style.setProperty(anchor, 'none');
   filter.hidden = false;
   button.setAttribute('aria-expanded', 'true');
   if (reduced.matches || view.scrollTop <= 1) {
@@ -55,23 +60,29 @@ function reveal() {
   }
   const options = {passive:true, signal:abort.signal};
   for (const event of ['wheel','pointerdown','touchstart']) {
-    view.addEventListener(event, () => trip.finish(true), options);
+    view.addEventListener(event, () => trip.finish(), options);
   }
   view.addEventListener('keydown', e => {
-    if (['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)) trip.finish(true);
-  }, options);
-  view.addEventListener('scroll', () => {
-    if (view.scrollTop <= 1) trip.finish();
+    if (['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)) trip.finish();
   }, options);
   reduced.addEventListener('change', () => {
     if (!reduced.matches) return;
     view.scrollTo({top:0,behavior:'instant'});
     trip.finish();
   }, options);
-  watchdog = setTimeout(() => trip.finish(true), 2000);
-  view.scrollTo({top:0, behavior:'smooth'});
+  const from = view.scrollTop;
+  const start = performance.now();
+  const duration = 320; // Example timing, not a value taken from Magpie.
+  function tick(now) {
+    if (flight !== trip) return;
+    const t = Math.max(0, Math.min(1, (now - start) / duration));
+    view.scrollTo({top: from * (1 - t) ** 3, behavior:'instant'});
+    if (t === 1) trip.finish();
+    else frame = requestAnimationFrame(tick);
+  }
+  frame = requestAnimationFrame(tick);
 }
 button.addEventListener('click', reveal);
-window.addEventListener('pagehide', () => flight?.finish(true));
+window.addEventListener('pagehide', () => flight?.finish());
 </script>
 </html>

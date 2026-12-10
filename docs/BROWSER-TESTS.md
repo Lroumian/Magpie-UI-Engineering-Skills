@@ -1,0 +1,19 @@
+# 跨浏览器动效回归
+
+从仓库根目录运行。测试只加载本仓库的原创 HTML，不需要 AI API、Magpie 或联网应用。
+
+```sh
+npm install --no-save --package-lock=false playwright@1.62.1
+npx playwright install chromium webkit
+node skills/magpie-motion/tests/matrix.cjs chromium webkit
+```
+
+Linux 缺少浏览器系统依赖时，按 Playwright 的报错安装对应依赖。可另装 Firefox 并用 `node skills/magpie-motion/tests/matrix.cjs firefox` 单测；省略参数会运行全部三个引擎。任一启动失败或断言不通过都返回非零，不会静默跳过。使用已有 Chromium 可选设置 `CHROMIUM_EXECUTABLE`。CI 或本地报告里请记录实际打印的引擎版本。
+
+| 测试 | 可复查的验收 |
+|---|---|
+| 反转面板 | 连续点击不会让旧退出隐藏新面板；键盘激活关闭后归还焦点；系统与应用减动效都生效。 |
+| 浮层尺寸重定向 | 动画中宽度改为 420px，随后打断并关闭；过渡交接时 x/y/宽/高偏移均不超过 2 CSS px，保留 280ms 的剩余预算。两数都只是示例验收值。 |
+| 滚动接管 | 验证真实滚轮从回顶前的起点继续向下、没有被后续帧拉回；分别验证合成滚轮/PageDown 的同步清理、重复揭开与减动效。若支持锚定属性，还须无损恢复内联声明值和优先级。 |
+
+v0.2.3：Linux 上 Chromium 140.0.7339.0 与 Playwright WebKit 26.5 各跑以上三组。Firefox 在同一环境下载后启动超时，未取得结果；WebKit 引擎测试不是 macOS/iOS Safari、Magpie 原生宿主或触屏验收。此处只验证示例行为，不替代模型有/无技能对照、视觉基准或生产性能检查。
