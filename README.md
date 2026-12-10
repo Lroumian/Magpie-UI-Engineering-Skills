@@ -46,6 +46,8 @@ Claude Code 2.1.275+ 也可在工具内使用 `/plugin install magpie-ui-enginee
 
 需要处理设置表单？[高级设置折叠](skills/magpie-components/examples/advanced-disclosure.html)演示隐藏字段报错后自动展开、聚焦与保留草稿。
 
+[归档设置浮层](skills/magpie-motion/examples/disclosure-shell.html)展示内外两层高度一起变化，快速点两次仍从当前大小反转。
+
 下载仓库后用浏览器打开 [可反转面板](skills/magpie-motion/examples/reversible-panel.html) 或 [工单收件箱](examples/triage.html)。GIF 展示的是本仓库原创实现，不是 Magpie 应用截图。
 
 ## 证据与验证

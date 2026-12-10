@@ -1,11 +1,11 @@
-# 覆盖状态 / v0.2.5
+# 覆盖状态 / v0.2.6
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
 | 范围 | 首轮证据 | 未覆盖/下一轮 |
 |---|---|---|
 | 设计系统 | 主应用样式、语义变量、主题与对比度 | 逐类字号与密度、插件各主题 |
-| 动效 | 主 GUI 与插件过渡、减动效、浮层重排、中断与滚动接管；[Chromium/WebKit 回归矩阵](BROWSER-TESTS.md) | 真实宿主的帧率、原生窗口与长列表性能 |
+| 动效 | 主 GUI 与插件过渡、减动效、浮层重排、中断、折叠同步高度与滚动接管；[Chromium/WebKit 回归矩阵](BROWSER-TESTS.md) | 真实宿主的帧率、原生窗口与长列表性能 |
 | 交互 | 键盘、IME、焦点、点击与反馈的代表路径 | 触摸、跨屏与拖拽替代方案深测 |
 | 组件 | 异步操作、模型选择、排序列表/表格、稳态刷新与响应竞态、高级设置折叠与错误显露 | Tooltip、输入错误、虚拟列表完整矩阵 |
 | 布局 | 桌面/窄屏的代表性样式与结构 | 宿主插件壳和原生平台差异 |
@@ -18,7 +18,9 @@
 
 已对比上游 `a6dc8ab…fe12465` 的文件变更（37 个提交），用户 fork main 仍在 `7a22122`。以下区分上游定位和独立示例：
 
-- [Advanced 折叠的窄屏与状态保留测试](https://github.com/yetone/magpie/blob/fe12465846f2bf255637d15dfbf562ca77ee3ca1/internal/gui/tests/provider-advanced-fold.test.cjs#L54-L97)：上游测试固定窄屏及五种语言，验证重绘后保留手动开合状态。错误显露已有[独立示例与回归](../skills/magpie-components/references/advanced-disclosure.md)；外层随高度变化的连续反转未迁移。
+- [Advanced 折叠的窄屏与状态保留测试](https://github.com/yetone/magpie/blob/fe12465846f2bf255637d15dfbf562ca77ee3ca1/internal/gui/tests/provider-advanced-fold.test.cjs#L54-L97)：上游测试固定窄屏及五种语言，验证重绘后保留手动开合状态。错误显露已有[独立示例与回归](../skills/magpie-components/references/advanced-disclosure.md)；外层随高度变化的连续反转已有[独立双引擎示例](../skills/magpie-motion/references/disclosure-shell.md)，保留原证的算法差异。
 - [重绘后寻找滚动容器](https://github.com/yetone/magpie/blob/fe12465846f2bf255637d15dfbf562ca77ee3ca1/internal/gui/tests/reader-wheelto.test.cjs#L29-L58)：上游的测试辅助代码覆盖“元素短暂不在容器内”和“始终不在容器内”。这是测试工具层证据，不是 Magpie 的业务交互约定。
 
 本轮上游 main 读到 [ee17f8e](https://github.com/yetone/magpie/commit/ee17f8e7b752b76c180d3e7e832e3a7a0f2caa35)，fork main 仍为 `7a22122`；新提交的 GUI 变更集中于同步和国际化，以上规则证据继续锁定已审计的 `fe12465`，不自动迁移行号。
+
+v0.2.6 调查时上游 main 为 [0c7e192](https://github.com/yetone/magpie/commit/0c7e192902aa08359824a0f5f08e397ac72e2c62)，较 `ee17f8e` 的 GUI 差异在路由工具相关；fork 仍为 `7a22122`。折叠证据仍钉在核对过的 `fe12465`。
