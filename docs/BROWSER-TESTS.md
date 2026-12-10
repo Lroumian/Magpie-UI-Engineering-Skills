@@ -86,3 +86,11 @@ node skills/magpie-components/tests/capability-setting.cjs chromium webkit
 ```
 
 两引擎各在 320/960 CSS px 断言关闭、开启、无改动省略、不支持省略、明确恢复继承及相邻字段保存。检查隐藏项不占用 Tab 顺序；测试离线 PATCH 模型，不是 Magpie 后端验证。
+
+## 复制失败后的手动路径
+
+```sh
+node skills/magpie-interaction/tests/copy-recovery.cjs chromium webkit
+```
+
+两引擎各在 320/960 CSS px 验证键盘选取内容、模拟剪贴板成功/拒绝/缺失、未决去重与换值后的过时回执。不写入真实系统剪贴板。

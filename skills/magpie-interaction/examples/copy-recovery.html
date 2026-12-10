@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Export receipt · Copy recovery</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, Arial, "DejaVu Sans", sans-serif; --ink:light-dark(#1a283e,#eff4ff); --muted:light-dark(#435369,#bbcade); --line:light-dark(#b6c4d9,#53647d); --accent:light-dark(#254f97,#adc8ff); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: light-dark(#eff4fb,#141c2a); color: var(--ink); }
+  main { max-width: 38rem; margin: 2.25rem auto; padding-inline: 1rem; }
+  .kicker { font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  h1 { margin: .25rem 0; font-size: clamp(1.5rem, 6vw, 2.3rem); }
+  p { line-height: 1.55; }
+  .card { margin-block: 1.4rem; padding: 1.25rem; background: Canvas; border: 1px solid var(--line); border-radius: 1rem; }
+  code { display: block; font-size: clamp(1.45rem, 6vw, 1.8rem); margin: .4rem 0 .85rem; overflow-wrap:anywhere; font-weight: 650; }
+  button,input { font: inherit; min-height: 2.75rem; padding: .5rem .75rem; border-radius: .5rem; border: 1px solid var(--line); }
+  button { cursor: pointer; }
+  #copy { background: var(--accent); color: Canvas; font-weight: 700; }
+  #copy[aria-disabled="true"] { cursor: wait; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  #feedback, #manual p { color: var(--muted); font-size: .93rem; }
+  #manual { padding: .9rem 0; border-top: 1px solid var(--line); margin-top: .8rem; }
+  #manual label { display: block; font-weight: 650; }
+  input { margin-block: .45rem 0; width: 100%; }
+</style>
+<main>
+  <p class="kicker">Archive desk</p>
+  <h1>Export receipt</h1>
+  <p>Use this public reference to find an archive in a support conversation.</p>
+  <section class="card" aria-label="Export reference">
+    <span class="kicker">Current reference</span>
+    <code id="value">AR-2048</code>
+    <button id="copy" type="button">Copy reference</button>
+    <p id="feedback" role="status"></p>
+    <div id="manual" hidden>
+      <label for="manual-value">Reference for manual copying</label>
+      <input id="manual-value" readonly aria-describedby="manual-help" spellcheck="false">
+      <p id="manual-help">Select the reference, then use your device’s Copy command.</p>
+    </div>
+    <button type="button" id="next">Change reference</button>
+  </section>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const copy = byId('copy'), feedback = byId('feedback'), manual = byId('manual');
+  let serial = 2048;
+  let pending = false;
+  const reference = () => 'AR-' + serial;
+  function manualFallback(message) {
+    byId('manual-value').value = reference();
+    manual.hidden = false;
+    feedback.textContent = message + ' Use the reference field below to copy manually.';
+  }
+  copy.addEventListener('click', async () => {
+    if (pending) return;
+    const generation = serial;
+    const value = reference();
+    if (typeof navigator.clipboard?.writeText !== 'function') {
+      manualFallback('Automatic copy is unavailable.');
+      return;
+    }
+    pending = true;
+    copy.setAttribute('aria-disabled', 'true');
+    feedback.textContent = 'Copying…';
+    try {
+      await navigator.clipboard.writeText(value);
+      if (generation !== serial) return;
+      feedback.textContent = 'Copied ' + value + '.';
+    } catch {
+      if (generation !== serial) return;
+      manualFallback('Copy was blocked.');
+    } finally {
+      pending = false;
+      copy.removeAttribute('aria-disabled');
+    }
+  });
+  byId('next').addEventListener('click', () => {
+    serial++;
+    byId('value').textContent = byId('manual-value').value = reference();
+    feedback.textContent = 'Reference changed. Copy the new reference when ready.';
+  });
+</script>
+</html>

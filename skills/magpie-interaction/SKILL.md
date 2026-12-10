@@ -18,3 +18,5 @@ description: "Use when implementing or reviewing keyboard access, menus, dialogs
 **验收：** [独立示例](examples/reorder.html) 用纯键盘从 A 顺序上移/下移，焦点始终在同一条目的相邻操作，有可听反馈；取消/失焦不提交，指针有效释放仅改变一次；边界动作不写入且不会让焦点丢到 body；触屏或点击按钮能完成同一任务。实测后标注输入方式及结果。
 
 **嵌套层补充：** 未保存表单的 Esc 可以打开丢弃确认，但同一个键事件不能继续关掉确认。捕获阶段由顶层浮层决定；确认取消后回到原编辑上下文，不回页面根。焦点入口已移除时，按稳定 ID 重新查找；仍不存在则对焦当前任务容器。用独立的两次 Escape、键盘边界与锚点删除场景验证。见 [源码证据 I06](references/evidence.md#nested-escape)。
+
+**复制与恢复：** 仅在有确认回执后显示成功。显式复制失败后在原位给出可选值，不抢焦，不把旧回执贴到新值。详见 [复制失败的手动路径](references/copy-recovery.md)。
