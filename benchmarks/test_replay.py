@@ -18,6 +18,20 @@ class ReplayTest(unittest.TestCase):
                 self.assertEqual(sum(case["task"] == task and case["group"] == group for case in cases), 3)
         self.assertNotEqual(cases, replay.plan("codex x.y", "model@revision", "3000 output tokens", "abc123", 41)["cases"])
 
+    def test_operations_suite_has_18_balanced_samples_and_keeps_classic(self):
+        args = ("codex", "frozen model", "same budget", "abc123", 47)
+        current = replay.plan(*args, suite="operations")
+        classic = replay.plan(*args)
+        self.assertEqual(classic["schema"], 1)
+        self.assertNotIn("suite", classic)
+        self.assertEqual(current["schema"], 2)
+        self.assertEqual(current["suite"], "operations")
+        self.assertEqual(len(current["cases"]), 18)
+        self.assertEqual(len({case["id"] for case in current["cases"]}), 18)
+        for group in ("A", "B"):
+            self.assertEqual(sum(case["task"] == "archive" and case["group"] == group for case in current["cases"]), 3)
+        self.assertEqual(replay.grade_case(Path("not-a-real-results-folder"), {"id": "c18", "task": "archive", "group": "B"})["status"], "missing")
+
     def test_missing_artifact_is_not_graded_or_counted_as_failure(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)

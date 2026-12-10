@@ -10,6 +10,15 @@ motion = root / "skills/magpie-motion"
 components = root / "skills/magpie-components"
 review = root / "skills/magpie-ui-review"
 cases = [
+    ("archive focus successor", review/"examples/work-archive.html",
+     ["node", str(root/"benchmarks/archive.test.cjs")], "ARCHIVE_FIXTURE",
+     "successor.focus();", "document.body.focus();",
+     r"after removal focus must land on the next item"),
+    ("archive pending duplicate", review/"examples/work-archive.html",
+     ["node", str(root/"benchmarks/archive.test.cjs")], "ARCHIVE_FIXTURE",
+     "if (pending) return;\n    const target = current;",
+     "const target = current;",
+     r"pending duplicate must not send another write|pending write cannot remove the row"),
     ("overlay continuity", motion/"examples/anchored-overlay.html",
      ["node", str(motion/"tests/anchored-resize.cjs")], "OVERLAY_FIXTURE",
      "const held=snapshot(run), remaining=", "const held=plain(panel.getBoundingClientRect()), remaining=",

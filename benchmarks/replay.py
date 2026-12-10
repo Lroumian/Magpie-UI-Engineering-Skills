@@ -11,14 +11,19 @@ ROOT = Path(__file__).resolve().parents[1]
 TASKS = {
     "overlay": ("OVERLAY_FIXTURE", ["skills/magpie-motion/tests/anchored-resize.cjs"]),
     "queue": ("REFRESH_FIXTURE", ["--test", "skills/magpie-ui-review/examples/steady-refresh.test.cjs"]),
+    "archive": ("ARCHIVE_FIXTURE", ["benchmarks/archive.test.cjs", "chromium"]),
 }
 
 
-def plan(host, model, budget, skills_revision, seed):
-    assignments = [(task, group) for task in TASKS for group in ("A", "B") for _ in range(3)]
+SUITES = {"classic": ("overlay", "queue"), "operations": ("overlay", "queue", "archive")}
+
+
+def plan(host, model, budget, skills_revision, seed, suite="classic"):
+    assignments = [(task, group) for task in SUITES[suite] for group in ("A", "B") for _ in range(3)]
     random.Random(seed).shuffle(assignments)
     return {
-        "schema": 1, "host": host, "model": model, "budget": budget,
+        **({} if suite == "classic" else {"suite": suite}),
+        "schema": 1 if suite == "classic" else 2, "host": host, "model": model, "budget": budget,
         "skills_revision": skills_revision, "seed": seed,
         "cases": [{"id": f"c{i:02}", "task": task, "group": group}
                   for i, (task, group) in enumerate(assignments, 1)],
@@ -27,7 +32,7 @@ def plan(host, model, budget, skills_revision, seed):
 
 def grade_case(folder, case):
     case_id, task = case["id"], case["task"]
-    if not re.fullmatch(r"c(0[1-9]|1[0-2])", case_id) or task not in TASKS:
+    if not re.fullmatch(r"c(0[1-9]|1[0-8])", case_id) or task not in TASKS:
         raise ValueError("Unexpected trial ID or task")
     var, script = TASKS[task]
     result = {"id": case_id, "task": task}
@@ -38,9 +43,8 @@ def grade_case(folder, case):
         return {**result, "status": "runner_error", "detail": "candidate cannot be a symlink"}
     try:
         # Reuse the same engine and environment, never a stale fixture override.
-        env = {key: value for key, value in os.environ.items() if key not in {
-            "OVERLAY_FIXTURE", "REFRESH_FIXTURE", "MOTION_BROWSER", "NODE_OPTIONS",
-        }}
+        ignored = {fixture for fixture, _ in TASKS.values()} | {"MOTION_BROWSER", "NODE_OPTIONS"}
+        env = {key: value for key, value in os.environ.items() if key not in ignored}
         env[var] = str(candidate.resolve())
         command = ["node", *script]
         run = subprocess.run(command, cwd=ROOT, env=env, timeout=30, capture_output=True,
@@ -60,26 +64,28 @@ def grade_case(folder, case):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    create = commands.add_parser("plan", help="freeze 12 randomly interleaved assignments")
+    create = commands.add_parser("plan", help="freeze randomly interleaved assignments")
     create.add_argument("path", type=Path)
     for attr in ("host", "model", "budget", "skills-revision"):
         create.add_argument("--" + attr, required=True)
     create.add_argument("--seed", required=True, type=int)
+    create.add_argument("--suite", choices=SUITES, default="classic", help="12 classic or 18 operations samples")
     grade = commands.add_parser("grade", help="score reviewed standalone HTML files")
     grade.add_argument("plan", type=Path)
     grade.add_argument("artifacts", type=Path)
     args = parser.parse_args()
     if args.command == "plan":
         with args.path.open("x", encoding="utf-8") as handle:
-            json.dump(plan(args.host, args.model, args.budget, args.skills_revision, args.seed), handle, indent=2)
+            json.dump(plan(args.host, args.model, args.budget, args.skills_revision, args.seed, args.suite), handle, indent=2)
             handle.write("\n")
         return 0
     experiment = json.loads(args.plan.read_text(encoding="utf-8"))
     keys = ("host", "model", "budget", "skills_revision", "seed")
-    if experiment != plan(*(experiment[k] for k in keys)):
+    suite = experiment.get("suite", "classic")
+    if suite not in SUITES or not all(k in experiment for k in keys) or experiment != plan(*(experiment[k] for k in keys), suite=suite):
         parser.error("assignment file was altered; use a frozen plan from this runner")
     results = [grade_case(args.artifacts.resolve(), case) for case in experiment["cases"]]
-    print(json.dumps({"schema": 1, "cases": results}, ensure_ascii=False, indent=2))
+    print(json.dumps({"schema": experiment["schema"], "cases": results}, ensure_ascii=False, indent=2))
     return 0 if all(case["status"] == "pass" for case in results) else 1
 
 

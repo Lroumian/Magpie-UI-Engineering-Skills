@@ -16,6 +16,8 @@ description: Use when auditing rendered UI or reviewing a frontend diff for visu
 5. 先实际截图人工检查视觉层次、文字/数字可读、溢出、对齐、焦点轮廓，再运行自动检查。动画至少测开启/关闭中途反转、reduced motion 及内容最终可用；有卡顿时用性能轨迹定位，不以时长猜性能。
 6. 输出阻断项优先：严重度、环境、复现步骤、期望/实际、证据、最小改动与防回归。逐条标记通过/失败/未测试。使用 [来源和反例](references/evidence.md) 与 [验证用例](examples/review-case.md)。
 
+**破坏性动作复核：** 明确取消不写入，确认只发一次，失败保留条目与重试入口。成功移除触发控件后，优先对焦后继条目；没有后继才落到可读的空态标题。可独立用[带模拟数据的归档示例](examples/work-archive.html)跑一遍。
+
 ## 放行条件
 
 - 一切阻断及高风险项关闭或明确豁免；键盘核心路径不依赖 Hover、无焦点陷阱（预期模态内约束除外）、无不可达按钮。

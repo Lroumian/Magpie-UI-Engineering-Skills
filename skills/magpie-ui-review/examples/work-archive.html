@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Work inbox · Archive safely</title>
+<style>
+  :root { color-scheme:light dark; font-family:"DejaVu Sans",system-ui,sans-serif; --surface:Canvas; --ink:light-dark(#182b32,#edf6fb); --muted:light-dark(#3f535d,#b9cbd6); --bg:light-dark(#edf3f2,#131f25); --edge:light-dark(#b0c5c6,#4e6871); --action:light-dark(#953d2b,#ffc2ac); --focus:light-dark(#174e8d,#adcfff); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); }
+  main { max-width:42rem; margin:2.4rem auto; padding-inline:1rem; }
+  h1 { font-size:clamp(1.7rem,6vw,2.4rem); margin:.25rem 0; }
+  p { line-height:1.55; }
+  .kicker { text-transform:uppercase; letter-spacing:.15em; font-size:.78rem; color:var(--muted); }
+  ul { padding:0; list-style:none; }
+  li { border:1px solid var(--edge); border-radius:.65rem; padding:.9rem; margin-block:.65rem; background:var(--surface); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.6rem; }
+  li strong,h2 { overflow-wrap:anywhere; }
+  button { color:inherit; font:inherit; padding:.5rem .78rem; min-height:2.75rem; background:var(--surface); border:1px solid var(--edge); border-radius:.5rem; cursor:pointer; }
+  :focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
+  dialog { color:var(--ink); background:var(--surface); border:1px solid var(--edge); border-radius:1rem; width:min(26rem,calc(100% - 2rem)); max-height:calc(100% - 2rem); padding:1rem; }
+  dialog::backdrop { background:rgb(12 20 28 / .58); }
+  dialog h2 { margin-block:.15rem .7rem; font-size:1.25rem; }
+  .actions { display:flex; flex-wrap:wrap; gap:.6rem; justify-content:flex-end; }
+  #confirm { background:var(--action); color:var(--surface); font-weight:750; }
+  [aria-disabled="true"] { opacity:.72; cursor:wait; }
+  #report,#dialog-report { color:var(--muted); margin:.5rem 0; min-height:1.6em; }
+  #empty { border:1px solid var(--edge); border-radius:.7rem; padding:1rem; }
+</style>
+<main>
+  <p class="kicker">Operations / Daily review</p>
+  <h1>Work inbox</h1>
+  <p>Archive reviewed items to take them out of the active inbox.</p>
+  <ul id="items" aria-label="Active work">
+    <li data-id="access"><strong>Review access requests</strong><button type="button" aria-label="Archive Review access requests">Archive</button></li>
+    <li data-id="export"><strong>Verify monthly export</strong><button type="button" aria-label="Archive Verify monthly export">Archive</button></li>
+  </ul>
+  <h2 id="empty" tabindex="-1" hidden>All caught up</h2>
+  <p id="report" role="status"></p>
+</main>
+<dialog id="archive" aria-labelledby="question" aria-describedby="consequence">
+  <h2 id="question"></h2>
+  <p id="consequence">This item will leave the active work inbox after the archive is confirmed.</p>
+  <p id="dialog-report" role="status"></p>
+  <div class="actions">
+    <button type="button" id="cancel" autofocus>Cancel</button>
+    <button type="button" id="confirm">Archive item</button>
+  </div>
+</dialog>
+<script>
+  const get = id => document.getElementById(id);
+  const inbox = get('items'), dialog = get('archive'), cancel = get('cancel'), confirm = get('confirm');
+  const inline = get('dialog-report'), report = get('report'), empty = get('empty');
+  let current, pending = false, demoAttempts = 0;
+  async function archive(id) {
+    if (location.protocol === 'file:') {
+      await new Promise(resolve => setTimeout(resolve, 220));
+      if (++demoAttempts === 1) throw new Error('Simulated interruption');
+      return;
+    }
+    const response = await fetch('/archive', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id}),
+    });
+    if (!response.ok) throw new Error('Archive not confirmed');
+  }
+  inbox.addEventListener('click', event => {
+    const launcher = event.target.closest('button');
+    if (!launcher || dialog.open) return;
+    const row = launcher.closest('li');
+    current = {launcher, row, id:row.dataset.id, name:row.querySelector('strong').textContent};
+    get('question').textContent = 'Archive ' + current.name + '?';
+    inline.textContent = '';
+    dialog.showModal();
+    cancel.focus();
+  });
+  function cancelArchive() {
+    if (pending) return;
+    dialog.close();
+    current.launcher.focus();
+    current = null;
+  }
+  cancel.addEventListener('click', cancelArchive);
+  dialog.addEventListener('cancel', event => { event.preventDefault(); cancelArchive(); });
+  confirm.addEventListener('click', async () => {
+    if (pending) return;
+    const target = current;
+    pending = true;
+    inline.textContent = 'Archiving…';
+    confirm.setAttribute('aria-disabled','true');
+    cancel.setAttribute('aria-disabled','true');
+    try {
+      await archive(target.id);
+      const next = target.row.nextElementSibling || target.row.previousElementSibling;
+      target.row.remove();
+      if (!next) { empty.hidden = false; inbox.hidden = true; }
+      dialog.close();
+      const successor = next?.querySelector('button') || empty;
+      successor.focus();
+      report.textContent = target.name + ' archived.';
+      current = null;
+    } catch {
+      inline.textContent = 'Could not archive this item. Try again.';
+      confirm.focus();
+    } finally {
+      pending = false;
+      confirm.removeAttribute('aria-disabled');
+      cancel.removeAttribute('aria-disabled');
+    }
+  });
+</script>
+</html>

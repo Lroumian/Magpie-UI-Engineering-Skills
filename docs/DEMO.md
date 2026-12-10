@@ -32,6 +32,7 @@ Start-Process (Resolve-Path 'skills/magpie-layout/examples/policy-preview.html')
 | [保存与验证](../skills/magpie-components/examples/save-verify.html) | 模拟保存成功但验证超时；重验已保存版本，不覆盖未提交草稿。 |
 | [高级配置状态](../skills/magpie-components/examples/capability-setting.html) | 对比显式关闭、继承和不支持，再看下方模拟提交内容。 |
 | [复制失败恢复](../skills/magpie-interaction/examples/copy-recovery.html) | 允许访问时按按钮复制演示用编号；浏览器拒绝自动复制时可按 Tab 手动选字。 |
+| [安全归档](../skills/magpie-ui-review/examples/work-archive.html) | 取消不移除；本地首次确认模拟失败，重试后焦点跟到剩余任务，最后落到空态。 |
 | [工单收件箱](../examples/triage.html) | 在一个完整小页面中观察分栏、工单行与键盘操作。 |
 
 [可复现的浏览器检测](BROWSER-TESTS.md)说明哪些输入、版本和平台实际测过。
