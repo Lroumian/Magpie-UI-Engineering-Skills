@@ -70,3 +70,11 @@ node skills/magpie-design-system/tests/client-alias.cjs chromium webkit
 ```
 
 两引擎在 320/960 CSS px 验证两个同名客户端仍分别筛出 1,408 / 642 个请求；改名后再次同名仍不混，未知桶保持 18，总数仍为 2,159。另测空白校验、保存时焦点和稳定行节点。这是离线示例，不是生产聚合验证。
+
+## 保存后无法验证
+
+```sh
+node skills/magpie-components/tests/save-verify.cjs chromium webkit
+```
+
+两引擎在 320/960 CSS px 用受控页面时钟验证「保存成功、验证超时」、不重复写入的重验、保存拒绝、晚到旧响应和键盘留焦。夹具没有网络和持久化，不能视为真实连通性或端口测试。

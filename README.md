@@ -60,6 +60,8 @@ Claude Code 2.1.275+ 也可在工具内使用 `/plugin install magpie-ui-enginee
 
 [客户端身份表](skills/magpie-design-system/examples/client-identity.html)演示同名不同来源，图标坏了仍能辨认；改名也不会改筛选和统计。
 
+[保存与验证](skills/magpie-components/examples/save-verify.html)演示「设置已保存，连接还未验证」，重试不重复保存，也不覆盖正在编辑的草稿。
+
 下载仓库后用浏览器打开 [可反转面板](skills/magpie-motion/examples/reversible-panel.html) 或 [工单收件箱](examples/triage.html)。GIF 展示的是本仓库原创实现，不是 Magpie 应用截图。
 
 ## 证据与验证

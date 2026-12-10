@@ -34,6 +34,10 @@ description: Use when implementing or refactoring UI controls, dialogs, account 
 
 只用气泡补充短说明；必要信息直接显示。鼠标稍等，键盘可见焦点立即显示，不移焦。允许指针进入气泡阅读，Escape 后同一轮悬停或焦点不立即重开。实现前看 [提示气泡规则与双引擎验收](references/tooltip.md)。
 
+## 保存成功但未验证
+
+分别显示存储回执与验证状态。验证失败不回滚已经保存的事实；重验只读已保存版本，不再提交草稿。接收结果前比对快照与请求身份，保留键盘焦点。看 [分离回执与验证的例子](references/save-verify.md)。
+
 ## 显示名与实际筛选
 
 别名和图标不充当选择键。按实体筛选与聚合时只比较业务 ID；改名更新可见文字，保留选择、数据口径和焦点。遇到同名或未知来源看 [别名与筛选回归](references/alias-filters.md)。

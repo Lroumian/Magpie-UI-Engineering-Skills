@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archive destination · Save and verify</title>
+<style>
+  :root {
+    color-scheme:light dark;
+    font:1rem/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI','DejaVu Sans',sans-serif;
+    --bg:#eef4f1;--surface:#fff;--ink:#183a34;--muted:#49615c;--line:#a9c2bb;
+    --primary:#174f42;--on-primary:#fff;--warn:#845126;--warn-bg:#fff3dd;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#112321;--surface:#172e29;--ink:#f2fbf8;--muted:#b6d0c8;--line:#5c7d72;
+    --primary:#b4ead8;--on-primary:#133b32;--warn:#ffd8a9;--warn-bg:#3c2b1e;
+  }}
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;padding:clamp(.7rem,4vw,2.5rem);background:var(--bg);color:var(--ink)}
+  main{max-inline-size:41rem;margin-inline:auto}
+  .eyebrow{color:var(--muted);font-size:.8rem;letter-spacing:.13em;text-transform:uppercase}
+  h1{font-size:clamp(1.7rem,5vw,2.5rem);margin:.15rem 0 .4rem;line-height:1.13}
+  p{margin:0 0 .9rem;color:var(--muted)}
+  .card{padding:1rem;background:var(--surface);border:1px solid var(--line);border-radius:.8rem;overflow-wrap:anywhere}
+  label{font-weight:650}
+  #name{display:block;inline-size:100%;margin:.35rem 0}
+  button,input,select{min-block-size:44px;font:inherit;padding:.4rem .6rem;border:1px solid var(--line);border-radius:.5rem;background:var(--surface);color:var(--ink)}
+  button[aria-disabled=true]{color:var(--muted);border-style:dashed}
+  #save[aria-disabled=false]{background:var(--primary);color:var(--on-primary)}
+  :focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+  .actions{display:flex;flex-wrap:wrap;gap:.5rem}
+  .status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.6rem;margin:.9rem 0}
+  .status-grid div{border-block-start:1px solid var(--line);padding-block-start:.5rem}
+  dt{font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  dd{margin:.15rem 0;font-weight:650}
+  #note{min-block-size:3.25rem;border-radius:.45rem;padding:.45rem .6rem;margin:0}
+  #note[data-tone=warning]{background:var(--warn-bg);color:var(--warn)}
+  details{margin-block-start:.85rem;color:var(--muted)}
+  summary{cursor:pointer;min-block-size:36px}
+  details label{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-block:.35rem}
+  input[type=checkbox]{min-block-size:auto}
+</style>
+</head>
+<body>
+<main>
+  <span class="eyebrow">Workspace · Archive</span>
+  <h1>Archive destination</h1>
+  <p>Saving changes and verifying a connection are separate. This is an offline simulation.</p>
+  <section class="card" aria-label="Destination settings">
+    <form id="settings">
+      <label for="name">Destination name</label>
+      <input id="name" maxlength="72" value="Nightly archive" required aria-describedby="draft-state">
+      <p id="draft-state">Unsaved changes</p>
+      <div class="actions">
+        <button id="save" type="submit" aria-disabled="false">Save settings</button>
+        <button id="retry" type="button" aria-disabled="true">Check saved connection</button>
+      </div>
+    </form>
+    <dl class="status-grid">
+      <div><dt>Configuration</dt><dd id="receipt">Nothing saved</dd></div>
+      <div><dt>Connection</dt><dd id="connection">Not checked</dd></div>
+    </dl>
+    <p id="note" role="status" aria-atomic="true">Save the settings to start a connection check.</p>
+  </section>
+  <details open>
+    <summary>Simulation controls</summary>
+    <label>Simulated connection
+      <select id="outcome"><option value="timeout">Times out</option><option value="reachable">Reachable</option></select>
+    </label>
+    <label><input type="checkbox" id="reject"> Reject storage write</label>
+  </details>
+</main>
+<script>
+const form = document.querySelector('#settings');
+const name = document.querySelector('#name');
+const save = document.querySelector('#save');
+const retry = document.querySelector('#retry');
+const outcome = document.querySelector('#outcome');
+const reject = document.querySelector('#reject');
+const receipt = document.querySelector('#receipt');
+const connection = document.querySelector('#connection');
+const note = document.querySelector('#note');
+const draft = document.querySelector('#draft-state');
+const delay = ms => new Promise(done => setTimeout(done, ms));
+let stored = null, writing = false, check = null, rejected = false;
+
+const message = (text, tone = 'neutral') => {
+  note.dataset.tone = tone;
+  note.textContent = text;
+};
+const renderDraft = () => {
+  draft.textContent = rejected ? 'Save rejected; changes were not applied' :
+    (stored && stored.label === name.value.trim() ? 'No unsaved changes' : 'Unsaved changes');
+};
+const syncControls = () => {
+  save.setAttribute('aria-disabled', String(writing));
+  retry.setAttribute('aria-disabled', String(!stored || check?.pending === true));
+};
+
+async function verify(snapshot, result) {
+  const own = { pending:true, revision:snapshot.revision };
+  check = own;
+  connection.textContent = 'Checking ' + snapshot.label + '…';
+  message('Checking the saved destination.');
+  syncControls();
+  await delay(result === 'reachable' ? 130 : 550);
+  if (check !== own || stored?.revision !== own.revision) return; // ONLY_CURRENT_CHECK
+  own.pending = false;
+  if (result === 'reachable') {
+    connection.textContent = 'Verified: ' + snapshot.label;
+    message('The saved destination passed the simulated check.');
+  } else {
+    connection.textContent = 'Could not verify ' + snapshot.label;
+    message('Saved, but the connection check timed out. Confirm the destination is online, then check again.', 'warning');
+  }
+  syncControls();
+}
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (writing) return;
+  const label = name.value.trim();
+  if (!label) {
+    message('Enter a destination name before saving.', 'warning');
+    return;
+  }
+  const fail = reject.checked;
+  const result = outcome.value;
+  writing = true;
+  rejected = false;
+  renderDraft();
+  syncControls();
+  message('Saving the current settings…');
+  await delay(55);
+  writing = false;
+  if (fail) {
+    rejected = true;
+    renderDraft();
+    message('Could not save the new changes. The previous settings and check are unchanged.', 'warning');
+    syncControls();
+    return;
+  }
+  stored = { label, revision:(stored?.revision || 0) + 1 };
+  receipt.textContent = 'Saved: ' + stored.label + ' · r' + stored.revision;
+  renderDraft();
+  void verify(stored, result);
+});
+name.addEventListener('input', () => { rejected = false; renderDraft(); });
+retry.addEventListener('click', () => {
+  if (stored && check?.pending !== true) void verify(stored, outcome.value);
+});
+</script>
+</body>
+</html>
