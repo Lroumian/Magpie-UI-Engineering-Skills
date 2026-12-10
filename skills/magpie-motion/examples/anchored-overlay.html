@@ -9,11 +9,14 @@ button{padding:.5em .8em;font:inherit}:focus-visible{outline:3px solid #2041a0;o
 <h1>动态尺寸浮层</h1><p>从按钮展开。点击“更换内容”改变真实布局宽度。</p>
 <button id="source" aria-controls="overlay" aria-expanded="false">打开概览</button>
 <button id="change">更换内容</button>
+<label><input id="quiet" type="checkbox">减少动效（本页）</label>
 <div class="scene"><section id="overlay" aria-labelledby="heading" hidden inert><h2 id="heading">作业概览</h2><p>运行正常</p><button id="done">关闭</button></section></div>
 <script>
 const source = document.getElementById('source'), panel = document.getElementById('overlay');
 const change = document.getElementById('change'), done = document.getElementById('done');
 const media = matchMedia('(prefers-reduced-motion: reduce)');
+const quiet = document.getElementById('quiet');
+const reduced = () => media.matches || quiet.checked;
 let wanted=false, flight=null;
 const plain = b => ({x:b.x,y:b.y,w:b.width,h:b.height});
 const rest = () => {
@@ -43,7 +46,7 @@ function settle(){
 function animate(open,from,ground,ms,paused=false){
   discard();
   const to=destination(open,ground);
-  if(media.matches||!panel.animate||ms<1||!ground.w||!ground.h) return settle();
+  if(reduced()||!panel.animate||ms<1||!ground.w||!ground.h) return settle();
   const animation=panel.animate([{transform:map(from,ground)},{transform:map(to,ground)}],{duration:ms,easing:'linear',fill:'both'});
   if(paused)animation.pause();
   const own=flight={animation,from,to,ground,ms};
@@ -72,5 +75,10 @@ function setOpen(open){
 source.onclick=()=>setOpen(!wanted);
 done.onclick=()=>setOpen(false);
 change.onclick=()=>{panel.style.width=panel.style.width==='420px'?'300px':'420px';};
-media.addEventListener('change',()=>{if(flight)settle();});
+function motionChanged(){
+  // Commit the latest intent; opting back in affects only the next action.
+  if (reduced() && flight) settle();
+}
+media.addEventListener('change', motionChanged);
+quiet.addEventListener('change', motionChanged);
 </script></html>

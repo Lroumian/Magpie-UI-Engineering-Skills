@@ -56,6 +56,8 @@ Claude Code 2.1.275+ 也可在工具内使用 `/plugin install magpie-ui-enginee
 
 [嵌套滚动工作区](skills/magpie-layout/examples/nested-scroll.html)可对照预览到底后是否由外层继续滚；两种做法都保留原生滚动。
 
+[浮层动效即时收尾](skills/magpie-motion/examples/anchored-overlay.html)可在开合时勾选「减少动效」，直接落到最新开关状态，不会失焦或重播。
+
 下载仓库后用浏览器打开 [可反转面板](skills/magpie-motion/examples/reversible-panel.html) 或 [工单收件箱](examples/triage.html)。GIF 展示的是本仓库原创实现，不是 Magpie 应用截图。
 
 ## 证据与验证
