@@ -27,3 +27,11 @@ node skills/magpie-components/tests/tooltip.cjs chromium webkit
 ```
 
 打开 320×480 的独立示例：鼠标横扫不会闪提示，停留后才显示，指针进入气泡不隐藏；Tab 立即获得提示，Escape 不移焦，继续 Tab 得到下一个控件。真实设备的触摸与读屏暂不在此覆盖内。
+
+## 触屏就地帮助
+
+```sh
+node skills/magpie-components/tests/touch-help.cjs chromium webkit
+```
+
+两引擎以 320×520 仿真触屏确认 `touchend.isTrusted`、开合、44px 目标、正文不横滚、触碰别处保留状态与草稿。Chromium 140.0.7339.0 报一个触点；Playwright WebKit 26.5 报零个，但浏览器确实派发可信触摸事件。另以禁用 JS 的桌面上下文验证键盘操作与关闭后 Tab 路径。不等同于实机 iOS/Android 或读屏验收。

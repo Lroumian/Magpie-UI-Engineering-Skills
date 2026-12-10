@@ -50,6 +50,8 @@ Claude Code 2.1.275+ 也可在工具内使用 `/plugin install magpie-ui-enginee
 
 [提示气泡](skills/magpie-components/examples/tooltip.html)演示鼠标延时、Tab 即时提示、Escape 不移焦，以及窄窗口靠边翻转。
 
+[触屏就地帮助](skills/magpie-components/examples/touch-help.html)不依赖悬停或 JavaScript；点开帮助不覆盖表单，也不丢草稿。
+
 下载仓库后用浏览器打开 [可反转面板](skills/magpie-motion/examples/reversible-panel.html) 或 [工单收件箱](examples/triage.html)。GIF 展示的是本仓库原创实现，不是 Magpie 应用截图。
 
 ## 证据与验证

@@ -34,6 +34,10 @@ description: Use when implementing or refactoring UI controls, dialogs, account 
 
 只用气泡补充短说明；必要信息直接显示。鼠标稍等，键盘可见焦点立即显示，不移焦。允许指针进入气泡阅读，Escape 后同一轮悬停或焦点不立即重开。实现前看 [提示气泡规则与双引擎验收](references/tooltip.md)。
 
+## 就地帮助与触屏
+
+必要信息直接显示。需要详细说明、链接或与表单同时保留时，增加有文字的原生折叠入口。原生折叠不移焦、不截获全局 Escape；展开后内容参与文档布局，关闭后链接不能出现在 Tab 路径。不要凭设备检测切换语义。读 [触屏帮助的规则与双引擎验收](references/touch-help.md)。
+
 ## 验收
 
 - 全路径不用鼠标可完成；焦点可见，退出所有覆盖层后落到原入口或合理的后继。
