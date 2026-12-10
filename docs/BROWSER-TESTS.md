@@ -43,3 +43,11 @@ node skills/magpie-components/tests/refresh-anchor.cjs chromium webkit
 ```
 
 Chromium 140.0.7339.0 / WebKit 26.5 在 320 和 900 CSS px 验证：列表内部 DOM 确实被替换，行锚点相对位置误差 ≤2 CSS px；准备刷新后的真实滚轮改写当前读取行；提交后的滚轮仍能向下；锚点删除后保留同屏后继位置。样例固定外层容器，未覆盖更换交互行焦点、触摸惯性或嵌套滚动。
+
+## 嵌套滚动与边界接力
+
+```sh
+node skills/magpie-layout/tests/nested-scroll.cjs chromium webkit
+```
+
+Chromium 140.0.7339.0 / WebKit 26.5 在 360/960 CSS px 验证外层中心被预览占据、真实滚轮命中、边界时局部 contain 与默认链式滚动的差异及键盘进出。每个边界用新页面隔离上一次滚轮。真机触控板动量、触屏和原生 WebView 不在范围内。

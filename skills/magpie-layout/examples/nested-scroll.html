@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incident workspace · Nested scrolling</title>
+<style>
+  :root {
+    color-scheme: dark; font: 1rem/1.5 system-ui, 'DejaVu Sans', sans-serif;
+    --bg:#101827; --panel:#182438; --raised:#202e48; --ink:#f0f4ff;
+    --muted:#bac9e3; --stroke:#536783; --focus:#c3d2ff;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin:0; padding:clamp(.65rem,3vw,2rem); background:var(--bg); color:var(--ink); }
+  main { max-inline-size:55rem; margin-inline:auto; }
+  h1 { font-size:clamp(1.6rem,4vw,2.35rem); margin:0; }
+  h2 { font-size:1.15rem; margin:0 0 .5rem; }
+  p { color:var(--muted); margin:.3rem 0 .8rem; }
+  label { display:flex; min-block-size:44px; align-items:center; gap:.45rem; margin-block:.25rem .55rem; }
+  #workspace { block-size:min(28rem,65vh); padding:.8rem; background:var(--panel); }
+  #workspace, #preview { overflow-y:auto; border:1px solid var(--stroke); border-radius:.85rem; }
+  #preview {
+    block-size:13.5rem; padding:.7rem; margin-block:.65rem .9rem;
+    background:var(--raised);
+  }
+  #contain:checked ~ #workspace #preview { overscroll-behavior-y:contain; }
+  :focus-visible { outline:3px solid var(--focus); outline-offset:-3px; }
+  .mode { display:grid; grid-template-columns:auto 1fr; align-items:center; column-gap:.45rem; margin-block:.25rem .55rem; }
+  .mode label { margin:0; }
+  .sup { color:var(--focus); font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; }
+  .entry { border-block-end:1px solid var(--stroke); padding:.55rem 0; }
+  .entry code { color:var(--focus); overflow-wrap:anywhere; }
+  article { min-block-size:10rem; padding:.7rem 0; border-block-start:1px solid var(--stroke); }
+</style>
+</head>
+<body>
+<main class="mode">
+  <header style="grid-column:1/-1">
+    <span class="sup">Operations / Incident 028</span>
+    <h1>Incident workspace</h1>
+    <p>Roll the wheel over the trace, then over the space around it. Try both boundary settings.</p>
+  </header>
+  <input id="contain" type="checkbox" checked>
+  <label for="contain">Keep preview scrolling inside its panel</label>
+  <section id="workspace" aria-label="Incident workspace" tabindex="0" style="grid-column:1/-1">
+    <h2>Delivery delay investigation</h2>
+    <section id="preview" aria-label="Trace preview" tabindex="0">
+      <h2>Trace preview</h2>
+      <div class="entry"><code>18:40:06</code> · Request accepted</div>
+      <div class="entry"><code>18:40:07</code> · Destination lookup started</div>
+      <div class="entry"><code>18:40:12</code> · Connection established</div>
+      <div class="entry"><code>18:40:16</code> · First response delayed</div>
+      <div class="entry"><code>18:40:20</code> · Retry scheduled</div>
+      <div class="entry"><code>18:40:25</code> · Retry started</div>
+      <div class="entry"><code>18:40:26</code> · Acknowledgement received</div>
+      <div class="entry"><code>18:40:27</code> · Notification completed</div>
+      <div class="entry"><code>18:40:30</code> · Incident marked for review</div>
+    </section>
+    <article><h2>Timeline</h2><p>The second attempt succeeded. The first attempt remained visible for the review.</p></article>
+    <article><h2>Operator notes</h2><p>Compare the destination trace and the retry policy before changing alert thresholds.</p></article>
+    <article><h2>Follow-up</h2><p>Check the next batch before closing the review.</p></article>
+  </section>
+</main>
+</body>
+</html>
