@@ -1,11 +1,11 @@
-# 覆盖状态 / v0.2.13
+# 覆盖状态 / v0.2.14
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
 | 范围 | 首轮证据 | 未覆盖/下一轮 |
 |---|---|---|
 | 设计系统 | 主应用样式、语义变量、主题与对比度 | 逐类字号与密度、插件各主题 |
-| 动效 | 主 GUI 与插件过渡、运行中减动效、浮层重排、中断、折叠同步高度、轻量折叠与滚动接管；[Chromium/WebKit 回归矩阵](BROWSER-TESTS.md) | 真实宿主的帧率、原生窗口与长列表；[长表单 Chromium 压测基线](../benchmarks/DISCLOSURE-PERF.md)已建立 |
+| 动效 | 主 GUI 与插件过渡、运行中减动效、浮层重排、非线性反转、折叠同步高度、轻量折叠与滚动接管；[Chromium/WebKit 回归矩阵](BROWSER-TESTS.md) | 真实宿主的帧率、原生窗口与长列表；[长表单 Chromium 压测基线](../benchmarks/DISCLOSURE-PERF.md)已建立 |
 | 交互 | 键盘、IME、焦点、点击与反馈的代表路径 | 触摸、跨屏与拖拽替代方案深测 |
 | 组件 | 异步操作、模型选择、排序列表/表格、稳态刷新、响应竞态与重建列表滚动锚定、高级设置折叠、错误显露、提示气泡与 320 CSS px 仿真触摸就地帮助 | 实机触摸与读屏、输入错误、虚拟列表完整矩阵 |
 | 布局 | 桌面/窄屏的代表性样式、结构及嵌套滚动边界 | 宿主插件壳和原生平台差异 |
@@ -38,3 +38,5 @@ v0.2.11 复核上游 [d818f69](https://github.com/yetone/magpie/commit/d818f697a
 v0.2.12 复核上游 [9b5082f](https://github.com/yetone/magpie/commit/9b5082f62f46d07c32bae0bcbed7e539ad9dfad8)（新增一个网关提交，无 GUI 路径变化）；fork 仍为 `7a22122`。从固定 `fe12465` 的测试工具提取滚轮命中原则并加独立 CSS 对照；下一批查弹窗动效播放中改变系统减动效偏好时的收尾。
 
 v0.2.13 复核上游 [c3f8133](https://github.com/yetone/magpie/commit/c3f8133926c4d9b4f730ad52380913e6a01ade46)（比前轮多两提交，无 GUI 路径变化），fork 仍为 `7a22122`。扩展几何浮层的运行中偏好测试；下一批验证非线性动效反转时不能用原始时间比重建画面。
+
+v0.2.14 复核上游 [5d16dda](https://github.com/yetone/magpie/commit/5d16ddaf45bdbf8fbac33e868a5678ae9b0b87a9)（新增两提交，含 GUI 的余额预设与旧 WebKit 测试路径），fork 仍为 `7a22122`。缓动证据保留固定旧版；下一批看缺少关键动效 API 时如何保留状态与交互，结合旧 WebKit 的实际兼容点。

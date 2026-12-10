@@ -6,7 +6,7 @@ button{padding:.5em .8em;font:inherit}:focus-visible{outline:3px solid #2041a0;o
 #overlay{box-sizing:border-box;width:300px;max-width:100%;min-height:140px;padding:1rem;background:white;border:1px solid #b5c3d5;border-radius:.8rem;transform-origin:0 0}
 #overlay[hidden]{display:none}
 </style>
-<h1>动态尺寸浮层</h1><p>从按钮展开。点击“更换内容”改变真实布局宽度。</p>
+<h1>动态尺寸浮层</h1><p>从按钮展开；在缓动中再点一次可以反向。点击“更换内容”可改变实际布局宽度。</p>
 <button id="source" aria-controls="overlay" aria-expanded="false">打开概览</button>
 <button id="change">更换内容</button>
 <label><input id="quiet" type="checkbox">减少动效（本页）</label>
@@ -18,6 +18,7 @@ const media = matchMedia('(prefers-reduced-motion: reduce)');
 const quiet = document.getElementById('quiet');
 const reduced = () => media.matches || quiet.checked;
 let wanted=false, flight=null;
+const easing='cubic-bezier(.22,.74,.26,1)';
 const plain = b => ({x:b.x,y:b.y,w:b.width,h:b.height});
 const rest = () => {
   const frame=panel.offsetParent.getBoundingClientRect();
@@ -28,9 +29,9 @@ const map=(frame,ground)=>`translate(${frame.x-ground.x}px,${frame.y-ground.y}px
 const interpolate=(a,b,f)=>Object.fromEntries(['x','y','w','h'].map(k=>[k,a[k]+(b[k]-a[k])*f]));
 const destination=(open,ground)=>open?ground:(source.isConnected?plain(source.getBoundingClientRect()):ground);
 function snapshot(run){
-  // Linear interpolation is intentional. An eased implementation must use the eased progress for each track.
-  const elapsed=Number(run.animation.currentTime)||0;
-  return interpolate(run.from,run.to,Math.max(0,Math.min(1,elapsed/run.ms)));
+  // The effect easing has already transformed progress; raw time is only a budget.
+  const progress=run.animation.effect.getComputedTiming().progress ?? 0;
+  return interpolate(run.from,run.to,progress);
 }
 function discard(){
   const run=flight;
@@ -47,7 +48,7 @@ function animate(open,from,ground,ms,paused=false){
   discard();
   const to=destination(open,ground);
   if(reduced()||!panel.animate||ms<1||!ground.w||!ground.h) return settle();
-  const animation=panel.animate([{transform:map(from,ground)},{transform:map(to,ground)}],{duration:ms,easing:'linear',fill:'both'});
+  const animation=panel.animate([{transform:map(from,ground)},{transform:map(to,ground)}],{duration:ms,easing,fill:'both'});
   if(paused)animation.pause();
   const own=flight={animation,from,to,ground,ms};
   animation.finished.then(()=>{if(flight===own)settle();},()=>{});
