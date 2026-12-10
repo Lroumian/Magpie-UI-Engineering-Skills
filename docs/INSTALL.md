@@ -1,0 +1,75 @@
+# 安装与验证
+
+先选一个安装路径，不需要给同一宿主重复装两次。项目级落盘优先；在你希望生效的那个项目内确认技能列表，别改全局设置来掩盖路径错误。
+
+## 跨工具：使用 skills CLI
+
+在目标项目目录运行：
+
+```sh
+npx skills add Lroumian/Magpie-UI-Engineering-Skills --list
+npx skills add Lroumian/Magpie-UI-Engineering-Skills
+```
+
+第一条列出包内容，第二条交互选择。只想装 Motion 给 Codex，可用 `--skill magpie-motion -a codex`。需要仓库权限时，用已有 Git 凭据，或把来源换成可访问的本地克隆目录。不要用可能公开的 URL 参数传任何令牌。使用该工具的团队可检查生成的项目锁文件并评估是否提交它，便于复现；独立 Python 路径不生成第三方锁文件。
+
+## 本地：先预览，再写入
+
+以下命令在 **Skills 仓库根目录**运行，目标是另外一个你想安装的项目。Windows 上示例：
+
+```powershell
+python scripts/install.py codex --project "D:\Work\MyApp"
+python scripts/install.py codex --project "D:\Work\MyApp" --apply
+```
+
+| 参数 | 项目内目录 | 何时用 |
+|---|---|---|
+| `codex` | `.agents/skills/` | Codex |
+| `claude` | `.claude/skills/` | Claude Code |
+| `opencode` | `.opencode/skills/` | OpenCode |
+| `shared` | `.agents/skills/` | 多个明确支持共享目录的宿主 |
+
+默认只预览；`--apply` 也不会覆盖有变化的同名目录。重复安装相同内容会跳过。遇到版本差异先比较原项目中的改动，保留用户修改后再手动安装新版。脚本不执行技能示例，不改全局配置，不联网。
+
+## Claude Code：仓库市场入口
+
+Claude Code 2.1.275+ 可用一条命令：
+
+```text
+/plugin install magpie-ui-engineering --marketplace Lroumian/Magpie-UI-Engineering-Skills
+```
+
+需要分步时，使用随仓库提供的市场清单：
+
+```text
+/plugin marketplace add Lroumian/Magpie-UI-Engineering-Skills
+/plugin install magpie-ui-engineering@lroumian-ui-skills
+```
+
+这是自维护市场，不是 Anthropic 官方上架。已用 Claude Code 2.1.337 在隔离配置验证本地市场安装及 7 个技能的组件清单。远程私有仓库权限取决于你现有的 GitHub 凭据；遇到限制可切回本地来源。
+
+## Magpie：一次导入，分发给多个工具
+
+先把技能仓库克隆到本地。打开 **Library → Skills**，从本地选择 `skills/` 下需要的 Skill 目录，在分发设置里只勾要使用的工具。想自动路由就导入入口和所需子技能；只要动效就单独导入 Motion。已在现有项目安装同名技能时不要再分发一份。Magpie 实机尚未验证。
+
+## 开发者复验
+
+```sh
+python tests/check_pack.py
+python tests/install_test.py
+python -m pip install playwright
+python -m playwright install chromium
+python tests/browser.py
+```
+
+可用 `MAGPIE_SOURCE` 指向上游 Git 工作区附带验证源码行号，可用 `CHROMIUM_PATH` 指向已有 Chromium。更深的独立回归见技能中的 tests/examples。
+
+### v0.2 验证边界
+
+- Codex CLI 0.172.0-alpha.2：用干净项目和临时配置，通过 App Server 的 `skills/list` 确认 7 个技能均被发现，未调用模型。
+- Vercel Skills CLI：本地源 `--list` 识别 7 个技能；指定 OpenCode 只安装 Motion，核对落盘与配套资源。另外用 OpenCode 1.19.6 的 `debug skill` 在隔离项目确认本体发现全部 7 个技能。
+- Claude Code 2.1.337：通过本地市场安装，`plugin details` 列出 7 个技能，无额外 hooks、MCP 或 subagents。
+- 独立安装器：验证预览不写入、重复安装、冲突保护；未改用户原有工作区。
+- 分开记录文件落盘、宿主发现、AI 选对技能、AI 生成质量。前两项通过不代表后两项通过。
+
+参考：[Vercel Skills CLI](https://github.com/vercel-labs/skills) 的选择安装、预览与锁文件，[Superpowers](https://github.com/obra/superpowers#installation) 的分宿主安装说明，[Anthropic Skills](https://github.com/anthropics/skills) 的原生市场组织，以及 [Codex](https://learn.chatgpt.com/docs/build-skills)、[Claude Code](https://code.claude.com/docs/en/skills)、[OpenCode](https://opencode.ai/docs/skills/)、[Magpie](https://usemagpie.ai/docs/library) 的安装文档。借鉴分发和文档结构，不复制任何规范或素材。

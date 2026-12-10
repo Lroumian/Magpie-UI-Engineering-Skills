@@ -15,3 +15,11 @@
 - **按下/悬停**：目的只是确认指向。对照 Magpie 分段控件的 140/180ms，示例项目可把按压反馈设得比颜色切换短；关注视觉是否初帧出现，而不是让操作必须等动画跑完。
 - **面板开合**： Magpie Agents 折叠是 340ms 进入、260ms 退出；provider 编辑器属于更大、有空间出处的过渡，440ms spring 不是所有弹窗的统一规范。示例的 190ms 开/130ms 关是小面板独立选择，优先保障用户连续操作。不要按倍数缩放移植：录制慢速设备、有异步内容和无动画三组。
 - **连续状态**：沿着同一几何对象变化时，播放位置就是过渡起点。验证时刻意在动画 25% 和 75% 处反转，检查等待时间、位置跳变、旧完成回调与空闲资源；缺失来源对象时不强做位移。
+
+<a id="advanced-overlay"></a>
+## M06：异步重排与中断分别取哪种几何
+
+- **源码事实：** [app.js L9031–9071](https://github.com/yetone/magpie/blob/7a221222aba91424976620debf5dfd2fc5acce59/internal/gui/assets/app.js#L9031-L9071) 用当前连接的触发源或候选 selector 查找出处；离屏/隐藏的触发源无匹配；开场也可以用默认短位移。[L9345–9363](https://github.com/yetone/magpie/blob/7a221222aba91424976620debf5dfd2fc5acce59/internal/gui/assets/app.js#L9345-L9363) 在进入期间用 ResizeObserver 按新的尺寸重写关键帧，并在结束或取消时断开。 [L9392–9423](https://github.com/yetone/magpie/blob/7a221222aba91424976620debf5dfd2fc5acce59/internal/gui/assets/app.js#L9392-L9423) 则在关中途先固定当前值、取消旧动画，再用静止布局取终点并恢复当前 transform 后启动退出。
+- **研究推论：** 源对象可在异步刷新中被重建，动画也会跟随数据渲染节奏结束；稳定的交互身份比 CSS 选择器偶然匹配更重要。
+- **独立改进：** [anchored-overlay.html](../examples/anchored-overlay.html) 的线性曲线不复用 Magpie spring。它从上一轨迹和当前 playhead 重建可见矩形，在 ResizeObserver 中用新布局重新投影，续跑剩余时间；完成回调核对轨迹对象。示例只比较无旋转几何，未声称保留逐字字形或 Magpie 也达到同一像素误差。生产应用还要涵盖滚动中锚点移动、字体载入、缩放和带弹簧的速度接续。
+- **实测：** `node tests/anchored-resize.cjs`（可用 `CHROMIUM_EXECUTABLE` 指定浏览器）冻结入场第 120ms，将浮层从 300px 改为 420px，验证相邻帧四个几何量以及接着退出起点各在 2 CSS px 以内；并检查焦点与语义终态。Chromium 140 通过；未测 WebKit、Firefox 或原生桌面壳。

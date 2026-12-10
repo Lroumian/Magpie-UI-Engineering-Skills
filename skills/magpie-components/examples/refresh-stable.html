@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stable refresh fixture</title>
+<style>
+  :root { color-scheme: light dark; font: 1rem/1.5 system-ui; }
+  main { max-width: 38rem; margin: 1rem auto; }
+  #records { max-block-size: 10rem; overflow: auto; border: 1px solid GrayText; padding: 1rem; }
+  #records li { padding-block: .5rem; }
+  :focus-visible { outline: .15rem solid Highlight; outline-offset: .2rem; }
+</style>
+<main>
+  <h1>Job queue</h1>
+  <label for="team">Team</label>
+  <select id="team"><option>Alpha</option><option>Beta</option><option>Gamma</option></select>
+  <p id="report" role="status"></p>
+  <ul id="records" aria-label="Jobs"></ul>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const list = $('records');
+  let version = 0, fingerprint;
+  function patch(rows) {
+    // Rows are not reorderable in this fixture; the contract is stable server sorting.
+    const incoming = new Set(rows.map(row => row.id));
+    const existing = new Map(Array.from(list.children, li => [li.dataset.id, li]));
+    for (const [id, li] of existing) if (!incoming.has(id)) li.remove();
+    for (const row of rows) {
+      const built = !existing.has(row.id);
+      const li = built ? document.createElement('li') : existing.get(row.id);
+      if (built) {
+        li.dataset.id = row.id;
+        const button = document.createElement('button');
+        button.type = 'button';
+        li.append(button);
+        list.append(li);
+      }
+      if (li.firstChild.textContent !== row.label) li.firstChild.textContent = row.label;
+    }
+  }
+  async function refresh(loud = false) {
+    const ticket = ++version;
+    const query = $('team').value;
+    if (loud || !list.childElementCount) $('report').textContent = 'Loading…';
+    try {
+      const response = await fetch('/jobs?team=' + encodeURIComponent(query));
+      if (!response.ok) throw new Error('Failed to refresh');
+      const rows = await response.json();
+      if (ticket !== version) return;
+      // Only visible fields here; raw API timestamps are not visual changes.
+      const next = JSON.stringify(rows.map(({ id, label }) => [id, label]));
+      if (next !== fingerprint) {
+        patch(rows);
+        fingerprint = next;
+      }
+      $('report').textContent = '';
+    } catch {
+      if (ticket !== version) return;
+      $('report').textContent = 'Update failed. Showing last loaded results.';
+    }
+  }
+  $('team').addEventListener('change', () => refresh(true));
+  window.addEventListener('focus', () => refresh());
+  refresh(true);
+</script>
+</html>

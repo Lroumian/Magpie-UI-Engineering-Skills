@@ -13,7 +13,8 @@ for suffix in names:
     header = text.split("---", 2)[1]
     assert re.search(rf"(?m)^name: [\"']?{name}[\"']?\s*$", header), name
     assert re.search(r"(?m)^description: .+\S", header), name
-    ev = (d / "references/evidence.md").read_text()
+    assert (d / "references/evidence.md").is_file(), name
+    ev = "\n".join(f.read_text() for f in sorted((d / "references").glob("*.md")))
     urls = re.findall(r"github\.com/yetone/magpie/blob/([a-f0-9]{40})/([^#)\s]+)#L(\d+)(?:-L(\d+))?", ev)
     assert urls or suffix == "ui-engineering", name
     links.update(urls)
@@ -31,3 +32,15 @@ if repo := os.getenv("MAGPIE_SOURCE"):
     print(f"PASS {len(links)} immutable ranges resolve in {len(counts)} pinned source files")
 else:
     print(f"INFO {len(links)} pinned ranges found; set MAGPIE_SOURCE for offline path and bounds validation")
+
+import json
+
+market = json.loads((root / ".claude-plugin/marketplace.json").read_text())
+manifest = json.loads((root / ".claude-plugin/plugin.json").read_text())
+assert market["plugins"][0]["name"] == manifest["name"] == "magpie-ui-engineering"
+assert market["plugins"][0]["source"] == "./"
+assert (root / "skills" / manifest["name"] / "SKILL.md").is_file()
+assert ".claude-plugin" not in {p.name for p in (root/"skills").iterdir()}
+for name in ["cover.svg", "motion-demo.gif"]:
+    assert (root / "docs/assets" / name).stat().st_size < 900_000, name
+print("PASS Claude manifests agree; README assets present and within budget")

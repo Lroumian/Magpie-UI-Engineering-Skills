@@ -13,3 +13,13 @@
 
 失败报告示例（模拟，不是运行结果）：
 > 高：慢网重复提交。Chromium，360×760，模拟延时 450 ms；连续按 Enter，网络捕获 2 次写入，期望 1。提交流程增加同步 pending 守卫，并断言请求计数。截屏不足以验证该问题，保留网络轨迹。
+
+## 进阶：排除「截图看起来一样，其实每次都重建了」的回归
+
+在包含组件与审查技能的目录中运行（需安装 Playwright 和 Chromium）：
+```sh
+node --test magpie-ui-review/examples/steady-refresh.test.cjs
+```
+使用已有 Chromium 时可传 CHROMIUM_PATH；测试不访问真实 API。它冻结 API 响应时序，以 DOM 实例、MutationObserver、实际焦点与滚动位置为断言，不只找相同文案。失败刷新保留旧结果并报错，后发 Gamma 先完成、迟到 Beta 也不能覆盖；重复读取只改变不可见时间戳，不应触发重建。
+
+负面对照：复制 `magpie-components/examples/refresh-stable.html` 到临时目录，只删掉位于读取成功分支的 `if (ticket !== version) return;`，用 REFRESH_FIXTURE 指向副本执行同一命令。预期败在「Beta 记录出现」。实际业务也应加删除选中行、筛选 A→B→A 和多条目重排案例；本夹具不声称覆盖这些条件。

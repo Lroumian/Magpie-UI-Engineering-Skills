@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="480" viewBox="0 0 1280 480" role="img" aria-labelledby="title desc">
+  <title id="title">Magpie UI Engineering Skills</title>
+  <desc id="desc">Six reusable skills, from source evidence to interface validation, illustrated by a layered dashboard diagram.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#102b2c"/><stop offset=".54" stop-color="#121b2d"/><stop offset="1" stop-color="#231a38"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#72f1cf"/><stop offset="1" stop-color="#a99aff"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0v32" fill="none" stroke="#e0f4f0" opacity=".085"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="480" rx="32" fill="url(#background)"/>
+  <path fill="url(#grid)" d="M684 32H1232V452H684z"/>
+  <path d="M72 100h112" fill="none" stroke="url(#accent)" stroke-width="4" stroke-linecap="round"/>
+  <g font-family="Noto Sans, DejaVu Sans, Segoe UI, Arial, sans-serif">
+    <text x="72" y="78" font-size="18" fill="#a1e5d4" font-weight="700" letter-spacing="4">SOURCE-LED DESIGN</text>
+    <text x="69" y="190" font-size="75" fill="#f5fafb" font-weight="750" letter-spacing="-3">Magpie UI</text>
+    <text x="69" y="263" font-size="66" fill="#f5fafb" font-weight="750" letter-spacing="-3">Engineering Skills</text>
+    <text x="72" y="317" font-size="23" fill="#c4d5e1">Reusable patterns for building and reviewing interfaces.</text>
+    <g font-size="15" font-weight="650" letter-spacing=".35">
+      <rect x="72" y="361" width="126" height="35" rx="17.5" fill="#20443f"/><text x="135" y="384" text-anchor="middle" fill="#c4f9eb">6 CORE SKILLS</text>
+      <rect x="208" y="361" width="152" height="35" rx="17.5" fill="#25364b"/><text x="284" y="384" text-anchor="middle" fill="#d3e7fa">1 TASK ROUTER</text>
+      <rect x="370" y="361" width="167" height="35" rx="17.5" fill="#38304e"/><text x="453.5" y="384" text-anchor="middle" fill="#e5ddff">RUNNABLE DEMOS</text>
+    </g>
+  </g>
+  <g>
+    <rect x="793" y="104" width="386" height="276" rx="20" fill="#211d37" stroke="#9f92dc" opacity=".55"/>
+    <rect x="774" y="121" width="386" height="276" rx="20" fill="#172138" stroke="#898cca" opacity=".72"/>
+    <rect x="752" y="139" width="386" height="276" rx="20" fill="#182537" stroke="#749aab"/>
+    <path d="M752 187h386m-288 0v228" stroke="#668696" opacity=".58"/>
+    <circle cx="778" cy="163" r="4" fill="#73dcc1"/><circle cx="793" cy="163" r="4" fill="#8ab8db"/><circle cx="808" cy="163" r="4" fill="#ac9fea"/>
+    <rect x="774" y="208" width="55" height="12" rx="6" fill="#75ebca"/>
+    <rect x="774" y="237" width="45" height="7" rx="3.5" fill="#718ba1"/><rect x="774" y="259" width="51" height="7" rx="3.5" fill="#718ba1"/><rect x="774" y="281" width="39" height="7" rx="3.5" fill="#718ba1"/>
+    <rect x="871" y="208" width="119" height="47" rx="9" fill="#23403f"/><rect x="1000" y="208" width="119" height="47" rx="9" fill="#343051"/>
+    <path d="M887 238h31m98 0h42" stroke="#c1f7e7" stroke-width="5" stroke-linecap="round"/>
+    <rect x="871" y="267" width="248" height="103" rx="10" fill="#1c3043" stroke="#638297" stroke-opacity=".6"/>
+    <path d="M888 345c23-7 33-45 55-40s32 34 51 21 56-46 101-42" fill="none" stroke="url(#accent)" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="1095" cy="284" r="5" fill="#af9eff"/>
+    <path d="M873 388h96m13 0h44" stroke="#718ba1" stroke-width="5" stroke-linecap="round"/>
+    <path d="M1168 98v16m-8-8h16m-32 307v18m-9-9h18" stroke="#a59bea" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="716" cy="346" r="4" fill="#70e6c5"/>
+  </g>
+</svg>

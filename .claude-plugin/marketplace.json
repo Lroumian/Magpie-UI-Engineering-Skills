@@ -1,0 +1,11 @@
+{
+  "name": "lroumian-ui-skills",
+  "owner": { "name": "Lroumian" },
+  "plugins": [
+    {
+      "name": "magpie-ui-engineering",
+      "description": "Portable, evidence-backed UI engineering skills.",
+      "source": "./"
+    }
+  ]
+}
