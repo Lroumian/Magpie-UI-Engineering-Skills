@@ -46,7 +46,7 @@ Claude Code 2.1.275+ 也可在工具内使用 `/plugin install magpie-ui-enginee
 
 需要处理设置表单？[高级设置折叠](skills/magpie-components/examples/advanced-disclosure.html)演示隐藏字段报错后自动展开、聚焦与保留草稿。
 
-[归档设置浮层](skills/magpie-motion/examples/disclosure-shell.html)展示内外两层高度一起变化，快速点两次仍从当前大小反转。可切换 **Light: arrow only** 对比长表单用的轻量效果。
+[归档设置浮层](skills/magpie-motion/examples/disclosure-shell.html)展示内外两层高度一起变化，快速点两次仍从当前大小反转。可切换 **Light: arrow only** 对比长表单用的轻量效果。动效 API 不齐时仍可静态编辑；缺原生弹窗则回退到就地编辑。
 
 [提示气泡](skills/magpie-components/examples/tooltip.html)演示鼠标延时、Tab 即时提示、Escape 不移焦，以及窄窗口靠边翻转。
 

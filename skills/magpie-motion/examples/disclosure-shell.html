@@ -13,8 +13,11 @@ h1,h2,p{margin:0 0 .65rem}
 h2{line-height:1.2}small{color:#3b5f56}
 button,select{font:inherit;color:inherit;background:var(--paper);border:1px solid #9eb9b0;border-radius:.55rem;padding:.5rem .8rem}
 button{cursor:pointer}
-:focus-visible{outline:3px solid #af641a;outline-offset:2px}
-dialog{width:min(32rem,calc(100% - 2rem));max-height:calc(100dvh - 2rem);margin:auto;padding:1rem;border:1px solid #9eb9b0;border-radius:1rem;background:var(--paper);color:inherit;overflow:auto;scrollbar-gutter:stable;box-shadow:0 16px 42px #223e3440}
+:focus{outline:3px solid #af641a;outline-offset:2px}
+@supports selector(:focus-visible){:focus:not(:focus-visible){outline:none}}
+dialog{width:min(32rem,calc(100% - 2rem));max-height:calc(100vh - 2rem);max-height:calc(100dvh - 2rem);margin:auto;padding:1rem;border:1px solid #9eb9b0;border-radius:1rem;background:var(--paper);color:inherit;overflow:auto;scrollbar-gutter:stable;box-shadow:0 16px 42px #223e3440}
+.inline-editor{margin-block-start:1rem;padding:1rem;border:1px solid #9eb9b0;border-radius:1rem;background:var(--paper)}
+.motion-label[hidden]{display:none}
 dialog::backdrop{background:#172b2666}
 #toggle{inline-size:100%;display:flex;align-items:center;justify-content:space-between;gap:.75rem;text-align:start;margin:.6rem 0 .2rem}
 .motion-label{display:block;margin:.9rem 0}
@@ -33,13 +36,13 @@ footer{margin-top:.75rem;text-align:end}
 <main>
  <small>WORKSPACE / ARCHIVE</small>
  <h1>Retention settings</h1>
- <p>Open the editor and click Advanced storage again mid-transition.</p>
+ <p id="instructions">Open the editor and click Advanced storage again mid-transition.</p>
  <label class="motion-label">Motion style
   <select id="motion-policy"><option value="height">Coordinated height</option><option value="light">Light: arrow only</option></select>
  </label>
  <button id="launch">Edit retention</button>
 </main>
-<dialog aria-labelledby="title">
+<dialog id="archive-editor" aria-labelledby="title">
  <header><h2 id="title">Archive retention</h2><p>Choose how much of the processing history to keep.</p></header>
  <label>Retention period <select><option>30 days</option><option>90 days</option></select></label>
  <button id="toggle" autofocus aria-expanded="false" aria-controls="options">Advanced storage<span class="cue" aria-hidden="true"></span></button>
@@ -55,13 +58,36 @@ footer{margin-top:.75rem;text-align:end}
  <footer><form method="dialog"><button>Done</button></form></footer>
 </dialog>
 <script>
-const modal = document.querySelector('dialog');
+let modal = document.querySelector('dialog');
+const useDialog = typeof modal.showModal === 'function' && typeof modal.close === 'function';
 const clip = document.querySelector('#clip');
 const options = document.querySelector('#options');
 const toggle = document.querySelector('#toggle');
 const trigger = document.querySelector('#launch');
 const policy = document.querySelector('#motion-policy');
 const cue = toggle.querySelector('.cue');
+const useMotion = useDialog && 'inert' in options && typeof clip.animate === 'function' &&
+  typeof Animation === 'function' && 'finished' in Animation.prototype;
+if (!useMotion) {
+  policy.closest('label').hidden = true;
+  document.querySelector('#instructions').textContent = useDialog
+    ? 'The editor opens normally. Advanced options show and hide without animation.'
+    : 'The editor opens on this page. Select Done to close it and return here.';
+}
+if (!useDialog) {
+  // This is a normal page region, not an imitation modal. Move the same controls.
+  const inline = document.createElement('section');
+  inline.id = modal.id;
+  inline.className = 'inline-editor';
+  inline.setAttribute('aria-labelledby', 'title');
+  inline.hidden = true;
+  while (modal.firstChild) inline.appendChild(modal.firstChild);
+  modal.remove();
+  trigger.after(inline);
+  modal = inline;
+  trigger.setAttribute('aria-controls', inline.id);
+  trigger.setAttribute('aria-expanded', 'false');
+}
 const quiet = matchMedia('(prefers-reduced-motion: reduce)');
 const surfaces = [modal, clip];
 let wanted = false;
@@ -79,14 +105,14 @@ function discard() {
 function settle() {
   discard();
   options.hidden = !wanted;
-  options.inert = !wanted;
+  options.toggleAttribute('inert', !wanted);
   toggle.setAttribute('aria-expanded', String(wanted));
   if (quiet.matches) cue.getAnimations?.().forEach(animation => animation.cancel());
 }
 
 function setOpen(next) {
   // In light mode only the cue can transition; never read or animate geometry.
-  const animateHeight = policy.value === 'height' && !quiet.matches && typeof clip.animate === 'function';
+  const animateHeight = useMotion && policy.value === 'height' && !quiet.matches;
   // Read both visible heights before changing layout or cancelling either track.
   const from = animateHeight ? geometry() : null;
   wanted = next;
@@ -112,9 +138,20 @@ function setOpen(next) {
   }, () => { /* Replacement cancels both tracks. */ });
 }
 
+function showInline(open) {
+  modal.hidden = !open;
+  trigger.setAttribute('aria-expanded', String(open));
+  if (open) toggle.focus();
+  else trigger.focus();
+}
 trigger.addEventListener('click', () => {
-  modal.dataset.motion = policy.value;
+  if (!useDialog) return showInline(modal.hidden);
+  if (useMotion) modal.dataset.motion = policy.value;
   modal.showModal();
+});
+if (!useDialog) modal.querySelector('form').addEventListener('submit', event => {
+  event.preventDefault();
+  showInline(false);
 });
 toggle.addEventListener('click', () => setOpen(!wanted));
 options.addEventListener('focusin', () => { if (wanted && active) settle(); });
