@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.4
+# 覆盖状态 / v0.2.5
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -7,7 +7,7 @@
 | 设计系统 | 主应用样式、语义变量、主题与对比度 | 逐类字号与密度、插件各主题 |
 | 动效 | 主 GUI 与插件过渡、减动效、浮层重排、中断与滚动接管；[Chromium/WebKit 回归矩阵](BROWSER-TESTS.md) | 真实宿主的帧率、原生窗口与长列表性能 |
 | 交互 | 键盘、IME、焦点、点击与反馈的代表路径 | 触摸、跨屏与拖拽替代方案深测 |
-| 组件 | 异步操作、模型选择、排序列表/表格、稳态刷新与响应竞态 | Tooltip、输入错误、虚拟列表完整矩阵 |
+| 组件 | 异步操作、模型选择、排序列表/表格、稳态刷新与响应竞态、高级设置折叠与错误显露 | Tooltip、输入错误、虚拟列表完整矩阵 |
 | 布局 | 桌面/窄屏的代表性样式与结构 | 宿主插件壳和原生平台差异 |
 | 工程评审 | 复用状态、加载失败与负例、视觉与键盘测试规程；[有无技能盲测计划与产物复跑](../benchmarks/PROTOCOL.md) | 真实项目 A/B 任务表现、Firefox、原生 WebView |
 | 宿主 | 标准 SKILL.md；Codex、Claude Code、OpenCode 均确认 7 个；Magpie 项目分发后实际在 Codex 发现全部 | Windows 原生、四工具自动调用及生成基准 |
@@ -16,7 +16,9 @@
 
 ## 下一批源码样本
 
-已对比上游 `a6dc8ab…fe12465` 的文件变更（37 个提交），用户 fork main 仍在 `7a22122`。以下为已定位的待迁移样本，不计作本仓库回归通过：
+已对比上游 `a6dc8ab…fe12465` 的文件变更（37 个提交），用户 fork main 仍在 `7a22122`。以下区分上游定位和独立示例：
 
-- [Advanced 折叠的窄屏与状态保留测试](https://github.com/yetone/magpie/blob/fe12465846f2bf255637d15dfbf562ca77ee3ca1/internal/gui/tests/provider-advanced-fold.test.cjs#L54-L97)：上游测试固定窄屏及五种语言，验证重绘后保留手动开合状态。下一批可优先独立验证“折叠内错误如何显露并定位到字段”。
+- [Advanced 折叠的窄屏与状态保留测试](https://github.com/yetone/magpie/blob/fe12465846f2bf255637d15dfbf562ca77ee3ca1/internal/gui/tests/provider-advanced-fold.test.cjs#L54-L97)：上游测试固定窄屏及五种语言，验证重绘后保留手动开合状态。错误显露已有[独立示例与回归](../skills/magpie-components/references/advanced-disclosure.md)；外层随高度变化的连续反转未迁移。
 - [重绘后寻找滚动容器](https://github.com/yetone/magpie/blob/fe12465846f2bf255637d15dfbf562ca77ee3ca1/internal/gui/tests/reader-wheelto.test.cjs#L29-L58)：上游的测试辅助代码覆盖“元素短暂不在容器内”和“始终不在容器内”。这是测试工具层证据，不是 Magpie 的业务交互约定。
+
+本轮上游 main 读到 [ee17f8e](https://github.com/yetone/magpie/commit/ee17f8e7b752b76c180d3e7e832e3a7a0f2caa35)，fork main 仍为 `7a22122`；新提交的 GUI 变更集中于同步和国际化，以上规则证据继续锁定已审计的 `fe12465`，不自动迁移行号。

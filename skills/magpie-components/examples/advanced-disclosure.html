@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delivery policies · Advanced disclosure</title>
+<style>
+:root{color-scheme:light;--ink:#182933;--muted:#405763;--edge:#bdcbd0;--accent:#075e62;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#edf3f3;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:36rem;margin:clamp(1rem,5vw,3rem) auto;padding:0 1rem}
+header{margin-bottom:1.25rem}
+h1{font-size:clamp(1.6rem,6vw,2.15rem);line-height:1.15;margin:0 0 .45rem}
+p{margin:.35rem 0}small,.muted{color:var(--muted)}
+form{background:var(--paper);border:1px solid var(--edge);border-radius:1rem;padding:1rem;display:grid;gap:1rem;margin-top:1rem}
+label{display:grid;gap:.35rem;font-weight:650}
+input,select,button{font:inherit;color:inherit;border:1px solid var(--edge);border-radius:.45rem;padding:.55rem .7rem;min-width:0;background:#fff}
+input,select{width:100%}
+button{cursor:pointer}
+button[type=submit]{background:var(--accent);color:white;border-color:transparent}
+button:hover{filter:brightness(.94)}
+:focus-visible{outline:3px solid #975511;outline-offset:2px}
+details{min-width:0;overflow-wrap:anywhere}
+#advanced{border-block:1px solid var(--edge);padding:.55rem 0}
+#retry{margin-top:.55rem;padding:.1rem .65rem .55rem;border-left:2px solid var(--edge)}
+summary{font-weight:700;cursor:pointer;padding:.4rem .15rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;inline-size:.5rem;block-size:.5rem;border-block-end:2px solid;border-inline-end:2px solid;transform:rotate(-45deg);transition:transform .18s ease}
+details[open]>summary::after{transform:rotate(45deg)}
+footer{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+#attempt-error{color:#9a321f;font-weight:620}
+[aria-invalid=true]{border-color:#9a321f}
+#status{min-height:1.5rem}
+@media(prefers-reduced-motion:reduce){summary::after{transition:none}}
+</style>
+</head>
+<body>
+<main>
+ <header><small>WORKSPACE / NOTIFICATIONS</small><h1>Delivery policies</h1><p class="muted">Set when this workspace retries a delivery.</p></header>
+ <label for="profile">Policy</label>
+ <select id="profile"><option value="default">Daily digest</option><option value="preset">Incident alert</option></select>
+ <form novalidate>
+  <label>Delivery name<input id="name" autocomplete="off"></label>
+  <details id="advanced">
+   <summary>Advanced settings</summary>
+   <p class="muted">Keep defaults unless this policy needs a custom retry budget.</p>
+   <details id="retry">
+    <summary>Retry schedule</summary>
+    <label>Attempts<input id="attempts" inputmode="numeric" autocomplete="off"></label>
+    <p id="attempt-error" hidden></p>
+   </details>
+  </details>
+  <footer><button type="submit">Save delivery</button><span id="status" role="status"></span></footer>
+ </form>
+ <p><small id="revision" aria-live="off">Snapshot 1</small></p>
+ <button id="refresh" type="button">Simulate background refresh</button>
+</main>
+<script>
+const form = document.querySelector('form');
+const profile = document.querySelector('#profile');
+const nameField = document.querySelector('#name');
+const limit = document.querySelector('#attempts');
+const advanced = document.querySelector('#advanced');
+const retry = document.querySelector('#retry');
+const error = document.querySelector('#attempt-error');
+const status = document.querySelector('#status');
+const policies = {
+  default: { name: 'Daily digest', attempts: '', override: false },
+  preset: { name: 'Incident alert', attempts: '2', override: true }
+};
+const chosen = new Map();
+let snapshot = 1;
+const current = () => policies[profile.value];
+
+function clearError() {
+  error.textContent = '';
+  error.hidden = true;
+  limit.removeAttribute('aria-invalid');
+  limit.removeAttribute('aria-describedby');
+}
+
+function loadPolicy() {
+  const model = current();
+  nameField.value = model.name;
+  limit.value = model.attempts;
+  advanced.open = chosen.get(profile.value) ?? model.override;
+  retry.open = model.override;
+  clearError();
+  status.textContent = '';
+}
+
+advanced.querySelector('summary').addEventListener('click', () => {
+  // Capture user's intent independently from the temporary reveal on error.
+  chosen.set(profile.value, !advanced.open);
+});
+profile.addEventListener('change', loadPolicy);
+nameField.addEventListener('input', () => { current().name = nameField.value; });
+limit.addEventListener('input', () => { current().attempts = limit.value; });
+form.addEventListener('input', () => { status.textContent = ''; });
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const value = limit.value.trim();
+  if (value && !/^[1-5]$/.test(value)) {
+    for (const section of form.querySelectorAll('details:not([open])')) {
+      if (section.contains(limit)) section.open = true;
+    }
+    error.textContent = 'Enter a whole number from 1 to 5, or leave it blank.';
+    error.hidden = false;
+    limit.setAttribute('aria-invalid', 'true');
+    limit.setAttribute('aria-describedby', error.id);
+    limit.focus({preventScroll:true});
+    limit.scrollIntoView({block:'nearest',behavior:'instant'});
+    return;
+  }
+  clearError();
+  current().override = Boolean(value);
+  status.textContent = 'Delivery saved';
+});
+
+window.addEventListener('demo:refresh', () => {
+  // This snapshot only updates read-only metadata, never the editor draft.
+  document.querySelector('#revision').textContent = 'Snapshot ' + ++snapshot;
+});
+document.querySelector('#refresh').addEventListener('click', () => window.dispatchEvent(new Event('demo:refresh')));
+loadPolicy();
+</script>
+</body>
+</html>

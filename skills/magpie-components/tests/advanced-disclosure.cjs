@@ -1,0 +1,71 @@
+const assert = require('node:assert/strict');
+const { resolve, join } = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium, webkit } = require('playwright');
+
+(async () => {
+ for (const engine of process.argv.slice(2).length ? process.argv.slice(2) : ['chromium']) {
+  const type = new Map([['chromium', chromium], ['webkit', webkit]]).get(engine);
+  if (!type) throw new Error('Expected chromium or webkit');
+  const browser = await type.launch({executablePath: engine === 'chromium' ? process.env.CHROMIUM_EXECUTABLE : undefined});
+  try {
+   const page = await browser.newPage({viewport:{width:420,height:600}});
+   const errors = [];
+   page.on('pageerror', e => errors.push(e.message));
+   page.setDefaultTimeout(4000);
+   const fixture = process.env.DISCLOSURE_FIXTURE || join(__dirname,'../examples/advanced-disclosure.html');
+   await page.goto(pathToFileURL(resolve(fixture)).href);
+   const profile = page.getByLabel('Policy');
+   const name = page.getByLabel('Delivery name');
+   const limit = page.getByLabel('Attempts');
+   const fold = page.locator('#advanced');
+   const summary = fold.locator(':scope > summary');
+   const submit = page.getByRole('button',{name:'Save delivery'});
+   const open = () => fold.evaluate(n => n.open);
+   const refresh = () => page.evaluate(() => window.dispatchEvent(new Event('demo:refresh')));
+   assert.equal(await open(), false, 'default fields start collapsed');
+   await summary.focus();
+   await page.keyboard.press('Enter');
+   assert.equal(await open(), true, 'keyboard can expand the disclosure');
+   await name.fill('Unsent draft');
+   const active = await name.elementHandle();
+   await refresh();
+   assert.equal(await open(), true, 'background read keeps manual open');
+   assert.ok(await active.evaluate(e => e === document.activeElement), 'background read keeps the same focused node');
+   assert.equal(await name.inputValue(), 'Unsent draft');
+   assert.equal(await page.locator('#revision').textContent(), 'Snapshot 2');
+   await page.locator('#retry > summary').press('Enter');
+   await limit.fill('90');
+   await page.locator('#retry > summary').click();
+   assert.equal(await page.locator('#retry').evaluate(n => n.open), false, 'nested fold starts closed before Save');
+   await summary.click();
+   await refresh();
+   assert.equal(await open(), false, 'background read keeps manual close');
+   await submit.click();
+   assert.equal(await open(), true, 'invalid save reveals advanced settings');
+   assert.equal(await page.locator('#retry').evaluate(n => n.open), true, 'reveals nested retry settings');
+   assert.ok(await limit.evaluate(e => e === document.activeElement), 'error field gets focus');
+   assert.ok(await limit.evaluate(e => {const r=e.getBoundingClientRect();return r.top>=0 && r.bottom<=innerHeight;}), 'field is visible in the viewport');
+   assert.equal(await limit.getAttribute('aria-invalid'), 'true');
+   assert.equal(await limit.getAttribute('aria-describedby'), 'attempt-error');
+   assert.equal(await limit.inputValue(), '90');
+   assert.equal(await name.inputValue(), 'Unsent draft');
+   assert.equal(await page.getByRole('status').textContent(), '', 'invalid draft was not saved');
+   await limit.fill('4');
+   await submit.click();
+   assert.equal(await page.getByRole('status').textContent(), 'Delivery saved');
+   assert.equal(await limit.getAttribute('aria-invalid'), null);
+   await summary.click();
+   await profile.selectOption('preset');
+   assert.equal(await open(), true, 'a saved override starts visible');
+   await profile.selectOption('default');
+   assert.equal(await open(), false, 'manual close is remembered per policy');
+   await page.setViewportSize({width:360,height:620});
+   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal overflow at 360px');
+   await page.emulateMedia({reducedMotion:'reduce'});
+   assert.equal(await summary.evaluate(e => getComputedStyle(e, '::after').transitionDuration), '0s');
+   assert.deepEqual(errors, []);
+   console.log('PASS ' + engine + ' ' + browser.version() + ': stable disclosure, nested error focus, per-policy choice, narrow and reduced motion');
+  } finally { await browser.close(); }
+ }
+})().catch(error => { console.error(error); process.exitCode = 1; });
