@@ -26,6 +26,7 @@
   .task { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.35rem .75rem; }
   .step,.worker { min-inline-size:0; max-inline-size:100%; overflow-wrap:anywhere; }
   .worker { display:inline-block; padding:.16rem .48rem; border:1px solid currentColor; border-radius:.55rem; background:var(--chip-bg); color:var(--chip-ink); font-size:.82rem; font-weight:750; }
+  .cue { display:inline-block; width:.44em; height:.44em; margin-inline-end:.42em; vertical-align:.1em; border-radius:100%; background:currentColor; }
   .worker[data-team="south"] { --chip-bg:light-dark(#d8f2eb,#263e40); --chip-ink:light-dark(#155845,#abe0d0); }
   @media (forced-colors: active) { .worker { border-color:CanvasText; } label:focus-within { outline-color:Highlight; } }
 </style>
@@ -67,6 +68,29 @@
   const get = id => document.getElementById(id);
   document.querySelectorAll('[data-text]').forEach(el => { el.textContent = msg[el.dataset.text]; });
   const box = get('diagram'), badge = [];
+  const preview = get('preview');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const activeCues = new Set();
+  let visiblePolicy = null;
+  function cancelCues() {
+    for (const cue of activeCues) cue.cancel();
+    activeCues.clear();
+  }
+  function pauseForPreference() {
+    if (reduced.matches) cancelCues();
+  }
+  if (reduced.addEventListener) reduced.addEventListener('change', pauseForPreference);
+  else reduced.addListener?.(pauseForPreference);
+  function pulse(dot) {
+    if (typeof dot.animate !== 'function') return;
+    const cue = dot.animate([
+      { opacity: .4, transform: 'scale(.7)' },
+      { opacity: 1, transform: 'scale(1.16)', offset: .58 },
+      { opacity: 1, transform: 'scale(1)' },
+    ], { duration: 150, easing: 'ease-out' });
+    activeCues.add(cue);
+    cue.onfinish = () => activeCues.delete(cue);
+  }
   function node(tag, className, text) {
     const el = document.createElement(tag);
     el.className = className;
@@ -81,20 +105,32 @@
       row.append(node('span','step',step),worker);
       li.append(row);
       list.append(li);
-      badge.push(worker);
+      const dot = node('span','cue'), label = node('span','worker-label');
+      dot.setAttribute('aria-hidden','true');
+      worker.append(dot,label);
+      badge.push({ worker, dot, label });
     });
     box.append(batch);
   });
   function render(policy) {
+    if (policy === visiblePolicy) return;
+    const canCue = visiblePolicy !== null && visiblePolicy !== 'manual' && policy !== 'manual' && !reduced.matches;
+    visiblePolicy = policy;
+    cancelCues();
     get('summary').textContent = msg.explain[policy];
-    get('preview').hidden = policy === 'manual';
+    preview.hidden = policy === 'manual';
     if (policy === 'manual') return;
-    badge.forEach((el, i) => {
+    const changed = [];
+    badge.forEach(({worker,dot,label}, i) => {
       const index = policy === 'batch' ? Math.floor(i / msg.steps.length) : i;
       const team = index % 2 ? 'south' : 'north';
-      el.dataset.team = team;
-      el.textContent = msg.teams[team];
+      if (worker.dataset.team === team) return;
+      worker.dataset.team = team;
+      label.textContent = msg.teams[team];
+      changed.push(dot);
     });
+    // First commit all real values, then animate only the decorative cue.
+    if (canCue) changed.forEach(pulse);
   }
   document.querySelector('fieldset').addEventListener('change', event => render(event.target.value));
   render('batch');

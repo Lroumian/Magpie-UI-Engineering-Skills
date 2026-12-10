@@ -102,3 +102,11 @@ node skills/magpie-layout/tests/policy-preview.cjs chromium webkit
 ```
 
 两引擎在 320/960 CSS px 验证英德文及桌面压窄容器，另用 Chromium 模拟强制颜色。比较选择后的实际文本归属、边界、键盘焦点与不适用时隐藏。
+
+## 策略图的局部变化提示
+
+```sh
+node skills/magpie-motion/tests/policy-cues.cjs chromium webkit
+```
+
+两引擎在 320/960 CSS px 只给变化项播放装饰轨迹；控制实际轨迹时间验证行位置、快速回切、取消、偏好切换与 API 缺失。此处不测 FPS。
