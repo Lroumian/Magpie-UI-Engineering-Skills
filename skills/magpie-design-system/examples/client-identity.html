@@ -23,6 +23,14 @@
   button{font:inherit;min-block-size:44px;margin-block-end:1rem;padding:.45rem .7rem;border:1px solid var(--line);border-radius:.5rem;background:var(--surface);color:var(--link)}
   button[aria-pressed=true]{background:var(--badge);color:var(--badge-ink)}
   :focus-visible{outline:3px solid var(--link);outline-offset:3px}
+  .control-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem .65rem;align-items:end;margin-block-end:1rem}
+  .control-grid label{grid-column:1/-1;font-size:.83rem;font-weight:650}
+  input,select{font:inherit;min-inline-size:0;min-block-size:44px;padding:.4rem .55rem;border:1px solid var(--line);border-radius:.5rem;background:var(--surface);color:var(--ink)}
+  #alias-form{padding:.7rem;border:1px solid var(--line);border-radius:.65rem;background:var(--surface)}
+  #alias-form button{margin:0}
+  #alias-status{grid-column:1/-1;min-block-size:1.4em;color:var(--muted);font-size:.8rem}
+  #alias-form[hidden]{display:none}
+  #usage-total{display:block;margin-block:0 .5rem;color:var(--muted);font-size:.84rem;font-variant-numeric:tabular-nums}
   .board{border:1px solid var(--line);border-radius:.9rem;background:var(--surface)}
   table{inline-size:100%;border-collapse:collapse;table-layout:fixed}
   caption{text-align:start;padding:.8rem;color:var(--ink);font-weight:650}
@@ -47,6 +55,17 @@
   <h1>Client activity</h1>
   <p>Names and client keys stay readable even if icon assets fail.</p>
   <button type="button" id="switch-icon" aria-pressed="false">Simulate icon failure</button>
+  <div class="control-grid">
+    <label for="client-filter">Client filter</label>
+    <select id="client-filter"><option value="">All clients</option></select>
+  </div>
+  <form class="control-grid" id="alias-form" hidden>
+    <label for="display-name">Display name</label>
+    <input id="display-name" maxlength="48" aria-describedby="alias-status">
+    <button type="submit">Save name</button>
+    <span id="alias-status" role="status"></span>
+  </form>
+  <output id="usage-total" for="client-filter"></output>
   <div class="board">
     <table>
       <caption>Usage by client</caption>
@@ -60,10 +79,10 @@
 const good = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#263f88"/><path d="m7 23 8-15 4 7 6-2-4 10z" fill="#dfebff"/></svg>');
 const broken = 'data:image/svg+xml,not-an-svg';
 const rows = [
-  { id:'relay-desktop', name:'Relay Studio', key:'Desktop · relay-desktop', letters:'RS', requests:'1,408' },
-  { id:'relay-nightly', name:'Relay Studio', key:'Nightly · relay-nightly', letters:'RS', requests:'642' },
-  { id:'import-agent', name:'数据导入助手', lang:'zh-Hans', key:'workspace.stream-import.production_default', letters:'导', requests:'91' },
-  { id:'unknown', name:'Unknown client', key:'Identity unavailable', letters:'?', requests:'18' }
+  { id:'relay-desktop', name:'Relay Studio', key:'Desktop · relay-desktop', letters:'RS', requests:1408, renameable:true },
+  { id:'relay-nightly', name:'Relay Studio', key:'Nightly · relay-nightly', letters:'RS', requests:642, renameable:true },
+  { id:'import-agent', name:'数据导入助手', lang:'zh-Hans', key:'workspace.stream-import.production_default', letters:'导', requests:91 },
+  { id:'unknown', name:'Unknown client', key:'Identity unavailable', letters:'?', requests:18 }
 ];
 
 function node(tag, cls, value) {
@@ -73,7 +92,14 @@ function node(tag, cls, value) {
   return el;
 }
 
-const placements = new Map();
+const identities = new Map();
+const filter = document.querySelector('#client-filter');
+const aliasForm = document.querySelector('#alias-form');
+const aliasInput = document.querySelector('#display-name');
+const aliasStatus = document.querySelector('#alias-status');
+const count = document.querySelector('#usage-total');
+const format = new Intl.NumberFormat('en-US');
+const labelFor = client => client.name + ' · ' + client.key;
 for (const client of rows) {
   const row = node('tr'); row.dataset.client = client.id;
   const header = node('th'); header.scope = 'row';
@@ -81,15 +107,18 @@ for (const client of rows) {
   const avatar = node('span', 'avatar'); avatar.setAttribute('aria-hidden', 'true');
   if (client.lang) avatar.lang = client.lang;
   avatar.append(node('span', 'monogram', client.letters));
-  placements.set(client.id, avatar);
   const text = node('span', 'identity-text');
   const name = node('span', 'client-name', client.name);
   if (client.lang) name.lang = client.lang;
   text.append(name, node('small', 'client-key', client.key));
   identity.append(avatar, text);
   header.append(identity);
-  row.append(header, node('td', 'metric-value', client.requests));
+  row.append(header, node('td', 'metric-value', format.format(client.requests)));
   document.querySelector('#rows').append(row);
+  const option = new Option(labelFor(client), client.id);
+  filter.add(option);
+  identities.set(client.id, { client, row, avatar, name, option });
+
 }
 
 function placeIcon(slot, url) {
@@ -104,7 +133,7 @@ function placeIcon(slot, url) {
   img.src = url;
 }
 
-const target = placements.get('relay-desktop');
+const target = identities.get('relay-desktop').avatar;
 placeIcon(target, good);
 const button = document.querySelector('#switch-icon');
 button.addEventListener('click', () => {
@@ -112,6 +141,47 @@ button.addEventListener('click', () => {
   button.setAttribute('aria-pressed', String(next));
   placeIcon(target, next ? broken : good);
 });
+function applyFilter() {
+  const key = filter.value;
+  let total = 0;
+  for (const { client, row } of identities.values()) {
+    const inView = !key || client.id === key;
+    row.hidden = !inView;
+    if (inView) total += client.requests;
+  }
+  count.textContent = format.format(total) + ' requests shown';
+}
+filter.addEventListener('change', () => {
+  const selected = identities.get(filter.value);
+  aliasForm.hidden = !selected?.client.renameable;
+  aliasInput.value = selected?.client.name || '';
+  aliasInput.removeAttribute('aria-invalid');
+  aliasStatus.textContent = '';
+  applyFilter();
+});
+aliasInput.addEventListener('input', () => {
+  aliasInput.removeAttribute('aria-invalid');
+  aliasStatus.textContent = '';
+});
+aliasForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const entry = identities.get(filter.value);
+  if (!entry?.client.renameable) return;
+  const text = aliasInput.value.trim();
+  if (!text) {
+    aliasInput.setAttribute('aria-invalid', 'true');
+    aliasStatus.textContent = 'Enter a display name.';
+    return;
+  }
+  entry.client.name = text;
+  entry.name.textContent = text;
+  entry.option.textContent = labelFor(entry.client);
+  entry.avatar.querySelector('.monogram').textContent = text
+    .split(/\s+/u).slice(0, 2).map(word => Array.from(word)[0]).join('').toLocaleUpperCase();
+  aliasInput.value = text;
+  aliasStatus.textContent = 'Display name saved for this preview.';
+});
+applyFilter();
 </script>
 </body>
 </html>

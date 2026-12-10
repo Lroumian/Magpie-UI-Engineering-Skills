@@ -62,3 +62,11 @@ node skills/magpie-design-system/tests/client-identity.cjs chromium webkit
 ```
 
 在 320/960 CSS px 的浅/暗组合中用真实解码错误对照健康图标。预留槽、名称区和整行几何不变；同名来源和未知值可在行头读取；主字/次字色在示例底色分别达浅色 15.48/7.03、暗色 13.87/9.58。旧图片的迟到事件用合成错误单独复验，未测生产 CDN 与辅助技术。
+
+## 客户端改名与实体筛选
+
+```sh
+node skills/magpie-design-system/tests/client-alias.cjs chromium webkit
+```
+
+两引擎在 320/960 CSS px 验证两个同名客户端仍分别筛出 1,408 / 642 个请求；改名后再次同名仍不混，未知桶保持 18，总数仍为 2,159。另测空白校验、保存时焦点和稳定行节点。这是离线示例，不是生产聚合验证。
