@@ -53,6 +53,7 @@ Claude Code 2.1.275+ 也可在工具内使用 `/plugin install magpie-ui-enginee
 ## 证据与验证
 
 - [跨浏览器动效验证](docs/BROWSER-TESTS.md)：同一组测试在 Chromium 与 WebKit 检查浮层反转、尺寸变化不中断画面、滚轮接管。
+- [长表单动效实测](benchmarks/DISCLOSURE-PERF.md)：同一浮层对照高度动画与即时展开，附命令和原始数据。
 - [有 / 无 Skills 对照协议](benchmarks/PROTOCOL.md)含固定题面与盲测复跑命令；`python benchmarks/smoke.py` 可在已安装 Node.js Playwright 的环境验证评测能否抓住已知缺陷。
 
 - 每个专项技能将 **源码事实 / 可迁移推论 / 独立改进** 分开，引用固定 Git 提交与行号。
