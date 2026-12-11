@@ -138,3 +138,7 @@ node skills/magpie-interaction/tests/live-hover.cjs chromium webkit
 `node skills/magpie-layout/tests/protected-form.cjs chromium webkit`：v0.2.33 每引擎测试 960×680、320×640、320×360。真实 Tab/Shift+Tab 进入折叠内，保存失败后检查输入和错误的边界及命中点，再修复、重试并核对草稿。短视口要求文档而非面板滚动。两个负例分别覆盖遮挡与遗漏展开。没有实机软键盘或读屏验收。
 
 `node skills/magpie-layout/tests/action-bar-budget.cjs chromium webkit`：v0.2.34 在 320×520、600×500 给页脚追加多行文字，窗口不变。检查同一个输入保持焦点、完整可见、草稿不丢、两种滚动归属与回切缓冲。另屏蔽 ResizeObserver；每个引擎保留表单验证。负例使用只按 viewport 高度切换的 v0.2.33 示例。
+
+## 并行验证与低噪声反馈
+
+`node skills/magpie-interaction/tests/parallel-checks.cjs chromium webkit`：v0.2.35 通过 320/960 CSS px；控制浏览器时钟模拟乱序返回，检查进度、行身份、混合结果、焦点及单一状态节点只更新两次。缓存整批结果、每行改写状态区两个反例都失败。不是播报实测、真实服务连通性或模型基准。

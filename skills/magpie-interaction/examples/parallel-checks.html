@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispatch · Connection checks</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; font: 15px/1.5 "DejaVu Sans",system-ui,sans-serif; color: #202a31; background: #eff3f4 }
+main { inline-size: min(760px,calc(100% - 24px)); margin: clamp(18px,6vw,60px) auto }
+header small { color: #445f6a; font-weight: 700; letter-spacing: .12em }
+h1 { font-size: clamp(1.55rem,4vw,2.3rem); margin: .15em 0; line-height: 1.14; letter-spacing: -.035em }
+p { margin: 0; color: #405660 }
+section { margin-block-start: 20px; background: white; border: 1px solid #b7c6cd; border-radius: 14px; overflow-wrap: anywhere }
+.controls { padding: 16px; border-block-end: 1px solid #d2dde3; background: #f8fbfc; border-radius: 13px 13px 0 0 }
+.controls > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px 12px }
+button { min-block-size: 44px; padding: 6px 14px; background: #224c62; border: 1px solid #224c62; color: white; border-radius: 8px; font: inherit; font-weight: 700; cursor: pointer }
+button:hover { background: #18394a }
+button:focus-visible { outline: 3px solid #2763bf; outline-offset: 3px }
+button[aria-disabled=true] { cursor: wait; background: #48646f; border-color: #48646f }
+progress { display: block; inline-size: 100%; height: 9px; margin-block-start: 12px; accent-color: #347189 }
+ul { padding: 0 16px; margin: 0; list-style: none }
+li { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; padding: 12px 0 }
+li + li { border-block-start: 1px solid #dbe4e8 }
+li p { font-size: .88rem; min-block-size: 1.4em }
+.state { background: #edf2f5; color: #3c5564; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: .82rem }
+[data-state="ok"] .state { color: #244f38; background: #e3f3e9 }
+[data-state="failed"] .state { color: #842e20; background: #faebe6 }
+footer { margin-block-start: 12px; color: #405660; font-size: .86rem }
+@media (max-width: 420px) { li { display: grid } li p { min-block-size: 3em } .state { justify-self: start } }
+</style>
+<main>
+  <header><small>DISPATCH / OPERATIONS</small><h1>Connection checks</h1><p>Verify the three channels used by your next handoff.</p></header>
+  <section aria-label="Dispatch channels">
+    <div class="controls">
+      <div>
+        <button id="run" type="button">Run checks</button>
+        <p role="status" aria-atomic="true">No checks run yet.</p>
+      </div>
+      <progress value="0" max="3" aria-label="Checks finished"></progress>
+    </div>
+    <ul role="list">
+      <li data-job="delivery"><div><strong>Report delivery</strong><p class="detail">Sends the handoff report.</p></div><span class="state">Not checked</span></li>
+      <li data-job="notify"><div><strong>Shift alerts</strong><p class="detail">Notifies the incoming team.</p></div><span class="state">Not checked</span></li>
+      <li data-job="archive"><div><strong>Event archive</strong><p class="detail">Keeps a copy for review.</p></div><span class="state">Not checked</span></li>
+    </ul>
+  </section>
+  <footer>Offline example. Outcomes are simulated; no channels are contacted.</footer>
+</main>
+<script>
+const checks = [
+  {id:'delivery', time:750, ok:true, reason:'Channel is available.'},
+  {id:'notify', time:250, ok:false, reason:'No response from the simulated channel.'},
+  {id:'archive', time:500, ok:true, reason:'Archive is accepting reports.'},
+];
+const run = document.querySelector('#run');
+const summary = document.querySelector('[role="status"]');
+const progress = document.querySelector('progress');
+const rows = new Map([...document.querySelectorAll('li[data-job]')].map(row=>[row.dataset.job,row]));
+let running = false;
+function render(id, type, label, detail) {
+  const row = rows.get(id);
+  row.dataset.state = type;
+  row.querySelector('.state').textContent = label;
+  row.querySelector('.detail').textContent = detail;
+}
+const simulate = job => new Promise(resolve => setTimeout(()=>resolve(job),job.time));
+run.addEventListener('click', async () => {
+  if (running) return;
+  running = true;
+  run.setAttribute('aria-disabled','true');
+  progress.value = 0;
+  summary.textContent = 'Checking '+checks.length+' connections.';
+  checks.forEach(job=>render(job.id,'busy','Checking','Waiting for a result.'));
+  let completed = 0, failed = 0;
+  await Promise.all(checks.map(async job => {
+    const result = await simulate(job);
+    if (!result.ok) failed++;
+    render(result.id,result.ok?'ok':'failed',result.ok?'Passed':'Needs attention',result.reason);
+    progress.value = ++completed;
+  }));
+  summary.textContent = completed+' checks complete: '+(completed-failed)+' passed, '+failed+' needs attention.';
+  running = false;
+  run.removeAttribute('aria-disabled');
+});
+</script>
+</html>

@@ -22,3 +22,7 @@ description: "Use when implementing or reviewing keyboard access, menus, dialogs
 **复制与恢复：** 仅在有确认回执后显示成功。显式复制失败后在原位给出可选值，不抢焦，不把旧回执贴到新值。详见 [复制失败的手动路径](references/copy-recovery.md)。
 
 **实时悬停：** 更新数值时按稳定 ID 保留按钮与预览，不把悬停当成确认。需要复查多次更新下是否闪烁时看 [悬停与焦点回归](references/live-hover.md)。
+
+## 并行操作的反馈
+
+能独立返回时逐项就地更新；别让快速成功掩盖部分失败。进度与批次汇总分开，状态区只提示重要里程碑。见 [并行检查与回归](references/parallel-checks.md)。
