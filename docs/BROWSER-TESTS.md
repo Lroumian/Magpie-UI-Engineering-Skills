@@ -1,6 +1,21 @@
-# 跨浏览器动效回归
+# 浏览器回归
 
-从仓库根目录运行。测试只加载本仓库的原创 HTML，不需要 AI API、Magpie 或联网应用。
+从仓库根目录运行。测试加载本仓库的原创 HTML，不需要 AI API、Magpie 或联网应用。统一入口不安装任何依赖；如果尚未准备 Playwright，可按[官方安装说明](https://playwright.dev/docs/browsers)先装需要的引擎。
+
+## 统一入口
+
+```sh
+node scripts/ui-check.cjs --list
+node scripts/ui-check.cjs
+node scripts/ui-check.cjs --suite interaction --engine webkit
+node scripts/ui-check.cjs --suite all --engine chromium --engine webkit
+```
+
+- 默认 `quick` 用 Chromium 检查宿主关闭、菜单返焦和工具栏收纳。范围可选 `motion`、`interaction`、`layout`、`components`、`design-system`；`all` 跑当前清单的 23 个入口，不扫描执行目录里任意脚本。
+- 可重复传 `--engine`，每个脚本和引擎单独记结果。缺浏览器、脚本超时和断言失败都会返回 1，参数错误返回 2；没有静默跳过。汇总单位是「脚本 × 引擎」，不是逐条断言。Firefox、性能压测、基准评测和旧的单引擎排序脚本不在统一清单内。
+- 下方命令仍可单独调用历史用例。无浏览器时，可运行 `node --test tests/ui-check.test.cjs` 测入口本身。已在 Linux 验证入口，未在原生 Windows 复跑。
+
+## 动效矩阵
 
 ```sh
 npm install --no-save --package-lock=false playwright@1.62.1
