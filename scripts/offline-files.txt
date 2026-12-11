@@ -48,6 +48,7 @@ skills/magpie-components/examples/async-editor.html
 skills/magpie-components/examples/async-editor.test.cjs
 skills/magpie-components/examples/capability-setting.html
 skills/magpie-components/examples/draft-probe.html
+skills/magpie-components/examples/external-approval.html
 skills/magpie-components/examples/refresh-anchor.html
 skills/magpie-components/examples/refresh-stable.html
 skills/magpie-components/examples/save-verify.html
@@ -60,6 +61,7 @@ skills/magpie-components/references/alias-filters.md
 skills/magpie-components/references/capability-setting.md
 skills/magpie-components/references/draft-probe.md
 skills/magpie-components/references/evidence.md
+skills/magpie-components/references/external-approval.md
 skills/magpie-components/references/refresh-anchor.md
 skills/magpie-components/references/save-verify.md
 skills/magpie-components/references/scoped-search.md
@@ -70,6 +72,7 @@ skills/magpie-components/references/touch-help.md
 skills/magpie-components/tests/advanced-disclosure.cjs
 skills/magpie-components/tests/capability-setting.cjs
 skills/magpie-components/tests/draft-probe.cjs
+skills/magpie-components/tests/external-approval.cjs
 skills/magpie-components/tests/refresh-anchor.cjs
 skills/magpie-components/tests/save-verify.cjs
 skills/magpie-components/tests/scoped-search.cjs

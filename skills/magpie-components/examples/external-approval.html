@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connect to Field Notes</title>
+<style>
+:root{color-scheme:light dark;--page:light-dark(#eff4f5,#101d22);--card:light-dark(#fff,#192a30);--line:light-dark(#859da5,#738b92);--ink:light-dark(#16343e,#e7f4f5)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:42rem;margin:4vh auto;padding:1rem}
+article{padding:1rem;border:1px solid var(--line);border-radius:1rem;background:var(--card)}
+h1,h2{line-height:1.25}
+h2{font-size:1rem;margin:.5rem 0}
+section{padding-block:.75rem;border-top:1px solid var(--line)}
+button,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:.5rem;min-height:2.75rem;padding:.35rem .5rem;max-width:100%;white-space:normal;text-align:start}
+select{display:block}
+*:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+output,code{overflow-wrap:anywhere} p{margin:.4rem 0}
+.actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.5rem}
+</style>
+<main>
+<p>Workspace / Integrations</p>
+<h1>Connect to Field Notes</h1>
+<article aria-label="Integration status">
+  <section aria-labelledby="setup-title">
+    <h2 id="setup-title">Local setup</h2>
+    <p id="local">Not prepared.</p>
+    <button id="prepare">Prepare demo file</button>
+  </section>
+  <section aria-labelledby="remote-title">
+    <h2 id="remote-title">Approval in Field Notes</h2>
+    <p id="approval" role="status">Not checked.</p>
+    <div id="instructions" hidden>
+      <p>In Field Notes, open Settings → Import, select <code id="file"></code>, then choose Approve. Come back here and check approval.</p>
+      <label for="reply">Simulated reply from Field Notes</label>
+      <select id="reply"><option value="pending">Still waiting</option><option value="unknown">No reply</option><option value="ready">Approved</option></select>
+      <div class="actions"><button id="check">Check approval</button><button id="launch" disabled>Open workspace (demo)</button></div>
+    </div>
+  </section>
+</article>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let revision=0, pending=null;
+$('prepare').addEventListener('click',()=>{
+  const file='field-notes-'+(++revision)+'.setup';
+  pending=null;
+  $('local').textContent='Setup file prepared: '+file+' (simulated).';
+  $('file').textContent=file;
+  $('instructions').hidden=false;
+  $('approval').textContent='Approval not checked for this file.';
+  $('launch').disabled=true;
+  $('check').removeAttribute('aria-disabled');
+});
+$('check').addEventListener('click',()=>{
+  if(!revision||pending)return;
+  const request=pending={revision,reply:$('reply').value};
+  $('check').setAttribute('aria-disabled','true');
+  $('approval').textContent='Checking approval…';
+  $('launch').disabled=true;
+  setTimeout(()=>{
+    if(pending!==request||revision!==request.revision)return;
+    pending=null;
+    $('check').removeAttribute('aria-disabled');
+    $('approval').textContent={
+      pending:'Waiting for approval in Field Notes. Approve there, then check again.',
+      unknown:'Could not confirm approval. The setup file is unchanged; check again.',
+      ready:'Approval confirmed for this file.'
+    }[request.reply];
+    $('launch').disabled=request.reply!=='ready';
+  },300); // Local simulated response; not a production threshold.
+});
+$('launch').addEventListener('click',()=>{
+  if(!$('launch').disabled)$('approval').textContent='Workspace opened in this demo only.';
+});
+</script>
+</html>

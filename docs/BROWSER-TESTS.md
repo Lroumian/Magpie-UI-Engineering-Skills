@@ -12,7 +12,7 @@ node scripts/ui-check.cjs --check layered-menu --engine webkit
 node scripts/ui-check.cjs --suite all --engine chromium --engine webkit
 ```
 
-- 默认 `quick` 用 Chromium 检查宿主关闭、菜单返焦和工具栏收纳。范围可选 `motion`、`interaction`、`layout`、`components`、`design-system`、`ui-review`；`all` 跑当前清单的 38 个入口，不扫描执行目录里任意脚本。
+- 默认 `quick` 用 Chromium 检查宿主关闭、菜单返焦和工具栏收纳。范围可选 `motion`、`interaction`、`layout`、`components`、`design-system`、`ui-review`；`all` 跑当前清单的 39 个入口，不扫描执行目录里任意脚本。
 - `--check <id>` 只跑该项；不能与 `--suite` 同时使用。可用 `--list --check <id>` 查脚本和规则，不启动浏览器。
 - 可重复传 `--engine`，每个脚本和引擎单独记结果。缺浏览器、脚本超时和断言失败都会返回 1，参数错误返回 2；没有静默跳过。汇总单位是「脚本 × 引擎」，不是逐条断言。Firefox、性能压测、基准评测和旧的单引擎排序脚本不在统一清单内。
 - 下方命令仍可单独调用历史用例。无浏览器时，可运行 `node --test tests/ui-check.test.cjs` 测入口本身。已在 Linux 验证入口，未在原生 Windows 复跑。
@@ -240,3 +240,7 @@ v0.2.62 同一更新回归增加忙时等待、键盘取消及返焦、重新安
 `node scripts/ui-check.cjs --check split-detail --engine chromium --engine webkit`：320/960 CSS px 下分别点按、Enter、Space；验证编辑不改折叠、开关不动页面和列表阅读位置、展开草稿保留并还焦到具名按钮。植入“打开设置也切换折叠”的负例，Chromium 在折叠状态断言失败。使用本地原生对话框，不涉及真实设置。
 
 v0.2.64 同一入口追加晚到目标：正常定位只移动对话框字段区；受控回报前用真实滚轮或方向键改变字段区位置，等原生滚动稳定后再放行回报。核对不跳转、可再定位，及旧对话框的回报不能写入新对话框。无惯性触屏或真实网络验证。
+
+### 外部批准
+
+`node scripts/ui-check.cjs --check external-approval --engine chromium --engine webkit`：320/960 CSS px 检查本地与外部独立回执、键盘重试、超时、旧回执隔离和无水平溢出。全程无 HTTP 请求；故意提前启用依赖动作、接受旧回执均应触发失败。

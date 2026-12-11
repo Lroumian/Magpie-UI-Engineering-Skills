@@ -73,3 +73,5 @@ description: Use when implementing or refactoring UI controls, dialogs, account 
 - 空、加载、刷新、错误不相互伪装；0 和未知值可区分。
 - 320/360 CSS px 及宽屏下，菜单/抽屉不会让主操作不可达；内滚表格不会引起页面横滚。
 - 对现有控件补测试优先于发明通用组件。当两个场景的语义不同，不要仅因外观相同而复用行为。
+
+**外部批准：** 本地准备好不代表第三方已批准。写明目标应用、操作入口及下一步；未知和拒绝不混为一谈，旧配置回执不得解锁新配置。见[接入状态与验收](references/external-approval.md)。
