@@ -127,6 +127,35 @@ class OfflinePackTest(unittest.TestCase):
                     again = run(*commands, "--baseline", old, "--upgrade", "magpie-motion")
                     self.assertEqual(0, again.returncode, again.stderr)
                     self.assertEqual(backups, list((project / folder).glob(".magpie-upgrade-*/magpie-motion")))
+                    backup = backups[0]
+                    installed = target / "magpie-motion"
+                    original_backup = snapshot(backup)
+                    inspect = (*commands, "--inspect-backup", backup)
+                    report = run(*inspect)
+                    self.assertEqual(0, report.returncode, report.stderr)
+                    self.assertIn("unchanged-since-upgrade", report.stdout)
+                    self.assertNotEqual(0, run(*inspect, "--apply").returncode)
+                    self.assertNotEqual(0, run(*commands, "--inspect-backup", installed).returncode)
+                    (installed / "local-note.md").write_bytes(b"added after upgrade")
+                    project_before = snapshot(project)
+                    report = run(*inspect)
+                    self.assertEqual(0, report.returncode, report.stderr)
+                    self.assertIn("installed-changed", report.stdout)
+                    self.assertIn("current changed: 'local-note.md'", report.stdout)
+                    self.assertNotIn("added after upgrade", report.stdout)
+                    self.assertEqual(project_before, snapshot(project))
+                    self.assertEqual(original_backup, snapshot(backup))
+                    with self.subTest(state="modified backup"):
+                        (backup / "SKILL.md").write_bytes(b"edited backup")
+                        self.assertIn("backup-changed", run(*inspect).stdout)
+                    (backup / "SKILL.md").write_bytes(original_backup[Path("SKILL.md")])
+                    shutil.rmtree(installed)
+                    self.assertIn("missing-current", run(*inspect).stdout)
+                    receipt = backup.parent / "receipt.json"
+                    receipt.write_text("{broken", encoding="utf-8")
+                    self.assertNotEqual(0, run(*inspect).returncode)
+                    receipt.unlink()
+                    self.assertIn("legacy-unverified", run(*inspect).stdout)
 
     def test_only_manifest_files_are_read(self):
         with tempfile.TemporaryDirectory() as tmp:

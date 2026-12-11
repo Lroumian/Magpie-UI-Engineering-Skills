@@ -39,6 +39,22 @@ python -X utf8 scripts/install.py codex --project "D:\Work\MyApp" --baseline "D:
 
 每次只允许一个包内技能名，不会顺带补装或改其他目录。执行前重新核对目标与原始旧包；有本地差异则拒绝。脚本先准备并验证新版，再移走旧目录；成功则打印保留的原件路径，原件位于宿主目录内的 `.magpie-upgrade-…`，但不在 `skills/` 内。普通文件操作失败且目标仍空时会尝试移回原件。脚本被强制结束、停电或有其他进程同时写入的情况不保证自动恢复；有异常先保留备份，不要重复执行覆盖命令。手工恢复需先把当前版本另存并检查新改动，再把备份移回原目录。未在原生 Windows 验证文件占用情形。
 
+## 恢复前先检查备份
+
+从一次 `--upgrade` 打印的 **Previous copy** 路径取值（包含末尾的 Skill 目录）。在新包根目录运行：
+
+```powershell
+python -X utf8 scripts/install.py codex --project "D:\Work\MyApp" --inspect-backup "D:\Work\MyApp\.agents\.magpie-upgrade-示例\magpie-components"
+```
+
+这是只读检查，不能与安装、升级参数合用。新版升级会在备份旁留下按相对路径记录的文件 SHA-256：
+
+- `backup-matches`：备份文件符合记录；`backup-changed`：备份后来有改动，先停止恢复并核对。
+- `unchanged-since-upgrade`：当前文件仍符合那次升级的记录；`installed-changed`：先保存列出的文件，别直接移回旧版。没有当前目录时会提示 `missing-current`。
+- `legacy-unverified`：早期备份没有记录，只能人工比较备份与当前内容；记录坏了会报错，不当作安全。
+
+报告只比较相对路径和文件字节，不包含原文，也不是防篡改签名、权限核查或恢复承诺。该命令不会恢复、删除、合并或覆盖任何文件。
+
 ## 已有 Magpie CLI
 
 不要为同一项目两次安装同名技能。在解压目录运行：

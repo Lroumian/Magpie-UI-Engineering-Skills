@@ -1,5 +1,8 @@
 """Install the seven Magpie-inspired skills into one explicitly chosen project."""
 import argparse
+import hashlib
+import json
+import re
 from pathlib import Path
 import shutil
 import sys
@@ -68,6 +71,72 @@ def compare_package(target, baseline):
                 print(f"    {label}: {path!r}")
 
 
+def fingerprints(files):
+    return {path.as_posix(): hashlib.sha256(data).hexdigest()
+            for path, data in files.items()}
+
+
+def print_fingerprint_changes(label, expected, actual):
+    for path in sorted(expected.keys() | actual.keys()):
+        if expected.get(path) != actual.get(path):
+            print(f"  {label}: {path!r}")
+
+
+def inspect_backup(target, requested):
+    backup = requested.absolute()
+    work = backup.parent
+    name = backup.name
+    valid_name = (SOURCE / name / "SKILL.md").is_file()
+    if (not valid_name or not work.name.startswith(".magpie-upgrade-")
+            or work.parent != target.parent or not skill_directory(work)
+            or not skill_directory(backup)):
+        raise ValueError("Use a backup skill path printed by this installer's upgrade in the selected project.")
+    dest = target / name
+    installed = content_map(dest) if skill_directory(dest) else None
+    stored = content_map(backup)
+    record = work / "receipt.json"
+    print(f"Backup preview (read-only): {name}")
+
+    if record.is_symlink() or (record.exists() and not record.is_file()):
+        raise ValueError(f"Unsafe receipt: {record}")
+    if not record.exists():
+        print("  legacy-unverified: no upgrade receipt; compare manually before restoring.")
+        if installed is not None:
+            for path in changed_paths(stored, installed):
+                print(f"  difference from backup: {path!r}")
+        return
+
+    try:
+        data = json.loads(record.read_text(encoding="utf-8"))
+        valid = (isinstance(data, dict) and type(data.get("version")) is int
+                 and data["version"] == 1 and data.get("skill") == name
+                 and all(isinstance(data.get(part), dict) and data[part]
+                         and all(isinstance(key, str) and isinstance(value, str)
+                                 and re.fullmatch(r"[0-9a-f]{64}", value)
+                                 for key, value in data[part].items())
+                         for part in ("before", "after")))
+    except (ValueError, UnicodeError):
+        valid = False
+    if not valid:
+        raise ValueError("Cannot verify backup: invalid or unsupported upgrade receipt.")
+
+    old_hashes = fingerprints(stored)
+    if old_hashes != data["before"]:
+        print("  backup-changed: backup files no longer match the receipt.")
+        print_fingerprint_changes("backup changed", data["before"], old_hashes)
+    else:
+        print("  backup-matches: backup files match the receipt.")
+    if installed is None:
+        print("  missing-current: no active skill directory; inspect the backup before any manual recovery.")
+        return
+    current_hashes = fingerprints(installed)
+    if current_hashes == data["after"]:
+        print("  unchanged-since-upgrade: current files match the installed revision in the receipt.")
+    else:
+        print("  installed-changed: preserve these files before considering any restore.")
+        print_fingerprint_changes("current changed", data["after"], current_hashes)
+
+
 def upgrade_one(target, baseline, name):
     # Accept a package skill name, never an arbitrary destination path.
     available = {item.name: item for item in SOURCE.iterdir()
@@ -102,6 +171,9 @@ def upgrade_one(target, baseline, name):
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         if content_map(staged) != after or not skill_directory(dest) or content_map(dest) != before:
             raise ValueError("Source or project changed during staging; no replacement made.")
+        (work / "receipt.json").write_text(json.dumps(
+            {"version": 1, "skill": name, "before": fingerprints(before), "after": fingerprints(after)},
+            sort_keys=True, indent=2) + "\n", encoding="utf-8")
         dest.rename(backup)
         if content_map(backup) != before or dest.exists() or dest.is_symlink():
             raise ValueError("Project changed during replacement.")
@@ -127,7 +199,11 @@ def main():
                         help="Root of the previous extracted package")
     parser.add_argument("--upgrade", metavar="SKILL",
                         help="Explicitly replace one unchanged installed skill and retain the original")
+    parser.add_argument("--inspect-backup", type=Path,
+                        help="Read-only check of a previous backup printed by --upgrade")
     args = parser.parse_args()
+    if args.inspect_backup is not None and (args.apply or args.baseline is not None or args.upgrade is not None):
+        parser.error("--inspect-backup is read-only and cannot be combined with other modes")
     if args.baseline is not None and args.apply:
         parser.error("--apply only installs missing skills; use --baseline alone to preview or with --upgrade SKILL")
     if args.upgrade is not None and args.baseline is None:
@@ -137,6 +213,9 @@ def main():
     target = host_dir / "skills"
     if any(p.is_symlink() or (p.exists() and not p.is_dir()) for p in (host_dir, target)):
         raise ValueError(f"Unsafe target: {target}")
+    if args.inspect_backup is not None:
+        inspect_backup(target, args.inspect_backup)
+        return
     if args.baseline is not None:
         baseline = args.baseline.resolve(strict=True)
         if args.upgrade is None:
