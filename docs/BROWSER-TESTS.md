@@ -12,7 +12,7 @@ node scripts/ui-check.cjs --check layered-menu --engine webkit
 node scripts/ui-check.cjs --suite all --engine chromium --engine webkit
 ```
 
-- 默认 `quick` 用 Chromium 检查宿主关闭、菜单返焦和工具栏收纳。范围可选 `motion`、`interaction`、`layout`、`components`、`design-system`、`ui-review`；`all` 跑当前清单的 39 个入口，不扫描执行目录里任意脚本。
+- 默认 `quick` 用 Chromium 检查宿主关闭、菜单返焦和工具栏收纳。范围可选 `motion`、`interaction`、`layout`、`components`、`design-system`、`ui-review`；`all` 跑当前清单的 40 个入口，不扫描执行目录里任意脚本。
 - `--check <id>` 只跑该项；不能与 `--suite` 同时使用。可用 `--list --check <id>` 查脚本和规则，不启动浏览器。
 - 可重复传 `--engine`，每个脚本和引擎单独记结果。缺浏览器、脚本超时和断言失败都会返回 1，参数错误返回 2；没有静默跳过。汇总单位是「脚本 × 引擎」，不是逐条断言。Firefox、性能压测、基准评测和旧的单引擎排序脚本不在统一清单内。
 - 下方命令仍可单独调用历史用例。无浏览器时，可运行 `node --test tests/ui-check.test.cjs` 测入口本身。已在 Linux 验证入口，未在原生 Windows 复跑。
@@ -246,3 +246,7 @@ v0.2.64 同一入口追加晚到目标：正常定位只移动对话框字段区
 `node scripts/ui-check.cjs --check external-approval --engine chromium --engine webkit`：320/960 CSS px 检查本地与外部独立回执、键盘重试、超时、旧回执隔离和无水平溢出。全程无 HTTP 请求；故意提前启用依赖动作、接受旧回执均应触发失败。
 
 v0.2.66 同一入口追加两项复制：未决时第二项不能写；首项成功和次项失败各显示在原位；失败后用 Shift+Tab 返回公开值，聚焦时选中；换包后晚到成功不得标新值，授权状态不变。剪贴板使用注入 Promise，不接触系统剪贴板。
+
+### 同名来源比较
+
+`node scripts/ui-check.cjs --check source-choice --engine chromium --engine webkit`：320/960 CSS px 以键盘验证不自动切换、比较中的旧版本变为不可确认、仅指定目标切换及退出还焦。刻意允许旧版选择、串写同名目标时均失败。只改页面内存，不安装真实 Skill。

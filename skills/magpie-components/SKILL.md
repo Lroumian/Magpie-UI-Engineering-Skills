@@ -26,13 +26,10 @@ description: Use when implementing or refactoring UI controls, dialogs, account 
 4. 通过 DOM role/name 检查语义，再用真实键盘与宽窄布局跑一遍。高成本、低频组件可在首次打开后装载，必须验证装载失败和再次进入。
 5. 输出：组件/状态契约、实际代码与测试、未知项。使用 [证据与反例](references/evidence.md) 和 [独立示例](examples/async-editor.html)。
 
-## 草稿测试与保存分离
+## 异步状态
 
-测试时冻结当时的草稿，不写保存版本；改连接条件后屏蔽旧结果，测试成功也不自动启用。另一条「重验已保存版本」不能偷偷读草稿。见 [草稿探测与异步回归](references/draft-probe.md)。
-
-## 分范围搜索
-
-只对已经成功且覆盖完整的范围说「无结果」。查询同一输入的多个范围时，分别标记索引进度或失败；保留已完成部分，重试不重置其他侧，不让旧响应写回已切走的范围。见 [分范围查询验收](references/scoped-search.md)。
+- [草稿测试](references/draft-probe.md)不写保存版本；改条件后旧回执失效，测试成功不自动启用。
+- [分范围搜索](references/scoped-search.md)逐区报告索引、空结果与失败；只重试失败范围，旧响应不能写回别处。
 
 ## 高级设置与折叠错误
 
@@ -58,13 +55,10 @@ description: Use when implementing or refactoring UI controls, dialogs, account 
 
 别名和图标不充当选择键。按实体筛选与聚合时只比较业务 ID；改名更新可见文字，保留选择、数据口径和焦点。遇到同名或未知来源看 [别名与筛选回归](references/alias-filters.md)。
 
-## 列表重建时的阅读位置
+## 刷新锚点与触屏帮助
 
-能按稳定 ID 就地更新时不重建。必须重建时，在提交前读取用户**此刻**可见行 ID 与偏移，提交后在绘制前校正一次；不得用请求发出时的坐标拉回用户。参阅 [重绘锚定协议与回归](references/refresh-anchor.md)。
-
-## 就地帮助与触屏
-
-必要信息直接显示。需要详细说明、链接或与表单同时保留时，增加有文字的原生折叠入口。原生折叠不移焦、不截获全局 Escape；展开后内容参与文档布局，关闭后链接不能出现在 Tab 路径。不要凭设备检测切换语义。读 [触屏帮助的规则与双引擎验收](references/touch-help.md)。
+- [重绘锚定](references/refresh-anchor.md)优先就地更新；必须重建时，在提交前读取当前可见行和偏移，绘制前校正。
+- [就地帮助](references/touch-help.md)使用有名称的原生折叠；切换不抢焦，折叠后内容不留在 Tab 路径中。
 
 ## 验收
 
@@ -75,3 +69,5 @@ description: Use when implementing or refactoring UI controls, dialogs, account 
 - 对现有控件补测试优先于发明通用组件。当两个场景的语义不同，不要仅因外观相同而复用行为。
 
 **外部批准：** 本地准备好不代表第三方已批准。写明目标应用、操作入口及下一步；未知和拒绝不混为一谈，旧配置回执不得解锁新配置。见[接入状态与验收](references/external-approval.md)。
+
+**同名来源冲突：** 以目标范围、来源 ID 和版本识别对象；比较不等于采用，明确选择后才切换指定目标。回执过期时重新比较，不覆盖原副本。见[同名技能比较与回归](references/source-choice.md)。

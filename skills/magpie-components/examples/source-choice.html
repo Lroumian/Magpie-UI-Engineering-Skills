@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Choose a skill source</title>
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#182a34,#ecf5fb);--page:light-dark(#edf2f5,#111c25);--panel:light-dark(#fff,#1a2d39);--edge:light-dark(#869ba9,#708c9e)}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:54rem;margin:2rem auto;padding:1rem}
+h1,h2{line-height:1.2}h2{font-size:1.2rem}
+p{max-width:60ch;margin-block:.45rem .8rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}
+article,dialog{border:1px solid var(--edge);border-radius:1rem;padding:1rem;background:var(--panel);color:var(--ink)}
+dialog{width:min(31rem,calc(100% - 2rem));max-height:calc(100% - 2rem);overflow:auto}
+dialog::backdrop{background:#101a2499}
+button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--edge);border-radius:.5rem;padding:.4rem .6rem;min-height:2.75rem;max-width:100%;text-align:start}
+button:disabled{opacity:.6}:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+code{overflow-wrap:anywhere}.actions{display:flex;flex-wrap:wrap;gap:.5rem}
+</style>
+<main>
+  <p>Skill catalog / Dispatch tools</p>
+  <h1>Choose a skill source</h1>
+  <p>Both targets have a skill named <strong>dispatch-review</strong>. Choosing another source for one target does not affect the other.</p>
+  <p>Team catalog: <code>example/team-tools</code>, <span id="catalog-version">revision 1</span>.</p>
+  <div class="grid">
+    <article aria-labelledby="desk-title">
+      <h2 id="desk-title">Desktop editor</h2>
+      <p>Current source: <strong id="desktop-source">Personal copy</strong></p>
+      <p>Personal copy: <code>desktop/local/dispatch-review</code></p>
+      <button data-target="desktop">Compare for Desktop editor</button>
+    </article>
+    <article aria-labelledby="review-title">
+      <h2 id="review-title">Review runner</h2>
+      <p>Current source: <strong id="runner-source">Personal copy</strong></p>
+      <p>Personal copy: <code>runner/local/dispatch-review</code></p>
+      <button data-target="runner">Compare for Review runner</button>
+    </article>
+  </div>
+  <p id="result" role="status"></p>
+  <button id="refresh">Simulate catalog refresh in one second</button>
+  <dialog id="comparison" aria-labelledby="compare-title">
+    <h2 id="compare-title">Compare sources</h2>
+    <p id="scope"></p>
+    <p id="mine"></p>
+    <p id="theirs"></p>
+    <p id="mismatch" role="status"></p>
+    <form method="dialog" class="actions">
+      <button autofocus>Keep current source</button>
+      <button type="button" id="apply">Use team source for this target</button>
+    </form>
+  </dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const targets=new Map([
+  ['desktop',{label:'Desktop editor',path:'desktop/local/dispatch-review',revision:null}],
+  ['runner',{label:'Review runner',path:'runner/local/dispatch-review',revision:null}]
+]);
+const dialog=$('comparison');
+let catalogRevision=1, selection;
+const sourceLabel=r=>r===null?'Personal copy':'Team source · revision '+r;
+function refreshComparison(){
+  if(!dialog.open||!selection)return;
+  const changed=selection.catalogRevision!==catalogRevision
+    ||targets.get(selection.target)?.revision!==selection.previousRevision;
+  $('apply').disabled=changed;
+  $('mismatch').textContent=changed?'Changed since you opened this comparison. Close it and reopen to review.':'';
+}
+for(const trigger of document.querySelectorAll('[data-target]'))trigger.addEventListener('click',()=>{
+  if(dialog.open)return;
+  const target=trigger.dataset.target, current=targets.get(target);
+  selection={target,previousRevision:current.revision,catalogRevision};
+  $('scope').textContent='Target: '+current.label+'. Skill: dispatch-review.';
+  $('mine').textContent='Current: '+sourceLabel(current.revision)+'. Personal copy retained at '+current.path+'.';
+  $('theirs').textContent='Candidate: example/team-tools · revision '+catalogRevision+'. Only this target will use it.';
+  trigger.focus({preventScroll:true});
+  dialog.showModal();
+  refreshComparison();
+});
+$('apply').addEventListener('click',()=>{
+  if(!dialog.open||!selection)return;
+  const choice=selection, current=targets.get(choice.target);
+  if(!current||catalogRevision!==choice.catalogRevision||current.revision!==choice.previousRevision)return refreshComparison();
+  current.revision=choice.catalogRevision;
+  $(choice.target+'-source').textContent=sourceLabel(current.revision);
+  dialog.close();
+  $('result').textContent=current.label+' now uses example/team-tools · revision '+current.revision+'. Personal copy kept.';
+});
+$('refresh').addEventListener('click',()=>setTimeout(()=>{
+  $('catalog-version').textContent='revision '+(++catalogRevision);
+  refreshComparison();
+},1000));
+</script>
+</html>

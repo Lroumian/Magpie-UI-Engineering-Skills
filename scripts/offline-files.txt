@@ -53,6 +53,7 @@ skills/magpie-components/examples/refresh-anchor.html
 skills/magpie-components/examples/refresh-stable.html
 skills/magpie-components/examples/save-verify.html
 skills/magpie-components/examples/scoped-search.html
+skills/magpie-components/examples/source-choice.html
 skills/magpie-components/examples/timed-pause.html
 skills/magpie-components/examples/tooltip.html
 skills/magpie-components/examples/touch-help.html
@@ -65,6 +66,7 @@ skills/magpie-components/references/external-approval.md
 skills/magpie-components/references/refresh-anchor.md
 skills/magpie-components/references/save-verify.md
 skills/magpie-components/references/scoped-search.md
+skills/magpie-components/references/source-choice.md
 skills/magpie-components/references/steady-refresh.md
 skills/magpie-components/references/timed-pause.md
 skills/magpie-components/references/tooltip.md
@@ -76,6 +78,7 @@ skills/magpie-components/tests/external-approval.cjs
 skills/magpie-components/tests/refresh-anchor.cjs
 skills/magpie-components/tests/save-verify.cjs
 skills/magpie-components/tests/scoped-search.cjs
+skills/magpie-components/tests/source-choice.cjs
 skills/magpie-components/tests/timed-pause.cjs
 skills/magpie-components/tests/tooltip.cjs
 skills/magpie-components/tests/touch-help.cjs

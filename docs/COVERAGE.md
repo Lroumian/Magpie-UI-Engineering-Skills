@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.66
+# 覆盖状态 / v0.2.67
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -152,3 +152,7 @@ v0.2.62 上游前进四个提交至 [81e3f13](https://github.com/yetone/magpie/c
 ### v0.2.66：多项复制的粒度
 
 上游 [`a045904`](https://github.com/yetone/magpie/blob/a045904388c32d0ade72c279632f6fc1d4b688ae/internal/gui/assets/app.js#L1528-L1535) 对文件路径和键使用具名复制入口；官网主线 [`d3e028b`](https://github.com/yetone/magpie/compare/a045904388c32d0ade72c279632f6fc1d4b688ae...d3e028bec7490feb52e1257cc1edc5eb163cbd12) 未改 `app.js`，fork 保持 `7a22122`。并发隔离和本地反馈为独立实现。下一轮检查 Library 同名技能是否能以来源身份区分，避免替换错对象。
+
+### v0.2.67：同名来源冲突
+
+核对上游 [`d3e028b` 的比较与确认](https://github.com/yetone/magpie/blob/d3e028bec7490feb52e1257cc1edc5eb163cbd12/internal/gui/assets/plugins/library/client.js#L12498-L12558)，到 [`aa38dad`](https://github.com/yetone/magpie/compare/d3e028bec7490feb52e1257cc1edc5eb163cbd12...aa38dadee48bf1e0dc37332d24c076f5beb89ba6) 的 6 个提交未改 GUI，fork 仍在 `7a22122`。案例独立增加候选版本失效防护，未执行安装。下一轮检查多目标批量工作时是否能先预览冲突，不把无冲突的选择与冲突覆盖混在一起。
