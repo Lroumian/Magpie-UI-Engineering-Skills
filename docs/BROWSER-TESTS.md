@@ -144,3 +144,5 @@ node skills/magpie-interaction/tests/live-hover.cjs chromium webkit
 `node skills/magpie-interaction/tests/parallel-checks.cjs chromium webkit`：v0.2.35 通过 320/960 CSS px；控制浏览器时钟模拟乱序返回，检查进度、行身份、混合结果、焦点及单一状态节点只更新两次。缓存整批结果、每行改写状态区两个反例都失败。不是播报实测、真实服务连通性或模型基准。
 
 同脚本 v0.2.36 验证：重试只将失败行置为等待，成功行的 MutationObserver 计数是零；本次进度 1/1、全组汇总 3/3；键盘焦点留在原按钮。负例改为重跑全组或完成后移除当前焦点按钮；不等同于真实服务容错验收。
+
+`node skills/magpie-interaction/tests/parallel-cancel.cjs chromium webkit`：v0.2.37 在 320/960 CSS px 先取消再立即重开，浏览器受控时钟让旧的行回调和批次结尾先到；均不能覆盖现状或解锁新批次。取消重试后恢复旧失败并可再次重试。分开删除行与整批保护的反例被捕获。

@@ -15,9 +15,9 @@ section { margin-block-start: 20px; background: white; border: 1px solid #b7c6cd
 .controls > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px 12px }
 button { min-block-size: 44px; padding: 6px 14px; background: #224c62; border: 1px solid #224c62; color: white; border-radius: 8px; font: inherit; font-weight: 700; cursor: pointer }
 .actions { display: flex; flex-wrap: wrap; gap: 8px }
-#retry { color: #224c62; background: white }
-#retry:hover { background: #eaf1f5 }
-#retry[aria-disabled=true] { color: #546873; border-color: #a9bac2; background: #f2f6f8; cursor: default }
+#retry, #cancel { color: #224c62; background: white }
+#retry:hover, #cancel:hover { background: #eaf1f5 }
+#retry[aria-disabled=true], #cancel[aria-disabled=true] { color: #546873; border-color: #a9bac2; background: #f2f6f8; cursor: default }
 button:hover { background: #18394a }
 button:focus-visible { outline: 3px solid #2763bf; outline-offset: 3px }
 button[aria-disabled=true] { cursor: wait; background: #48646f; border-color: #48646f }
@@ -40,6 +40,7 @@ footer { margin-block-start: 12px; color: #405660; font-size: .86rem }
         <div class="actions">
           <button id="run" type="button">Run checks</button>
           <button id="retry" type="button" aria-disabled="true">Retry failed</button>
+          <button id="cancel" type="button" aria-disabled="true">Cancel</button>
         </div>
         <p role="status" aria-atomic="true">No checks run yet.</p>
       </div>
@@ -61,10 +62,11 @@ const checks = [
 ];
 const run = document.querySelector('#run');
 const retryButton = document.querySelector('#retry');
+const cancelButton = document.querySelector('#cancel');
 const summary = document.querySelector('[role="status"]');
 const progress = document.querySelector('progress');
 const rows = new Map([...document.querySelectorAll('li[data-job]')].map(row=>[row.dataset.job,row]));
-let running = false;
+let active = null;
 function render(id, type, label, detail) {
   const row = rows.get(id);
   row.dataset.state = type;
@@ -78,34 +80,54 @@ const setDisabled = (button, off) => {
   if (off) button.setAttribute('aria-disabled','true');
   else button.removeAttribute('aria-disabled');
 };
+function setActions(busy) {
+  setDisabled(run,busy);
+  setDisabled(retryButton,busy || failedJobs().length===0);
+  setDisabled(cancelButton,!busy);
+}
 async function verify(retry) {
-  if (running) return;
+  if (active) return;
   const jobs = retry ? failedJobs() : checks;
   if (!jobs.length) return;
-  running = true;
-  setDisabled(run,true);
-  setDisabled(retryButton,true);
+  const previous = new Map(jobs.map(job => {
+    const row = rows.get(job.id);
+    return [job.id,[row.dataset.state,row.querySelector('.state').textContent,row.querySelector('.detail').textContent]];
+  }));
+  const scope = active = {retry,previous,pending:new Set(jobs.map(job=>job.id)),count:0,max:jobs.length};
+  setActions(true);
   progress.max = jobs.length;
   progress.value = 0;
   summary.textContent = retry
     ? 'Retrying '+jobs.length+' failed connection'+(jobs.length===1?'':'s')+'.'
     : 'Checking '+jobs.length+' connections.';
   jobs.forEach(job=>render(job.id,'busy','Checking','Waiting for a result.'));
-  let completed = 0;
   await Promise.all(jobs.map(async job => {
     const result = await simulate(job,retry);
+    if (active !== scope) return; // late row result
     render(result.id,result.ok?'ok':'failed',result.ok?'Passed':'Needs attention',result.reason);
-    progress.value = ++completed;
+    scope.pending.delete(job.id);
+    progress.value = ++scope.count;
   }));
+  if (active !== scope) return; // late batch summary
   const failed = failedJobs().length, passed = checks.length - failed;
   summary.textContent = retry && !failed
     ? 'Retry complete: all '+checks.length+' connections passed.'
     : (retry?'Retry complete: ':checks.length+' checks complete: ')+passed+' passed, '+failed+' '+(failed===1?'needs':'need')+' attention.';
-  running = false;
-  setDisabled(run,false);
-  setDisabled(retryButton,failed===0);
+  active = null;
+  setActions(false);
 }
 run.addEventListener('click', () => verify(false));
 retryButton.addEventListener('click', () => verify(true));
+cancelButton.addEventListener('click', () => {
+  if (!active) return;
+  const scope = active;
+  active = null; // revoke write access before changing the UI
+  for (const id of scope.pending) {
+    if (scope.retry) render(id,...scope.previous.get(id));
+    else render(id,'canceled','Canceled','No result from this run.');
+  }
+  summary.textContent = 'Canceled. '+scope.count+' of '+scope.max+' checks finished.';
+  setActions(false);
+});
 </script>
 </html>
