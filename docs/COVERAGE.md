@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.52
+# 覆盖状态 / v0.2.53
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -116,3 +116,5 @@ v0.2.50 上游前进四个提交至 [1a9be5a](https://github.com/yetone/magpie/c
 v0.2.51 上游前进三个提交至 [77d425a](https://github.com/yetone/magpie/commit/77d425a03249e20c85d7b432c28c201b4d1071f0)，涉及 Library 与 [项目 Skills 安装回归](https://github.com/yetone/magpie/blob/77d425a03249e20c85d7b432c28c201b4d1071f0/internal/gui/tests/project-skills-install.test.cjs)，fork 仍为 `7a22122`。本轮交付图表、列表与焦点的 [独立运维组合例](../skills/magpie-ui-review/references/ops-composition.md)。下一轮核查上游项目级 Skills 安装的新行为，并复验本仓库的安装路径与七个入口，不把发现入口当成模型已使用。
 
 v0.2.52 上游前进两个提交至 [2815c81](https://github.com/yetone/magpie/commit/2815c81dd6c7d1da2d1a1292aa05bc656ea2351c)，涉及 Kimi 状态栏和网关调整，fork 仍是 `7a22122`。项目安装对照 `77d425a` GUI 与后端测试；用真实 Linux Magpie/Codex 复验七项落盘、发现、范围和停用，不声称验证 GUI 与模型选择。下一轮验证从一个项目导出、在第二个项目应用后是否仍能只发现应有的七项，明确库里缺少包时的使用边界。
+
+v0.2.53 上游前进四个提交至 [92ea86e](https://github.com/yetone/magpie/commit/92ea86ed8dde0ed3963daf0a4f647a6ec0c5d3b2)，涉及 Routing、峰值策略与账号加载，fork 仍是 `7a22122`。项目导出与应用的源码记录锁定在 `2815c81`；用 Magpie CLI 0.1.6216 复验模板与本地导出一致、独立空库拒绝、导入后重复应用，以及 Codex 目标项目发现七项。下一轮检查离线安装包是否能在不访问 GitHub 的情况下完整分发，继续分开记录安装和模型使用。

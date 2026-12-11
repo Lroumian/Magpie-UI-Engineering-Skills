@@ -1,0 +1,12 @@
+{
+  "kind": "magpie-project",
+  "version": 1,
+  "plugins": {
+    "magpie-ui-engineering": ["codex"]
+  },
+  "need": {
+    "plugins": {
+      "magpie-ui-engineering": ""
+    }
+  }
+}

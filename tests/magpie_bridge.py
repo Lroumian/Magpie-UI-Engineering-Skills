@@ -73,21 +73,25 @@ def main():
         project, sibling = base / "target project", base / "untargeted project"
         project.mkdir()
         sibling.mkdir()
-        env = {key: os.environ[key] for key in ("PATH", "PATHEXT", "SystemRoot", "SYSTEMROOT",
-               "COMSPEC", "LANG", "LC_ALL", "TMPDIR", "TMP", "TEMP") if key in os.environ}
-        env["GIT_CONFIG_NOSYSTEM"] = "1"
-        for key, value in {"HOME":home, "USERPROFILE":home, "XDG_CONFIG_HOME":home/"config",
-                           "XDG_CACHE_HOME":home/"cache", "XDG_DATA_HOME":home/"data",
-                           "XDG_STATE_HOME":home/"state", "CODEX_HOME":home/"codex",
-                           "APPDATA":home/"roaming", "LOCALAPPDATA":home/"local"}.items():
-            value.mkdir(parents=True, exist_ok=True)
-            env[key] = str(value)
+        def profile(place):
+            env = {key: os.environ[key] for key in ("PATH", "PATHEXT", "SystemRoot", "SYSTEMROOT",
+                   "COMSPEC", "LANG", "LC_ALL", "TMPDIR", "TMP", "TEMP") if key in os.environ}
+            env.update(GIT_CONFIG_NOSYSTEM="1", LC_ALL="C")
+            for key, value in {"HOME": place, "USERPROFILE": place, "XDG_CONFIG_HOME": place/"config",
+                               "XDG_CACHE_HOME": place/"cache", "XDG_DATA_HOME": place/"data",
+                               "XDG_STATE_HOME": place/"state", "CODEX_HOME": place/"codex",
+                               "APPDATA": place/"roaming", "LOCALAPPDATA": place/"local"}.items():
+                value.mkdir(parents=True, exist_ok=True)
+                env[key] = str(value)
+            return env
 
-        def run(*command, cwd=project):
-            result = subprocess.run(command, cwd=cwd, env=env, text=True,
+        env = profile(home)
+
+        def run(*command, cwd=project, process_env=env, want=0):
+            result = subprocess.run(command, cwd=cwd, env=process_env, text=True,
                                     capture_output=True, timeout=25)
-            assert result.returncode == 0, (command[1:], result.stdout, result.stderr)
-            return result.stdout
+            assert result.returncode == want, (command[1:], result.stdout, result.stderr)
+            return result.stdout + result.stderr
 
         def scoped(project_path):
             return sorted(p.parent.name for p in (project_path / ".agents/skills").glob("*/SKILL.md")
@@ -127,6 +131,43 @@ def main():
                 expected = skill_root / item["name"] / "SKILL.md"
                 assert Path(item["path"]).resolve(strict=True) == expected.resolve(strict=True), item
             print("PASS Codex discovers exactly seven entries from the selected project's files, none in the sibling")
+
+        exported = base / "exported project.json"
+        template = ROOT / "examples/magpie-project-codex.json"
+        run(magpie, "library", "project", "export", project, exported)
+        payload = json.loads(exported.read_text(encoding="utf-8"))
+        assert Path(payload.pop("dir")) == project
+        assert payload == json.loads(template.read_text(encoding="utf-8")), payload
+        print("PASS portable template matches a real export minus the original private project path")
+
+        other = profile(base / "fresh profile")
+        transplant = base / "transplant project"
+        transplant.mkdir()
+        run("git", "init", "-q", cwd=transplant, process_env=other)
+        theirs = transplant / ".agents/skills/project-marker/SKILL.md"
+        theirs.parent.mkdir(parents=True)
+        theirs.write_bytes(own_bytes)
+        failed = run(magpie, "library", "project", "apply", template, transplant,
+                     cwd=transplant, process_env=other, want=1)
+        assert "plugin magpie-ui-engineering: not in this library" in failed, failed
+        assert not scoped(transplant)
+        assert theirs.read_bytes() == own_bytes
+        run(magpie, "library", "plugin", "import", ROOT, "magpie-ui-engineering", "agents=none",
+            cwd=transplant, process_env=other)
+        assert not scoped(transplant), "import alone is not a project assignment"
+        for _ in range(2):
+            run(magpie, "library", "project", "apply", template, transplant,
+                cwd=transplant, process_env=other)
+            assert scoped(transplant) == NAMES
+            assert theirs.read_bytes() == own_bytes
+            installed = transplant / ".agents/skills"
+            assert all(files_at(SOURCE / name) == files_at((installed / name).resolve(strict=True))
+                       for name in NAMES)
+        if codex:
+            entries = catalog(codex, base, (transplant, sibling), other)
+            assert sorted(x["name"] for x in entries[transplant]) == NAMES, entries
+            assert not entries[sibling], entries
+        print("PASS fresh profile requires prior import; two applies preserve all seven and a user-owned skill")
 
         run(magpie, "library", "project", "plugin", "off", project, "magpie-ui-engineering")
         assert not scoped(project) and not scoped(sibling) and not global_names()

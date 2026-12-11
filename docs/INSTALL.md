@@ -68,6 +68,19 @@ v0.2.2 在 Linux 隔离配置实测 Magpie 0.1.6110 导入并分发全部 7 个�
 
 **新 GUI 的安装位置。** [上游 GUI 回归](https://github.com/yetone/magpie/blob/77d425a03249e20c85d7b432c28c201b4d1071f0/internal/gui/tests/project-skills-install.test.cjs#L116-L135) 验证可在 Library → Skills 安装原生技能时改选已登记的项目，再选择该项目支持的 Agent；[后端用例](https://github.com/yetone/magpie/blob/77d425a03249e20c85d7b432c28c201b4d1071f0/internal/library/project_install_test.go#L13-L38) 验证不给用户级安装，并保留项目原有 Agent 选项。这是源码复核，不是实测 GUI 或 Windows；整套安装优先用上面的已复验命令。
 
+## Magpie：给另一个项目套用同一配置
+
+仓库提供 [仅包含本套技能的项目模板](../examples/magpie-project-codex.json)。在 **Skills 仓库根目录**运行，替换目标路径。如果同一 Magpie Library 已导入这个包，跳过第一条。引号不可省，路径可以有空格。
+
+```powershell
+magpie library plugin import "." magpie-ui-engineering agents=none
+magpie library project apply "examples/magpie-project-codex.json" "D:\Work\AnotherApp"
+```
+
+模板不包含技能文件；在新电脑的 Magpie 库未导入时，应用会报 `plugin magpie-ui-engineering: not in this library` 并返回 1。先导入，再应用即可。v0.2.53 在隔离 Linux 配置实测了缺包、重新应用两次、保留原有技能，以及 Codex 只在目标项目发现七项。
+
+已有配置可以用 `magpie library project export <原项目> <文件>` 备份；原样导出包含源项目绝对路径，还可能包含项目内的说明或其他配置定义。对外分享优先用上面的窄范围模板，别直接发原始导出。应用是追加式操作，不是覆盖安装或失败后整批回滚。相关行为可对照 [Magpie 导出结构与执行路径](https://github.com/yetone/magpie/blob/2815c81dd6c7d1da2d1a1292aa05bc656ea2351c/internal/library/project_export.go#L231-L274)。
+
 ## 第一次验证
 
 先确认选的是项目级目录，再让宿主重新发现技能。可以用 [README 的首轮提示词](../README.md#第一次使用)让 Agent 说清它实际加载了哪个技能，之后再改 UI。只想看效果，直接打开[离线原型](DEMO.md)，它和安装/模型调用无关。
