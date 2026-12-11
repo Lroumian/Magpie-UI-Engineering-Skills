@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Route ledger</title>
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#f7f8fb,#131721);--card:light-dark(#fff,#1e2633);--ink:light-dark(#19283b,#edf3fc);--edge:light-dark(#afb9c8,#68758b)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:54rem;margin:auto;padding:1rem;padding-bottom:45vh}
+h1{line-height:1.15} p{max-width:52ch}
+.spacer{height:40vh;display:grid;place-items:center;border:1px dashed var(--edge);border-radius:1rem;margin:2rem 0}
+#ledger{overflow:auto;height:15rem;scrollbar-gutter:stable;border:1px solid var(--edge);border-radius:1rem;padding:.75rem;background:var(--card)}
+.placeholder{border-bottom:1px solid var(--edge);padding:.6rem;margin:0}
+.row{border-block:1px solid var(--edge);padding:.65rem 0}
+.actions{display:flex;align-items:flex-start;flex-wrap:wrap;gap:.5rem}
+button,input,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--edge);border-radius:.5rem;min-height:2.75rem;padding:.35rem .55rem;text-align:start;cursor:pointer}
+#open-editor{border-color:transparent;text-decoration:underline dashed;text-underline-offset:.22em}
+@media (hover:hover) and (pointer:fine){#open-editor:hover{text-decoration-style:solid}}
+:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+textarea{width:100%;display:block;margin-block:.3rem;padding:.5rem;background:var(--paper);border:1px solid var(--edge);border-radius:.5rem}
+dialog{width:min(28rem,calc(100% - 2rem));max-height:calc(100% - 2rem);background:var(--card);color:var(--ink);border:1px solid var(--edge);border-radius:1rem;padding:1rem}
+dialog::backdrop{background:#10182899}
+</style>
+<main>
+  <p>Operations / Routing</p>
+  <h1>Route ledger</h1>
+  <p>Expand the dispatch notes without leaving the queue. Open the named provider to inspect its settings.</p>
+  <div class="spacer">Shift overview</div>
+  <h2 id="ledger-title">Recent dispatches</h2>
+  <section id="ledger" aria-labelledby="ledger-title" tabindex="0">
+    <div id="earlier"></div>
+    <div class="row">
+      <div class="actions">
+        <button id="fold" aria-expanded="false" aria-controls="history">Dispatch notes</button>
+        <button id="open-editor" aria-haspopup="dialog">Edit North Relay</button>
+      </div>
+      <div id="history" hidden>
+        <p>North Relay accepted the dispatch. The backup route was not needed.</p>
+        <label for="note">Shift note (local draft)</label>
+        <textarea id="note" rows="2"></textarea>
+      </div>
+    </div>
+    <div id="later"></div>
+  </section>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <h2 id="editor-title">North Relay settings</h2>
+    <p>The provider editor is separate from local dispatch notes.</p>
+    <form method="dialog"><button autofocus>Close settings</button></form>
+  </dialog>
+</main>
+<script>
+const fold = document.querySelector('#fold');
+const historyPanel = document.querySelector('#history');
+const openEditor = document.querySelector('#open-editor');
+const editor = document.querySelector('#editor');
+for(const [id,label] of [['earlier','Earlier dispatch'],['later','Later dispatch']]){
+  for(let i=1;i<=10;i++){
+    const row=document.createElement('p');
+    row.className='placeholder';
+    row.textContent=label+' '+i;
+    document.getElementById(id).append(row);
+  }
+}
+fold.addEventListener('click',()=>{
+  historyPanel.hidden=!historyPanel.hidden;
+  fold.setAttribute('aria-expanded',String(!historyPanel.hidden));
+});
+openEditor.addEventListener('click',()=>{
+  if(!editor.open) editor.showModal();
+});
+editor.addEventListener('close',()=>openEditor.focus({preventScroll:true}));
+</script>
+</html>

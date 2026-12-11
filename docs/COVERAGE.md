@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.62
+# 覆盖状态 / v0.2.63
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -136,3 +136,7 @@ v0.2.60 上游前进两个提交至 [220fcb1](https://github.com/yetone/magpie/c
 v0.2.61 上游前进五个提交至 [a3bb0f4](https://github.com/yetone/magpie/commit/a3bb0f421504a203c0db26195f42b85f4d2e0c7d)，包括 Gateway 模式与 Library；fork 仍为 `7a22122`。本轮固定 `220fcb1` 核对更新状态与目标，验证 [独立发布台](../skills/magpie-interaction/references/update-stages.md)。下一轮研究等待空闲时的取消与重新安排。
 
 v0.2.62 上游前进四个提交至 [81e3f13](https://github.com/yetone/magpie/commit/81e3f135a36be5566857a36506f171ec851101d3)，含 Routing 舞台及余额，fork 仍为 `7a22122`。核对固定 `220fcb1` 的等待空闲与取消入口；同一发布台用独立安排编号拦截旧信号，不称 Magpie 使用相同机制。下一轮回到 Routing，核查舞台进入时保留当前浏览位置。
+
+### v0.2.63：折叠与具名编辑分开
+
+核对上游 `81e3f13` 的 [Routing 事件](https://github.com/yetone/magpie/blob/81e3f135a36be5566857a36506f171ec851101d3/internal/gui/assets/plugins/routing/client.js#L3323-L3328)和[浏览器断言](https://github.com/yetone/magpie/blob/81e3f135a36be5566857a36506f171ec851101d3/internal/gui/tests/routing-stage-open.test.cjs#L108-L128)；同期上游 main 已到 [`32b3a1d`](https://github.com/yetone/magpie/compare/81e3f135a36be5566857a36506f171ec851101d3...32b3a1d9d311df767613f2b0d325fd4b39606fe5)，后续 3 个提交未改本轮的前端证据文件；用户 fork 仍在 `7a22122`。独立示例添加双滚动不变和关闭还焦，不归为上游实测。下一轮检查打开详情后延迟出现的定位目标是否应在用户已自行滚动时保持静默。
