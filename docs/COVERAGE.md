@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.27
+# 覆盖状态 / v0.2.28
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -10,7 +10,7 @@
 | 组件 | 能力与配置值分离、异步保存与验证、模型选择、排序列表/表格、稳态刷新、显示名与筛选口径、响应竞态与重建列表滚动锚定、高级设置折叠、错误显露、提示气泡与 320 CSS px 仿真触摸就地帮助 | 实机触摸与读屏、输入错误、虚拟列表完整矩阵 |
 | 布局 | 桌面/窄屏的样式及滚动边界、编辑区能力降级、随设置变化的紧凑图解 | 宿主插件壳和原生平台差异 |
 | 工程评审 | 复用状态、加载失败与负例、视觉与键盘测试规程、三题共用盲评表与关键状态截图、工单归档失败和移除时的焦点恢复；[有无技能盲测计划与产物复跑](../benchmarks/PROTOCOL.md) | 真实项目 A/B 任务表现、Firefox、原生 WebView |
-| 宿主 | 标准 SKILL.md 与首读预算；Codex、Claude Code、OpenCode 均确认 7 个；Magpie 项目分发后实际在 Codex 发现全部 | Windows 原生、四工具自动调用及生成基准 |
+| 宿主 | 标准 SKILL.md、首读预算与加载记录验收；Codex、Claude Code、OpenCode 均确认 7 个；Magpie 项目分发后实际在 Codex 发现全部 | Windows 原生、四工具自动调用及生成基准 |
 
 证据入口：各 `skills/<id>/references/evidence.md`。课题状态是抽样，不是宣称覆盖整个源码。每轮记录两个分支 SHA，按 GUI 路径过滤 diff；旧结论保留原链接，新结论明确适用版本。
 
@@ -66,3 +66,5 @@ v0.2.25 复核上游 [eefb620](https://github.com/yetone/magpie/commit/eefb62009
 v0.2.26 复核上游 [59835ab](https://github.com/yetone/magpie/commit/59835aba642f30239705ea85511e9fb77992c89e)（三个提交，无 GUI 路径变化），fork 仍为 `7a22122`。截图是独立基准材料，不新增上游行为归因；下一批量化检查统一入口按需加载的体积与路由。
 
 v0.2.27 复核上游 [7f48f0e](https://github.com/yetone/magpie/commit/7f48f0ea8da615e18650952f1b26315f767cc2a9)（一提交，无 GUI 路径变化），fork 仍为 `7a22122`。量化独立路由的文件体积，不假设宿主实际读取；下一批补一份能校验真实加载记录的验收工具。
+
+v0.2.28 复核上游 [d768d72](https://github.com/yetone/magpie/commit/d768d72d76b5c1cbb70b704677ec17f87c84f6a3)（一提交，无 GUI 路径变化），fork 仍为 `7a22122`。记录校验参考官方宿主发现/加载区分，不新增上游实现归因；下一批回到界面原型，验证可调侧栏不会挤碎主工作区。

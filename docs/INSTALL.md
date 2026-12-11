@@ -91,6 +91,6 @@ v0.2.23 用 Skills CLI 1.10.1 和本地源在空项目中验证 `--list` 发现�
 - Vercel Skills CLI：本地源 `--list` 识别 7 个技能；指定 OpenCode 只安装 Motion，核对落盘与配套资源。另外用 OpenCode 1.19.6 的 `debug skill` 在隔离项目确认本体发现全部 7 个技能。
 - Claude Code 2.1.337：通过本地市场安装，`plugin details` 列出 7 个技能，无额外 hooks、MCP 或 subagents。
 - 独立安装器：验证预览不写入、重复安装、冲突保护；未改用户原有工作区。
-- 分开记录文件落盘、宿主发现、AI 选对技能、AI 生成质量。前两项通过不代表后两项通过。
+- 分开记录文件落盘、宿主发现、AI 选对技能、AI 生成质量。前两项通过不代表后两项通过。要验收实际加载的专项技能，用 [加载记录验收](SKILL-TRACE.md)，不要提交原始会话日志。
 
 参考：[Vercel Skills CLI](https://github.com/vercel-labs/skills) 的选择安装、预览与锁文件，[Superpowers](https://github.com/obra/superpowers#installation) 的分宿主安装说明，[Anthropic Skills](https://github.com/anthropics/skills) 的原生市场组织，以及 [Codex](https://learn.chatgpt.com/docs/build-skills)、[Claude Code](https://code.claude.com/docs/en/skills)、[OpenCode](https://opencode.ai/docs/skills/)、[Magpie](https://usemagpie.ai/docs/library) 的安装文档。借鉴分发和文档结构，不复制任何规范或素材。
