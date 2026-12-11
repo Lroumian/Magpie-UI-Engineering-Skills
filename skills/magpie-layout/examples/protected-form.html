@@ -6,6 +6,9 @@
 <style>
 * { box-sizing: border-box }
 body { margin: 0; font: 1rem/1.5 "DejaVu Sans",system-ui,sans-serif; color: #1d3027; background: #eff4f0 }
+html { scrollbar-gutter: stable; scroll-padding-block: 10px }
+#shell[data-flow] { display: block; block-size: auto }
+#shell[data-flow] main { overflow: visible }
 #shell { block-size: 100vh; block-size: 100dvh; display: grid; grid-template-rows: auto minmax(0,1fr) auto }
 header, footer { background: #fcfefc; padding: 12px clamp(14px,4vw,32px); }
 header { border-block-end: 1px solid #c5d3ca }
@@ -69,7 +72,40 @@ button:hover { background: #153f2d }
   </footer>
 </div>
 <script>
+const shell = document.getElementById('shell');
 const pane = document.getElementById('form-scroll');
+const header = shell.querySelector('header'), footer = shell.querySelector('footer');
+const short = matchMedia('(max-height: 440px)');
+if (typeof ResizeObserver === 'function') {
+  let queued = false;
+  const fit = () => {
+    queued = false;
+    // Measure the action rows, not the pane we are about to change.
+    const budget = innerHeight - header.getBoundingClientRect().height - footer.getBoundingClientRect().height;
+    const wasFlow = shell.hasAttribute('data-flow');
+    const flow = short.matches || budget < (wasFlow ? 212 : 180);
+    if (flow === wasFlow) return;
+    const active = document.activeElement;
+    shell.toggleAttribute('data-flow', flow);
+    if (!shell.contains(active)) return;
+    const target = active.matches('[aria-invalid="true"]') ? active.closest('#route-field') || active : active;
+    target.scrollIntoView({block:'nearest',behavior:'instant'});
+  };
+  const schedule = () => {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(fit);
+    }
+  };
+  const observer = new ResizeObserver(schedule);
+  observer.observe(header);
+  observer.observe(footer);
+  addEventListener('resize', schedule);
+  fit();
+} else {
+  // Without size observation, avoid a stale calculation and keep normal scrolling.
+  shell.setAttribute('data-flow','');
+}
 pane.addEventListener('focusin', event => {
   const target = event.target;
   requestAnimationFrame(() => {

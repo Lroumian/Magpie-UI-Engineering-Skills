@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.33
+# 覆盖状态 / v0.2.34
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -78,3 +78,5 @@ v0.2.31 复核上游 [1738747](https://github.com/yetone/magpie/commit/173874749
 v0.2.32 复核上游 [a32ace5](https://github.com/yetone/magpie/commit/a32ace50409c2391b2c72c5724a987404d3152aa)（四个新提交，GUI 路径为备份与分组的 Go 实现及测试），fork 仍为 `7a22122`。用同一固定快照补核侧栏工具样式。长译文、RTL 与控件文字放大是独立示例验证；下一批做固定操作栏不遮住键盘焦点与表单错误。
 
 v0.2.33 复核上游 [460ce8f](https://github.com/yetone/magpie/commit/460ce8fe4bf2b9f2b39feabbeb90ac8bfed83873)（三个提交，无 GUI 路径变化），fork 仍为 `7a22122`。本轮从固定快照核对底部菜单与顶部标题的滚动留白。下一批验证操作栏高度随文案变化时，是否按剩余编辑空间解除固定。
+
+v0.2.34 复核上游 [531153f](https://github.com/yetone/magpie/commit/531153f25045e445745a3f56ea69efa67ebc7f6c)（三个新提交，GUI 涉及模型和凭据测试等），fork 仍为 `7a22122`。本轮继续固定该旧快照补测布局预算；下一批审查并行验证时如何逐项更新结果、减少播报噪音。
