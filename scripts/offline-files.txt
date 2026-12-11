@@ -91,6 +91,7 @@ skills/magpie-interaction/examples/intentional-reveal.html
 skills/magpie-interaction/examples/layered-menu.html
 skills/magpie-interaction/examples/live-hover.html
 skills/magpie-interaction/examples/parallel-checks.html
+skills/magpie-interaction/examples/refresh-in-place.html
 skills/magpie-interaction/examples/reorder.html
 skills/magpie-interaction/references/copy-recovery.md
 skills/magpie-interaction/references/evidence.md
@@ -98,6 +99,7 @@ skills/magpie-interaction/references/intentional-reveal.md
 skills/magpie-interaction/references/layered-menu.md
 skills/magpie-interaction/references/live-hover.md
 skills/magpie-interaction/references/parallel-checks.md
+skills/magpie-interaction/references/refresh-in-place.md
 skills/magpie-interaction/tests/chromium.cjs
 skills/magpie-interaction/tests/copy-recovery.cjs
 skills/magpie-interaction/tests/intentional-reveal.cjs
@@ -105,6 +107,7 @@ skills/magpie-interaction/tests/layered-menu.cjs
 skills/magpie-interaction/tests/live-hover.cjs
 skills/magpie-interaction/tests/parallel-cancel.cjs
 skills/magpie-interaction/tests/parallel-checks.cjs
+skills/magpie-interaction/tests/refresh-in-place.cjs
 skills/magpie-layout/SKILL.md
 skills/magpie-layout/examples/check.py
 skills/magpie-layout/examples/index.html

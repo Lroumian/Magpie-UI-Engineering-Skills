@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usage desk · Refresh in place</title>
+<style>
+  :root{color-scheme:light dark;--bg:#eef2f0;--panel:#fbfcfa;--ink:#172d25;--muted:#476056;--line:#c0cfc7;--accent:#11634b;--button:#155d48;--on:#fff}
+  @media(prefers-color-scheme:dark){:root{--bg:#0d1a15;--panel:#17261f;--ink:#eef7f1;--muted:#acbfb3;--line:#3b5347;--accent:#94dfbb;--button:#a8e3c6;--on:#092c1f}}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:clamp(12px,4vw,44px)}
+  main{max-inline-size:48rem;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,4vw,32px)}
+  header{display:flex;flex-wrap:wrap;column-gap:16px;align-items:center;justify-content:space-between}
+  small{color:var(--muted);font-size:.72rem;letter-spacing:.13em;font-weight:700}
+  h1{font-size:1.7rem;margin:.15em 0 .55em}p{margin:0;color:var(--muted)}
+  button{font:inherit;font-weight:650;display:inline-flex;gap:.55em;align-items:center;min-block-size:44px;border:0;border-radius:8px;padding:.55em .85em;background:var(--button);color:var(--on);cursor:pointer}
+  button[aria-disabled=true]{cursor:wait}button[aria-disabled=true] svg{animation:turn 1s linear infinite}
+  @keyframes turn{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){button[aria-disabled=true] svg{animation:none}}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  #report{min-block-size:3em;margin-block:.8em .4em;font-size:.92rem;max-inline-size:34rem}
+  dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:10px;margin:0 0 24px}
+  dl div{border:1px solid var(--line);border-radius:10px;padding:12px}dt{color:var(--muted);font-size:.9rem}
+  dd{margin:.12em 0 0;font-size:1.5rem;font-weight:650;font-variant-numeric:tabular-nums}
+  label{display:block;font-weight:650}textarea{display:block;inline-size:100%;min-block-size:78px;margin:7px 0 16px;padding:10px;border:1px solid var(--line);border-radius:7px;color:inherit;background:var(--panel);font:inherit}
+  .simulation{color:var(--muted);font-size:.86rem;font-weight:400}
+  input{accent-color:var(--accent)}
+</style>
+<main>
+  <header>
+    <div><small>OPERATIONS / PREVIEW</small><h1>Usage desk</h1></div>
+    <button id="refresh" type="button"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M13 6a5.3 5.3 0 1 0 .1 3.8M13 2.5V6H9.5"/></svg>Refresh usage</button>
+  </header>
+  <p id="report" role="status" aria-atomic="true">Last confirmed values. Refresh to check for updates.</p>
+  <dl id="usage" aria-label="Last confirmed usage">
+    <div><dt>North region</dt><dd id="north">42%</dd></div>
+    <div><dt>West region</dt><dd id="west">68%</dd></div>
+  </dl>
+  <label for="draft">Handoff note</label>
+  <textarea id="draft" placeholder="What should the next shift watch?"></textarea>
+  <label class="simulation"><input id="failure" type="checkbox"> Simulate failure</label>
+</main>
+<script>
+  const find = id => document.getElementById(id);
+  const button = find('refresh'), usage = find('usage'), report = find('report');
+  let confirmed = [42,68], pending = false;
+  const readUsage = fail => new Promise((resolve, reject) => {
+    setTimeout(() => fail ? reject(new Error('Simulated timeout')) : resolve(confirmed.map(x => x+3)),760);
+  });
+  button.addEventListener('click', async () => {
+    if (pending) return;
+    pending = true;
+    button.setAttribute('aria-disabled','true');
+    usage.setAttribute('aria-busy','true');
+    report.textContent = 'Refreshing usage…';
+    try {
+      const data = await readUsage(find('failure').checked);
+      confirmed = data;
+      find('north').textContent = data[0]+'%';
+      find('west').textContent = data[1]+'%';
+      report.textContent = 'Usage refreshed.';
+    } catch {
+      report.textContent = 'Could not refresh. Showing last confirmed values. Retry when ready.';
+    } finally {
+      pending = false;
+      button.removeAttribute('aria-disabled');
+      usage.removeAttribute('aria-busy');
+    }
+  });
+</script>
+</html>

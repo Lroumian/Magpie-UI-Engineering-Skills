@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.54
+# 覆盖状态 / v0.2.55
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -120,3 +120,5 @@ v0.2.52 上游前进两个提交至 [2815c81](https://github.com/yetone/magpie/c
 v0.2.53 上游前进四个提交至 [92ea86e](https://github.com/yetone/magpie/commit/92ea86ed8dde0ed3963daf0a4f647a6ec0c5d3b2)，涉及 Routing、峰值策略与账号加载，fork 仍是 `7a22122`。项目导出与应用的源码记录锁定在 `2815c81`；用 Magpie CLI 0.1.6216 复验模板与本地导出一致、独立空库拒绝、导入后重复应用，以及 Codex 目标项目发现七项。下一轮检查离线安装包是否能在不访问 GitHub 的情况下完整分发，继续分开记录安装和模型使用。
 
 v0.2.54 对比上游 `92ea86e…19de138`（两个提交，Agent 与网关，无 GUI 路径改动），fork 仍为 `7a22122`。打包是本仓库的分发改进，不归因于 Magpie；Magpie 的实际验证仍使用已核验的 0.1.6216 CLI。下一轮回到 Routing 最近的界面变化，优先核对异步加载时面板是否保留焦点和交互状态。
+
+v0.2.55 上游前进九个提交到 [0ce3479](https://github.com/yetone/magpie/commit/0ce3479e4800a537e9514cb8e8eb0b099493c09c)，包含 Routing 高度、Provider 分组、Usage 界面；fork 仍为 `7a22122`。核对手动刷新和列表复用边界；[不打断编辑的用量台](../skills/magpie-interaction/references/refresh-in-place.md)是自主改进。下一轮核对高窗口的并列列表如何共享高度，以及窄屏是否还能及时看到第二块。

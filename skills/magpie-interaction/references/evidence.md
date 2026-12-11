@@ -16,3 +16,7 @@
 - **源码事实：** [app.js L7803–7849](https://github.com/yetone/magpie/blob/7a221222aba91424976620debf5dfd2fc5acce59/internal/gui/assets/app.js#L7803-L7849) 原生 `dialog` 拒绝重复确认，取消时返回 false，记录打开前焦点，阻止键盘事件传播并在确认框内处理 Tab；把 `showModal` 延后到下一帧，避免在引发确认的 Escape 尚未结束时打开。
 - **源码事实：** [L9410–9429](https://github.com/yetone/magpie/blob/7a221222aba91424976620debf5dfd2fc5acce59/internal/gui/assets/app.js#L9410-L9429) provider 浮层关闭后，锚点不存在时回到当前视图；若来自新增面板，优先回该选项，否则回搜索框。
 - **自主改进：** 若项目使用全局捕获监听，仅靠顶层浮层的后置阻泡不够；在捕获端按当前浮层栈检查顶层所有权。让触发确认的 Escape 与取消确认的下一次 Escape 是不同的事件；关闭后优先恢复逻辑锚点，再回任务视图。测试原触发控件被刷新删除后，`document.activeElement` 仍在正确任务区。
+
+## 手动刷新与局部替换
+
+见 [Routing 刷新源码、边界与独立验收](refresh-in-place.md)。

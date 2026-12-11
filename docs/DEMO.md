@@ -35,6 +35,7 @@ Start-Process (Resolve-Path 'skills/magpie-layout/examples/policy-preview.html')
 | [并行连接检查](../skills/magpie-interaction/examples/parallel-checks.html) | 运行模拟检查；可取消再开，或单独重试失败项。 |
 | [显式定位](../skills/magpie-interaction/examples/intentional-reveal.html) | 模拟后台标记时列表不动，再按 Locate current item，只有列表滚到高亮行。可勾 Smooth locate，再用滚轮或 PageUp 中途接管。 |
 | [实时悬停](../skills/magpie-interaction/examples/live-hover.html) | 启动六次更新，把光标留在一行上，移动到旁边预览，再用键盘固定。 |
+| [用量台原位刷新](../skills/magpie-interaction/examples/refresh-in-place.html) | 用键盘开始刷新，Tab 到草稿并输入，等待结束不会被拉回按钮；再试失败和原位重试。 |
 | [列表刷新不跳行](../skills/magpie-components/examples/refresh-anchor.html) | 用户正在读时模拟新事件插在前面，确认仍停在当前行。 |
 | [积分趋势缺口](../skills/magpie-design-system/examples/series-gaps.html) | 看零轴上的真零、保留时位的断线和表中的未知／未采集说明；选 Measured decline 看未来虚线与假设，再用 Inspect date 精确查读数。 |
 | [客户端身份表](../skills/magpie-design-system/examples/client-identity.html) | 给两个客户端同名，按真实身份筛选；图标失败时保留来源。 |
