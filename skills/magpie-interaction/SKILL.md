@@ -30,3 +30,7 @@ description: "Use when implementing or reviewing keyboard access, menus, dialogs
 ## 菜单逐层退出
 
 Escape 优先交给最上层；关一层就返回本层触发器，宿主关闭清除下属菜单。见 [键盘与层级测试](references/layered-menu.md)。
+
+## 显式定位与静默高亮
+
+不能因后台选中变化就滚动或抢焦。显式定位才允许移动目标的滚动容器；目标已可见时不重居中。见 [定位意图、反例与队列回归](references/intentional-reveal.md)。

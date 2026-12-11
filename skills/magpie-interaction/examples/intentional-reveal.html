@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Queue inspector</title>
+<style>
+:root{color-scheme:light dark;--surface:light-dark(#fff,#1c2432);--back:light-dark(#f0f4f8,#101521);--text:light-dark(#172133,#ebf2ff);--muted:light-dark(#45536a,#b4bfd3);--line:light-dark(#8492a5,#8391a9);--hit:light-dark(#e2efff,#283e64);--accent:light-dark(#204b90,#aecaff)}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 "DejaVu Sans",system-ui,sans-serif;background:var(--back);color:var(--text)}
+main{max-width:52rem;margin:auto;padding:clamp(24px,6vw,56px) 16px 100px}h1{font-size:clamp(26px,5vw,38px);margin:0;line-height:1.2}h2{margin:0;font-size:1.13rem}p{margin:.4rem 0;color:var(--muted)}
+section{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.controls button,input{min-height:44px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:inherit}input{max-width:100%}
+label{display:block}.details{font-size:.9rem;color:var(--muted)}
+#jobs{max-block-size:240px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:8px;margin:10px 0}
+ol{list-style:none;margin:0;padding:8px}li{padding:10px;border-radius:5px}li+li{margin-top:4px}li[aria-current=true]{color:var(--accent);background:var(--hit);font-weight:bold}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}li:focus{outline:2px solid var(--accent);outline-offset:1px}
+</style>
+<main>
+  <header><p>OPERATIONS / DELIVERY LOG</p><h1>Queue inspector</h1><p>The live marker can update while you write. Locate the current item when you want to move there.</p></header>
+  <section aria-labelledby="details-title">
+    <h2 id="details-title">Delivery checks</h2>
+    <div class="controls">
+      <button type="button" id="locate">Locate current item</button>
+      <button type="button" id="demo-sync">Simulate background mark</button>
+    </div>
+    <div id="jobs" role="region" aria-label="Queue items" tabindex="0"><ol id="items"></ol></div>
+    <label for="note">Operator note</label>
+    <input id="note" autocomplete="off">
+  </section>
+  <section aria-labelledby="scope"><h2 id="scope">About this preview</h2><p>This list uses static data. Simulated updates change only the mark; the locate command can move focus and scroll the list. No external activity is performed.</p></section>
+</main>
+<script>
+const rows=new Map(), list=document.getElementById('items'), pane=document.getElementById('jobs');
+for(let i=1;i<=26;i++){
+  const row=document.createElement('li'), id='job-'+i;
+  row.id=id;
+  row.tabIndex=-1;
+  row.textContent='Check '+String(i).padStart(2,'0')+' · delivery log';
+  list.append(row);
+  rows.set(id,row);
+}
+let current=null;
+function revealInsidePane(target){
+  const paneBox=pane.getBoundingClientRect(), row=target.getBoundingClientRect();
+  const top=paneBox.top+pane.clientTop+5, bottom=paneBox.top+pane.clientTop+pane.clientHeight-5;
+  const delta=row.top<top ? row.top-top : row.bottom>bottom ? row.bottom-bottom : 0;
+  if(delta) pane.scrollTop+=delta;
+  target.focus({preventScroll:true});
+}
+function receiveSelection(id, intent){
+  const target=rows.get(id);
+  if(!target)return;
+  if(current!==target){current?.removeAttribute('aria-current');target.setAttribute('aria-current','true');current=target;}
+  if(intent==='locate') revealInsidePane(target);
+}
+receiveSelection('job-1','background');
+document.getElementById('locate').addEventListener('click',()=>receiveSelection(current.id,'locate'));
+document.getElementById('demo-sync').addEventListener('click',()=>receiveSelection('job-22','background'));
+window.addEventListener('queue-highlight',e=>receiveSelection(e.detail,'background'));
+</script>
+</html>

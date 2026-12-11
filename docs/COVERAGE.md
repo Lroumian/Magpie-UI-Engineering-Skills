@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.44
+# 覆盖状态 / v0.2.45
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -100,3 +100,5 @@ v0.2.42 为 23 个回归入口关联仓库内规则与单项复跑命令，不�
 v0.2.43 上游仍是 `65148a2`，fork 为 `7a22122`。新增 [临时停用规则](../skills/magpie-components/references/timed-pause.md)，区分 Magpie 源码与示例里的延迟确认策略。下一轮覆盖回到前台后补查、核实失败和旧读回不能盖过用户新决定；尚未验证设备睡眠或真实后端。
 
 v0.2.44 上游仍是 `65148a2`，fork 为 `7a22122`。完成前台补查、读取失败与旧回包保护的独立验收，这些是自主改进，不给 Magpie 添加行为归因。下一轮转向 [Routing 的快捷展开命名](https://github.com/yetone/magpie/blob/65148a224ccd055f2e7f4f5aefe41ab0f1096db8/internal/gui/tests/routing-open-names.test.cjs)，研究显式点击与程序触发如何共享详情高亮，同时只在用户要求时滚动。
+
+v0.2.45 上游前进五个提交至 [47df17e](https://github.com/yetone/magpie/commit/47df17e62630dec4159a4e5c4f6c569ed21411ec)，包含余额走势和 GUI 对应用例；Routing 客户端文件不在这五个提交的差异里。fork 仍为 `7a22122`。本轮以 [openNamed 证据](../skills/magpie-interaction/references/intentional-reveal.md) 验收局部定位，无 Magpie 动效参数归因。下一轮可验证显式定位的可选平滑动效：减少动态时立即定位，中途人工滚动时接管，不能延迟抢回焦点。

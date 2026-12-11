@@ -12,7 +12,7 @@ node scripts/ui-check.cjs --check layered-menu --engine webkit
 node scripts/ui-check.cjs --suite all --engine chromium --engine webkit
 ```
 
-- 默认 `quick` 用 Chromium 检查宿主关闭、菜单返焦和工具栏收纳。范围可选 `motion`、`interaction`、`layout`、`components`、`design-system`；`all` 跑当前清单的 24 个入口，不扫描执行目录里任意脚本。
+- 默认 `quick` 用 Chromium 检查宿主关闭、菜单返焦和工具栏收纳。范围可选 `motion`、`interaction`、`layout`、`components`、`design-system`；`all` 跑当前清单的 25 个入口，不扫描执行目录里任意脚本。
 - `--check <id>` 只跑该项；不能与 `--suite` 同时使用。可用 `--list --check <id>` 查脚本和规则，不启动浏览器。
 - 可重复传 `--engine`，每个脚本和引擎单独记结果。缺浏览器、脚本超时和断言失败都会返回 1，参数错误返回 2；没有静默跳过。汇总单位是「脚本 × 引擎」，不是逐条断言。Firefox、性能压测、基准评测和旧的单引擎排序脚本不在统一清单内。
 - 下方命令仍可单独调用历史用例。无浏览器时，可运行 `node --test tests/ui-check.test.cjs` 测入口本身。已在 Linux 验证入口，未在原生 Windows 复跑。
@@ -188,3 +188,7 @@ node skills/magpie-interaction/tests/live-hover.cjs chromium webkit
 `node scripts/ui-check.cjs --check timed-pause --engine chromium --engine webkit`：320/960 CSS px 以 Asia/Shanghai 和受控时钟验证绝对时间、到期后仍停用、手动查看后确认恢复、无期限模式、键盘焦点与横滚。纯离线模拟，不涉及生产 API、读屏、系统睡眠或真实跨时区同步。
 
 v0.2.44 另模拟隐藏时到期、回到前台发起核实、失败后保留已知的时间、重试期间提交新决定、旧 Active 回复不得覆盖新手动暂停。可见性用事件与属性注入，非真实标签页后台节流、窗口休眠或屏幕阅读器测试。
+
+## 静默高亮与显式定位
+
+`node scripts/ui-check.cjs --check intentional-reveal --engine chromium --engine webkit`：在 320/960 CSS px、外层和列表均已有滚动偏移时测背景高亮、草稿和焦点；实际键盘 Enter/Space 定位，保证焦点可见且重复命令不重置滚动。未测平滑滚动、中途取消或虚拟化列表。
