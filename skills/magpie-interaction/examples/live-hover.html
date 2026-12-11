@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dispatch desk · Live inspection</title>
+<style>
+  :root { color-scheme:light dark; font-family:"DejaVu Sans",system-ui,sans-serif; --canvas:light-dark(#edf4f8,#131f2d); --surface:Canvas; --ink:light-dark(#172a42,#edf6ff); --muted:light-dark(#405874,#b9cce2); --line:light-dark(#aabbd0,#506783); --accent:light-dark(#1a528e,#a9cffc); --hover:light-dark(#e6f0ff,#283e5a); --selected:light-dark(#ebf5ef,#263f38); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--canvas); color:var(--ink); }
+  main { max-width:55rem; margin:1.75rem auto; padding-inline:1rem; }
+  h1 { margin:.25rem 0; font-size:clamp(1.5rem,5vw,2.3rem); }
+  h2 { font-size:1.05rem; margin:0 0 .55rem; }
+  p { line-height:1.55; }
+  .muted { color:var(--muted); }
+  .kicker { font-size:.76rem; text-transform:uppercase; letter-spacing:.14em; }
+  button { font:inherit; color:inherit; min-height:2.75rem; cursor:pointer; background:var(--surface); border:1px solid var(--line); border-radius:.58rem; padding:.5rem .65rem; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  #run { background:var(--accent); color:var(--surface); font-weight:750; }
+  #desk { display:grid; align-items:start; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:.8rem; margin-top:1rem; }
+  .panel { min-width:0; border:1px solid var(--line); background:var(--surface); border-radius:.85rem; padding:.85rem; }
+  #flows { display:grid; gap:.55rem; }
+  #flows button { display:grid; grid-template-columns:minmax(0,1fr) auto; text-align:start; align-items:center; min-height:3.7rem; gap:.45rem; }
+  #flows button[aria-pressed="true"] { background:var(--selected); }
+  @media (hover:hover) { #flows button:hover { background:var(--hover); } }
+  .name { display:block; font-weight:700; font-size:.92rem; overflow-wrap:anywhere; }
+  .stage { display:block; color:var(--muted); font-size:.8rem; }
+  .latency { font-variant-numeric:tabular-nums; min-width:4.4rem; text-align:end; font-size:.85rem; }
+  .preview-details { border-top:1px solid var(--line); margin-top:.6rem; padding-top:.65rem; display:grid; gap:.4rem; }
+  #selection { font-size:.85rem; margin-bottom:.4rem; }
+</style>
+<main>
+  <div class="muted kicker">Dispatch desk / Monitor</div>
+  <h1>Live inspection</h1>
+  <p class="muted">Hover to inspect, or press a row to pin it. Background updates never choose a row for you.</p>
+  <button id="run" type="button">Run six updates</button>
+  <p id="selection" class="muted" role="status">Pinned: Inventory scan.</p>
+  <div id="desk">
+    <section class="panel" aria-labelledby="flow-title">
+      <h2 id="flow-title">Active work</h2>
+      <div id="flows"></div>
+    </section>
+    <section class="panel" id="preview" aria-labelledby="view-title">
+      <h2 id="view-title">Inspection</h2>
+      <div class="muted kicker" id="preview-mode">Pinned selection</div>
+      <div class="preview-details">
+        <strong id="preview-title">Inventory scan</strong>
+        <div class="muted" id="preview-value"></div>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const desk = byId('desk'), list = byId('flows'), report = byId('selection');
+  const jobs = [
+    {id:'inventory',name:'Inventory scan',latency:36,stage:'Waiting'},
+    {id:'export',name:'Export audit',latency:64,stage:'Waiting'},
+    {id:'dispatch',name:'Dispatch check',latency:92,stage:'Waiting'},
+  ];
+  const nodes = new Map(), records = new Map(jobs.map(job => [job.id,job]));
+  let hover = null, keyboard = null, pinned = 'inventory', timer = 0;
+  function write(node,text) { if (node.textContent !== text) node.textContent = text; }
+  function refreshPreview() {
+    const id = hover || keyboard || pinned, job = records.get(id);
+    write(byId('preview-mode'), id === pinned ? 'Pinned selection' : 'Temporary preview');
+    write(byId('preview-title'), job.name);
+    write(byId('preview-value'), job.stage + ' · ' + job.latency + ' ms');
+  }
+  function pin(id) {
+    if (id !== pinned) {
+      nodes.get(pinned).row.setAttribute('aria-pressed','false');
+      pinned = id;
+      nodes.get(pinned).row.setAttribute('aria-pressed','true');
+      write(report,'Pinned: ' + records.get(id).name + '.');
+    }
+    refreshPreview();
+  }
+  function mount(job) {
+    const row = document.createElement('button'), group = document.createElement('span');
+    const name = document.createElement('span'), stage = document.createElement('span'), latency = document.createElement('span');
+    row.type = 'button';
+    row.dataset.flow = job.id;
+    row.setAttribute('aria-pressed',String(pinned === job.id));
+    name.className = 'name'; name.id = 'name-' + job.id; name.textContent = job.name;
+    stage.className = 'stage'; stage.id = 'stage-' + job.id;
+    latency.className = 'latency'; latency.id = 'latency-' + job.id;
+    row.setAttribute('aria-labelledby',name.id);
+    row.setAttribute('aria-describedby',stage.id + ' ' + latency.id);
+    group.append(name,stage); row.append(group,latency); list.append(row);
+    nodes.set(job.id,{row,stage,latency});
+    row.addEventListener('pointerenter',event => {
+      if (event.pointerType === 'mouse') { hover = job.id; refreshPreview(); }
+    });
+    row.addEventListener('focus',() => { keyboard = job.id; refreshPreview(); });
+    row.addEventListener('blur',() => { keyboard = null; refreshPreview(); });
+    row.addEventListener('click',() => pin(job.id));
+  }
+  function patch() {
+    for (const [id,job] of records) {
+      const slot = nodes.get(id);
+      write(slot.stage,job.stage);
+      write(slot.latency,job.latency + ' ms');
+    }
+    refreshPreview();
+  }
+  function clearHover() { hover = null; refreshPreview(); }
+  desk.addEventListener('pointerleave',clearHover);
+  desk.addEventListener('pointercancel',clearHover);
+  window.addEventListener('blur',clearHover);
+  byId('run').addEventListener('click',() => {
+    if (timer) return;
+    let batch = 0;
+    for (const job of jobs) job.stage = 'Waiting';
+    patch();
+    timer = setInterval(() => {
+      batch++;
+      for (const job of jobs) {
+        job.latency += 3 + batch;
+        if (batch === 6) job.stage = 'Delivered';
+      }
+      patch();
+      if (batch === 6) { clearInterval(timer); timer=0; }
+    },120);
+  });
+  jobs.forEach(mount);
+  patch();
+</script>
+</html>

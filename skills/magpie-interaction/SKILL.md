@@ -20,3 +20,5 @@ description: "Use when implementing or reviewing keyboard access, menus, dialogs
 **嵌套层补充：** 未保存表单的 Esc 可以打开丢弃确认，但同一个键事件不能继续关掉确认。捕获阶段由顶层浮层决定；确认取消后回到原编辑上下文，不回页面根。焦点入口已移除时，按稳定 ID 重新查找；仍不存在则对焦当前任务容器。用独立的两次 Escape、键盘边界与锚点删除场景验证。见 [源码证据 I06](references/evidence.md#nested-escape)。
 
 **复制与恢复：** 仅在有确认回执后显示成功。显式复制失败后在原位给出可选值，不抢焦，不把旧回执贴到新值。详见 [复制失败的手动路径](references/copy-recovery.md)。
+
+**实时悬停：** 更新数值时按稳定 ID 保留按钮与预览，不把悬停当成确认。需要复查多次更新下是否闪烁时看 [悬停与焦点回归](references/live-hover.md)。

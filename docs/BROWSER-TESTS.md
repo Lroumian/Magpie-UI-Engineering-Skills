@@ -118,3 +118,11 @@ node skills/magpie-layout/tests/resizable-workspace.cjs chromium webkit
 ```
 
 双引擎验证拖动、取消回滚、键盘步长、620px 容器限幅、320px 堆叠和偏好恢复。取消事件为合成，非真机触摸。
+
+## 实时更新保留悬停与键盘
+
+```sh
+node skills/magpie-interaction/tests/live-hover.cjs chromium webkit
+```
+
+实际鼠标固定在同一行，六次数据变化；两个宽度检查中间帧的身份、悬停阴影、键盘焦点、明确固定选择和跨预览区。虚拟时钟采样不代表实际 FPS。
