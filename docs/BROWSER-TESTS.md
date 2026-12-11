@@ -12,7 +12,7 @@ node scripts/ui-check.cjs --check layered-menu --engine webkit
 node scripts/ui-check.cjs --suite all --engine chromium --engine webkit
 ```
 
-- 默认 `quick` 用 Chromium 检查宿主关闭、菜单返焦和工具栏收纳。范围可选 `motion`、`interaction`、`layout`、`components`、`design-system`；`all` 跑当前清单的 27 个入口，不扫描执行目录里任意脚本。
+- 默认 `quick` 用 Chromium 检查宿主关闭、菜单返焦和工具栏收纳。范围可选 `motion`、`interaction`、`layout`、`components`、`design-system`；`all` 跑当前清单的 28 个入口，不扫描执行目录里任意脚本。
 - `--check <id>` 只跑该项；不能与 `--suite` 同时使用。可用 `--list --check <id>` 查脚本和规则，不启动浏览器。
 - 可重复传 `--engine`，每个脚本和引擎单独记结果。缺浏览器、脚本超时和断言失败都会返回 1，参数错误返回 2；没有静默跳过。汇总单位是「脚本 × 引擎」，不是逐条断言。Firefox、性能压测、基准评测和旧的单引擎排序脚本不在统一清单内。
 - 下方命令仍可单独调用历史用例。无浏览器时，可运行 `node --test tests/ui-check.test.cjs` 测入口本身。已在 Linux 验证入口，未在原生 Windows 复跑。
@@ -196,3 +196,7 @@ v0.2.44 另模拟隐藏时到期、回到前台发起核实、失败后保留已
 `node scripts/ui-check.cjs --check reveal-handoff --engine chromium --engine webkit`：v0.2.46 在 320/960 CSS px 暂停时钟、启动平滑定位，再用真实滚轮、PageUp、Tab 接管；切系统偏好测试即时落定及下一次直接定位。与上面的默认即时测试分开。未测原生窗口或真机触摸惯性。
 
 `node scripts/ui-check.cjs --check reveal-retarget --engine chromium --engine webkit`：v0.2.47 在 320/960 CSS px 中途换成反向目标，检查接续首帧和旧截止时间；另缩小滚动口并抬高吸顶栏，证明未延长预算且目标未被遮住。
+
+## 真实零值与历史缺口
+
+`node scripts/ui-check.cjs --check series-gaps --engine chromium --engine webkit`：320/960 CSS px 及浅暗主题，核对 SVG 点与线段、时间位、零轴、最新读数与语义表格；不含生产数据、完整视觉对比或屏幕阅读器。

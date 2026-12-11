@@ -31,3 +31,7 @@ description: Use when building or auditing UI color tokens, visual hierarchy, ty
 - 亮/暗/系统三态、强制浅色 + OS 深色、强制深色 + OS 浅色均复查；系统模式切换时跟随，显式模式不跟随。
 - 缩放 200% 与长简中/英文样本中，关键文字不截断，状态和可操作控件依然可辨。
 - 交付至少一份 token→角色→使用处表，并列出暂未测量的颜色组合或平台。
+
+## 趋势与缺口
+
+同一表示区分实测零值、值未知和未采集。先固定时间位再绘图；保留缺口，不以插值冒充观测。详见 [图表状态、源码与验收](references/series-gaps.md)。

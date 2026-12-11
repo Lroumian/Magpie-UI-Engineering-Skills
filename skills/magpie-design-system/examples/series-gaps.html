@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily credits</title>
+<style>
+:root{color-scheme:light dark;--canvas:light-dark(#eff3f8,#101521);--panel:light-dark(#fff,#1a2332);--ink:light-dark(#142032,#f1f5ff);--muted:light-dark(#40526d,#b9c7db);--line:light-dark(#8494ac,#7688a4);--series:light-dark(#1d5194,#a8ceff)}
+*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.45 "DejaVu Sans",system-ui,sans-serif}
+main{max-width:54rem;margin:auto;padding:clamp(20px,5vw,48px) 14px}
+h1{margin:0 0 6px;font-size:clamp(26px,6vw,40px);line-height:1.15}p{margin:6px 0}small,figcaption,.muted{color:var(--muted)}
+.panel{margin-top:16px;padding:clamp(12px,3vw,22px);background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.summary{display:flex;gap:8px 24px;flex-wrap:wrap;justify-content:space-between;align-items:baseline}.summary strong{font-size:1.22rem}
+figure{margin:12px 0 0}svg{display:block;width:100%;height:auto}svg text{fill:var(--muted);font-size:12px;font-family:inherit}
+.axis{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}.series{fill:none;stroke:var(--series);stroke-width:2.5;vector-effect:non-scaling-stroke}.dot{fill:var(--panel);stroke:var(--series);stroke-width:2;vector-effect:non-scaling-stroke}
+table{border-collapse:collapse;width:100%;font-size:.9rem;text-align:left}caption{text-align:left;font-weight:700;font-size:1rem;margin-bottom:8px}th,td{padding:6px 4px;border-bottom:1px solid var(--line)}td.value,th.value{text-align:right;padding-inline-end:10px;font-variant-numeric:tabular-nums}tbody tr:last-child>*{border-bottom:0}
+@media(max-width:440px){svg text{font-size:17px}}
+</style>
+<main>
+  <small>OPERATIONS / DEMO DATA</small>
+  <h1>Daily credits</h1>
+  <p class="muted">Eight scheduled readings. UTC throughout.</p>
+  <section class="panel" aria-label="Credits trend">
+    <div class="summary"><span>Latest slot · Dec 12</span><strong id="latest"></strong></div>
+    <figure>
+      <svg viewBox="0 0 420 174" role="img" aria-labelledby="chart-title" aria-describedby="chart-desc" id="chart">
+        <title id="chart-title">Credits by day</title>
+        <desc id="chart-desc">Measured readings are drawn as dots. The line breaks when a reading is unknown or absent. Exact readings are in the table below.</desc>
+      </svg>
+      <figcaption id="reading-key">Unknown: a report arrived without a value. No reading: no report arrived. Neither is zero.</figcaption>
+    </figure>
+  </section>
+  <section class="panel">
+    <table>
+      <caption>Daily readings (UTC)</caption>
+      <thead><tr><th scope="col">Date</th><th class="value" scope="col">Credits</th><th scope="col">Status</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+</main>
+<script>
+const reports=new Map([[5,42],[6,0],[7,null],[8,32],[10,17],[11,25],[12,null]]);
+const labels={measured:'Measured',unknown:'Unknown',missing:'No reading'};
+const days=Array.from({length:8},(_,i)=>{
+  const day=i+5, value=reports.get(day);
+  return {day,value,state:Number.isFinite(value)?'measured':reports.has(day)?'unknown':'missing'};
+});
+const latest=days.at(-1);
+document.getElementById('latest').textContent=latest.state==='measured'?String(latest.value):labels[latest.state];
+const svg=document.getElementById('chart');
+function shape(tag,attributes,content){
+  const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [name,value] of Object.entries(attributes))e.setAttribute(name,value);
+  if(content!==undefined)e.textContent=content;
+  svg.append(e);return e;
+}
+const x=i=>36+51*i,y=v=>138-2*v;
+for(const v of [0,20,40,60]){
+  shape('line',{x1:x(0),x2:x(7),y1:y(v),y2:y(v),class:'axis',id:v===0?'baseline':'axis-'+v});
+  shape('text',{x:27,y:y(v)+4,'text-anchor':'end'},v);
+}
+for(const i of [0,7])shape('text',{x:x(i),y:165,'text-anchor':i?'end':'start'},'Dec '+days[i].day);
+let run=[];
+function flush(){
+  if(run.length>1)shape('path',{class:'series',d:run.map(([a,b],i)=>(i?'L':'M')+a+','+b).join(' ')});
+  run=[];
+}
+const points=[];
+days.forEach(({day,value,state},i)=>{
+  const tr=document.getElementById('rows').insertRow();
+  const time=document.createElement('th');time.scope='row';time.textContent='Dec '+day;tr.append(time);
+  const amount=tr.insertCell();amount.className='value';amount.textContent=state==='measured'?String(value):'—';
+  tr.insertCell().textContent=labels[state];
+  if(state!=='measured'){flush();return;}
+  const p=[x(i),y(value)];
+  run.push(p);
+  points.push([i,...p]);
+});
+flush();
+for(const [i,cx,cy] of points)shape('circle',{cx,cy,r:4,class:'dot','data-index':i});
+</script>
+</html>
