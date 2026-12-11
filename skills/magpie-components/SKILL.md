@@ -26,6 +26,10 @@ description: Use when implementing or refactoring UI controls, dialogs, account 
 4. 通过 DOM role/name 检查语义，再用真实键盘与宽窄布局跑一遍。高成本、低频组件可在首次打开后装载，必须验证装载失败和再次进入。
 5. 输出：组件/状态契约、实际代码与测试、未知项。使用 [证据与反例](references/evidence.md) 和 [独立示例](examples/async-editor.html)。
 
+## 分范围搜索
+
+只对已经成功且覆盖完整的范围说「无结果」。查询同一输入的多个范围时，分别标记索引进度或失败；保留已完成部分，重试不重置其他侧，不让旧响应写回已切走的范围。见 [分范围查询验收](references/scoped-search.md)。
+
 ## 高级设置与折叠错误
 
 默认只折真正低频的选项。手动开合按对象保存，静默刷新保留表单草稿、焦点和选择。保存被拦截时先显露错误字段的全部祖先，再关联错误文字、聚焦并确认可见；这个临时展开不覆盖手动偏好，也不等待动画。涉及该场景时读 [折叠规则与源码](references/advanced-disclosure.md)，运行 [原创通知策略表单](examples/advanced-disclosure.html)。

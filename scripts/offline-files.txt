@@ -50,6 +50,7 @@ skills/magpie-components/examples/capability-setting.html
 skills/magpie-components/examples/refresh-anchor.html
 skills/magpie-components/examples/refresh-stable.html
 skills/magpie-components/examples/save-verify.html
+skills/magpie-components/examples/scoped-search.html
 skills/magpie-components/examples/timed-pause.html
 skills/magpie-components/examples/tooltip.html
 skills/magpie-components/examples/touch-help.html
@@ -59,6 +60,7 @@ skills/magpie-components/references/capability-setting.md
 skills/magpie-components/references/evidence.md
 skills/magpie-components/references/refresh-anchor.md
 skills/magpie-components/references/save-verify.md
+skills/magpie-components/references/scoped-search.md
 skills/magpie-components/references/steady-refresh.md
 skills/magpie-components/references/timed-pause.md
 skills/magpie-components/references/tooltip.md
@@ -67,6 +69,7 @@ skills/magpie-components/tests/advanced-disclosure.cjs
 skills/magpie-components/tests/capability-setting.cjs
 skills/magpie-components/tests/refresh-anchor.cjs
 skills/magpie-components/tests/save-verify.cjs
+skills/magpie-components/tests/scoped-search.cjs
 skills/magpie-components/tests/timed-pause.cjs
 skills/magpie-components/tests/tooltip.cjs
 skills/magpie-components/tests/touch-help.cjs

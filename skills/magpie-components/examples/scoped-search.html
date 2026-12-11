@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archive search · Scope and coverage</title>
+<style>
+  :root{color-scheme:light dark;--page:#edf1f6;--surface:#fbfcfe;--ink:#182638;--muted:#485e76;--line:#bfccdb;--action:#174c86;--on:#fff;--signal:#954511}
+  @media(prefers-color-scheme:dark){:root{--page:#111a25;--surface:#182536;--ink:#edf4fd;--muted:#b1c5dd;--line:#465971;--action:#b8d7fe;--on:#123158;--signal:#ffbf8e}}
+  *{box-sizing:border-box}body{background:var(--page);color:var(--ink);font:16px/1.45 "DejaVu Sans",system-ui,sans-serif;margin:0;padding:clamp(12px,3vw,38px)}
+  main{max-inline-size:66rem;margin:auto}small{color:var(--muted);font-size:.71rem;font-weight:700;letter-spacing:.14em}
+  h1{font-size:clamp(1.5rem,4vw,2.25rem);margin:.15em 0 .45em}
+  h2{font-size:1.05rem;margin:0}.search,.scope{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:clamp(12px,2.4vw,20px)}
+  .search{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));align-items:end}
+  input,select,button{font:inherit;color:inherit}input[type=search],select{display:block;width:100%;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:8px;min-height:42px;margin-top:5px}
+  button{background:var(--action);color:var(--on);border:0;border-radius:7px;min-height:42px;padding:8px 12px;font-weight:700;overflow-wrap:anywhere;cursor:pointer}
+  button[aria-disabled=true]{cursor:wait;background:var(--surface);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+  :focus-visible{outline:2px solid var(--action);outline-offset:3px}
+  #summary,p{color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:12px;margin-block:12px}
+  .scope{min-width:0}.scope p[data-phase=failed]{color:var(--signal)}
+  ul{list-style:none;margin:0 0 .8rem;padding:0}li{padding:.5rem 0;border-top:1px solid var(--line)}
+  .simulation{color:var(--muted);font-size:.85rem}
+</style>
+<main>
+  <header><small>OPERATIONS / ARCHIVE</small><h1>Search handoffs</h1></header>
+  <form class="search" id="form" role="search">
+    <label>Search term <input type="search" id="term" placeholder="Try relay"></label>
+    <label>Search scope
+      <select id="scope">
+        <option value="both">All workspaces</option>
+        <option value="current">Current workspace only</option>
+      </select>
+    </label>
+    <button type="submit">Search</button>
+  </form>
+  <p id="summary">Submit a term to search. Try relay or missing.</p>
+  <div class="board">
+    <section class="scope" id="current" aria-labelledby="current-title">
+      <h2 id="current-title">Current workspace</h2>
+      <p role="status" aria-atomic="true">No search submitted.</p><ul aria-label="Current matches"></ul>
+    </section>
+    <section class="scope" id="other" aria-labelledby="other-title">
+      <h2 id="other-title">Other workspaces</h2>
+      <p role="status" aria-atomic="true">No search submitted.</p><ul aria-label="Other matches"></ul>
+      <button id="retry" type="button" hidden>Search other workspaces again</button>
+    </section>
+  </div>
+  <label class="simulation"><input id="failure" type="checkbox"> Simulate other-workspace failure</label>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const current=$('current'), other=$('other'), retry=$('retry'), scope=$('scope');
+  let applied='', revision=0, pendingOther=false;
+  const localArchive=['Relay deployment checklist','Patch window notes'];
+  const otherArchive=['Relay handoff to evening shift','Queue capacity review'];
+  const matches=(archive,term)=>archive.filter(label=>label.toLowerCase().includes(term));
+  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  function paint(panel,phase,message,labels=[]) {
+    const note=panel.querySelector('[role=status]');
+    note.dataset.phase=phase;note.textContent=message;
+    panel.querySelector('ul').replaceChildren(...labels.map(label=>{
+      const item=document.createElement('li');item.textContent=label;return item;
+    }));
+  }
+  function checked(panel,term,labels) {
+    paint(panel,labels.length?'ready':'empty',
+      labels.length ? labels.length+' match'+(labels.length===1?'':'es')+' for “'+term+'”.'
+                    : 'No results for “'+term+'” in this scope.',labels);
+  }
+  async function searchCurrent(term,id) {
+    paint(current,'pending','Searching current workspace…');
+    await wait(105);
+    if(id!==revision)return;
+    checked(current,term,matches(localArchive,term));
+  }
+  async function searchOther(term,id) {
+    if(pendingOther)return;
+    pendingOther=true;
+    retry.setAttribute('aria-disabled','true');
+    const shouldFail=$('failure').checked;
+    paint(other,'pending','Searching other workspaces…');
+    await wait(160);
+    if(id!==revision)return;
+    paint(other,'partial','Indexing 1 of 3 workspaces. Results are not final.');
+    await wait(340);
+    if(id!==revision)return;
+    if(shouldFail) paint(other,'failed','Could not search other workspaces. Try again; current matches are still available.');
+    else checked(other,term,matches(otherArchive,term));
+    pendingOther=false;
+    retry.removeAttribute('aria-disabled');
+  }
+  function submit(term) {
+    const id=++revision, both=scope.value==='both';
+    applied=term;other.hidden=!both;retry.hidden=!term;
+    pendingOther=false;retry.removeAttribute('aria-disabled');
+    paint(other,'idle','No search submitted.');
+    if(!term){
+      $('summary').textContent='Submit a term to search. Try relay or missing.';
+      paint(current,'idle','No search submitted.');return;
+    }
+    $('summary').textContent='Applied search: “'+term+'” · '+(both?'current and other workspaces':'current workspace only');
+    searchCurrent(term,id);
+    if(both) searchOther(term,id);
+  }
+  $('form').addEventListener('submit',event=>{event.preventDefault();submit($('term').value.trim().toLowerCase());});
+  scope.addEventListener('change',()=>submit(applied));
+  retry.addEventListener('click',()=>{if(applied && scope.value==='both')searchOther(applied,revision);});
+</script>
+</html>

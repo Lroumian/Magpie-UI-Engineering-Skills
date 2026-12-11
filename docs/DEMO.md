@@ -40,6 +40,7 @@ Start-Process (Resolve-Path 'skills/magpie-layout/examples/policy-preview.html')
 | [列表刷新不跳行](../skills/magpie-components/examples/refresh-anchor.html) | 用户正在读时模拟新事件插在前面，确认仍停在当前行。 |
 | [积分趋势缺口](../skills/magpie-design-system/examples/series-gaps.html) | 看零轴上的真零、保留时位的断线和表中的未知／未采集说明；选 Measured decline 看未来虚线与假设，再用 Inspect date 精确查读数。 |
 | [客户端身份表](../skills/magpie-design-system/examples/client-identity.html) | 给两个客户端同名，按真实身份筛选；图标失败时保留来源。 |
+| [分范围归档搜索](../skills/magpie-components/examples/scoped-search.html) | 查 relay、missing 和模拟失败，对比索引中、无结果、局部失败与重试。 |
 | [保存与验证](../skills/magpie-components/examples/save-verify.html) | 模拟保存成功但验证超时；重验已保存版本，不覆盖未提交草稿。 |
 | [临时停用](../skills/magpie-components/examples/timed-pause.html) | 选 10 秒并勾选模拟延迟，到点不谎报恢复；取消勾选再查询。 |
 | [高级配置状态](../skills/magpie-components/examples/capability-setting.html) | 对比显式关闭、继承和不支持，再看下方模拟提交内容。 |
