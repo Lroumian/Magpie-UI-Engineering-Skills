@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispatch board · Parallel panes</title>
+<style>
+  :root{color-scheme:light dark;--bg:#edf1f5;--ink:#182435;--muted:#475b71;--panel:#f9fbfc;--line:#bec9d6;--tone:#e5edf7;--accent:#1c5490}
+  @media(prefers-color-scheme:dark){:root{--bg:#101820;--ink:#eaf2fa;--muted:#b0c2d5;--panel:#18232e;--line:#46576b;--tone:#22374d;--accent:#a6d0ff}}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "DejaVu Sans",system-ui,sans-serif;padding:clamp(12px,2.3vw,28px)}
+  #shell{container-type:inline-size;max-inline-size:76rem;margin-inline:auto}
+  .stage,.pane{background:var(--panel);border:1px solid var(--line);border-radius:14px;min-inline-size:0}
+  .stage{padding:.85rem 1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem 1rem}
+  .stage small{color:var(--muted);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.68rem}
+  h1{margin:.1em 0;font-size:clamp(1.3rem,3.5vw,2rem)}p{margin:0;color:var(--muted);font-size:.87rem;overflow-wrap:anywhere}
+  a{color:var(--accent);font-size:.9rem;display:inline-flex;align-items:center;min-block-size:42px}a:focus-visible,button:focus-visible,div[tabindex]:focus-visible,h2:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .panes{display:grid;gap:.75rem;margin-block-start:.8rem}
+  .pane{padding:.7rem .8rem}h2{font-size:1rem;margin:.1em 0 .65em;scroll-margin-block:1rem}
+  .port{overflow:auto;min-inline-size:0;min-block-size:0;border:1px solid var(--line);border-radius:8px;scrollbar-gutter:stable}
+  #queue-port{max-block-size:220px}
+  ol,ul{list-style:none;margin:0;padding:4px}
+  li+li{border-top:1px solid var(--line)}
+  button,.capacity-row{font:inherit;display:flex;gap:.55em;align-items:center;justify-content:space-between;inline-size:100%;text-align:start;padding:.56em .6em;overflow-wrap:anywhere;color:inherit}
+  button{border:0;border-radius:5px;background:none;min-block-size:40px;cursor:pointer}
+  button:hover,button[aria-pressed=true]{background:var(--tone)}
+  button:focus-visible{outline-offset:-2px}
+  .metric{font-size:.77rem;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+  @container (min-width:45rem){
+    .panes{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+    .pane{display:grid;grid-template-rows:auto minmax(0,1fr)}
+    #queue-port,.port{max-block-size:none;block-size:clamp(10rem, var(--pair-block, calc(100vh - 14.5rem)), 78rem)}
+  }
+</style>
+<main id="shell">
+  <header class="stage">
+    <div><small>Operations / Dispatch</small><h1>Dispatch board</h1><p id="selection">Inspect an item without leaving the workspace.</p></div>
+    <a href="#capacity-heading">Jump to capacity</a>
+  </header>
+  <div class="panes">
+    <section class="pane" id="primary">
+      <h2 id="queue-heading">Dispatch queue</h2>
+      <div id="queue-port" class="port" role="region" aria-labelledby="queue-heading" tabindex="0"><ol id="queue"></ol></div>
+    </section>
+    <section class="pane" id="secondary">
+      <h2 id="capacity-heading" tabindex="-1">Capacity</h2>
+      <div id="capacity-port" class="port" role="region" aria-labelledby="capacity-heading" tabindex="0"><ul id="capacity"></ul></div>
+    </section>
+  </div>
+</main>
+<script>
+  const queue = document.querySelector('#queue'), capacity = document.querySelector('#capacity');
+  const stage = document.querySelector('.stage'), panes = document.querySelector('.panes');
+  let fitting = 0;
+  function fitSoon() {
+    if (fitting) return;
+    fitting = requestAnimationFrame(() => {
+      fitting = 0;
+      const top = document.getElementById('queue-port').getBoundingClientRect().top + window.scrollY;
+      const value = Math.floor(window.innerHeight - top - 44)+'px';
+      if (panes.style.getPropertyValue('--pair-block') !== value) panes.style.setProperty('--pair-block', value);
+    });
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(fitSoon).observe(stage,{box:'border-box'});
+  window.addEventListener('resize',fitSoon);
+  fitSoon();
+  let selected = null;
+  for (let i=1;i<=30;i++){
+    const id = 'Dispatch '+String(i).padStart(2,'0');
+    const row = document.createElement('li'), button = document.createElement('button');
+    const title = document.createElement('span'), time = document.createElement('span');
+    title.textContent=id;
+    title.id='dispatch-title-'+i;
+    button.setAttribute('aria-labelledby',title.id);
+    time.className='metric';
+    time.textContent=(i+4)+' min';
+    time.id='dispatch-time-'+i;
+    button.setAttribute('aria-describedby',time.id);
+    button.type='button';
+    button.setAttribute('aria-pressed','false');
+    button.append(title,time);
+    button.onclick=()=>{
+      selected?.setAttribute('aria-pressed','false');
+      button.setAttribute('aria-pressed','true');
+      selected=button;
+      document.querySelector('#selection').textContent='Inspecting '+id+'.';
+    };
+    row.append(button);queue.append(row);
+  }
+  for (let i=1;i<=24;i++){
+    const row=document.createElement('li'), name=document.createElement('span'), slots=document.createElement('span');
+    row.className='capacity-row';name.textContent='Station '+String(i).padStart(2,'0');
+    slots.className='metric';slots.textContent=i%6 ? (i%6+1)+' slots' : '1 slot';
+    row.append(name,slots);capacity.append(row);
+  }
+</script>
+</html>

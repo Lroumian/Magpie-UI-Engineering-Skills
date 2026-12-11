@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.55
+# 覆盖状态 / v0.2.56
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -122,3 +122,5 @@ v0.2.53 上游前进四个提交至 [92ea86e](https://github.com/yetone/magpie/c
 v0.2.54 对比上游 `92ea86e…19de138`（两个提交，Agent 与网关，无 GUI 路径改动），fork 仍为 `7a22122`。打包是本仓库的分发改进，不归因于 Magpie；Magpie 的实际验证仍使用已核验的 0.1.6216 CLI。下一轮回到 Routing 最近的界面变化，优先核对异步加载时面板是否保留焦点和交互状态。
 
 v0.2.55 上游前进九个提交到 [0ce3479](https://github.com/yetone/magpie/commit/0ce3479e4800a537e9514cb8e8eb0b099493c09c)，包含 Routing 高度、Provider 分组、Usage 界面；fork 仍为 `7a22122`。核对手动刷新和列表复用边界；[不打断编辑的用量台](../skills/magpie-interaction/references/refresh-in-place.md)是自主改进。下一轮核对高窗口的并列列表如何共享高度，以及窄屏是否还能及时看到第二块。
+
+v0.2.56 上游前进三个提交到 [c4d2dc8](https://github.com/yetone/magpie/commit/c4d2dc8adb7324b6ab4e92f30dea5a7fc137a5ef)，GUI 差异在 Sessions，fork 仍为 `7a22122`。本轮继续固定 `0ce3479` 的 Routing 高度与浏览器回归为证据；[投递双栏](../skills/magpie-layout/references/parallel-panes.md)额外检验宽窗窄容器与键盘定位。下一轮看 Sessions 状态如何标明范围，并在无结果或加载失败时区分原因。

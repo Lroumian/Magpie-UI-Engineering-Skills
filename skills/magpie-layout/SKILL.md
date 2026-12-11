@@ -35,6 +35,10 @@ description: Use when implementing responsive shells, sidebars, workspaces, tool
 
 让同一小组输入随选择给出不同示例结果，用文字标出归属和顺序；不靠颜色，不在模式不适用时硬画，不把预测混成已保存事实。按实际容器折行并用长文案验收。见 [随设置变化的图解](references/policy-preview.md)。
 
+## 双栏高度与窄屏入口
+
+并列长列表共享可见高度、各自滚动；堆叠时避免第一块埋掉第二块。按容器宽度切换，保留焦点节点，并提供键盘可达的直达入口。见 [高度预算和跨引擎回归](references/parallel-panes.md)。
+
 ## 反例 → 修正
 
 - 只按 1440/768 设列数；打开右侧检查器后卡片挤爆 → 将列数改由内容容器决定；阈值应由内容最小尺寸推导。

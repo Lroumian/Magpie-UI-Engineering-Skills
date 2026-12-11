@@ -23,6 +23,7 @@ Start-Process (Resolve-Path 'skills/magpie-layout/examples/policy-preview.html')
 | [可调侧栏](../skills/magpie-layout/examples/resizable-workspace.html) | 拖分隔条或操作方向键，再缩窄窗口；当前项不变，变宽后回到你选的宽度。 |
 | [固定操作区与表单错误](../skills/magpie-layout/examples/protected-form.html) | 空着保存，焦点到折叠内的错误字段；缩短窗口后固定栏让位给编辑。 |
 | [报告工具栏](../skills/magpie-layout/examples/priority-toolbar.html) | 用 Tab 选中导出按钮，再缩窄窗口；焦点跟到 More actions，主操作一直可见。 |
+| [投递双栏](../skills/magpie-layout/examples/parallel-panes.html) | 拉高窗口让两栏一起变高，再缩窄并用 Jump to capacity 直达第二块。 |
 | [嵌套滚动](../skills/magpie-layout/examples/nested-scroll.html) | 对比预览到底后是否把后续滚动交给外层。 |
 
 ## 组件与交互
