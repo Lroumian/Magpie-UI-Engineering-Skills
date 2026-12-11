@@ -132,3 +132,7 @@ node skills/magpie-interaction/tests/live-hover.cjs chromium webkit
 `node skills/magpie-layout/tests/priority-toolbar.cjs chromium webkit`：v0.2.31 回归覆盖 960/520/350/320 CSS px（含宽视口内窄容器）、原节点搬迁、Escape/Enter/Tab、焦点位于表单时不抢焦、320px 无文档横滚和禁用 JS 后按钮可见。负例为隐藏主按钮和取消焦点恢复。未测真实读屏、系统缩放、长译文或 RTL。
 
 `node skills/magpie-layout/tests/toolbar-localization.cjs chromium webkit`：v0.2.32 每引擎 8 个组合（德语 LTR / 阿语 RTL、根字号 100% / 200%、320 CSS px 视口 / 960px 视口中的 352px 容器）。检测原始点击区和行框几何、文档横滚、Tab / Escape 与焦点指示状态。旧触发器锚点也用同一命令复现越界。放大根字号不是原生浏览器缩放；RTL 验收仅覆盖示例操作组。
+
+## 固定操作区与表单错误
+
+`node skills/magpie-layout/tests/protected-form.cjs chromium webkit`：v0.2.33 每引擎测试 960×680、320×640、320×360。真实 Tab/Shift+Tab 进入折叠内，保存失败后检查输入和错误的边界及命中点，再修复、重试并核对草稿。短视口要求文档而非面板滚动。两个负例分别覆盖遮挡与遗漏展开。没有实机软键盘或读屏验收。

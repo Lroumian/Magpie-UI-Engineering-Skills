@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.32
+# 覆盖状态 / v0.2.33
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -8,7 +8,7 @@
 | 动效 | 局部变化提示、主 GUI 与插件过渡、运行中减动效、浮层重排、非线性反转、折叠同步高度、轻量折叠与滚动接管；[Chromium/WebKit 回归矩阵](BROWSER-TESTS.md) | 真实宿主的帧率、原生窗口与长列表；[长表单 Chromium 压测基线](../benchmarks/DISCLOSURE-PERF.md)已建立 |
 | 交互 | 键盘、IME、焦点、点击与反馈、持续更新时悬停不闪、剪贴板拒绝后的键盘恢复 | 触摸、跨屏与拖拽替代方案深测 |
 | 组件 | 能力与配置值分离、异步保存与验证、模型选择、排序列表/表格、稳态刷新、显示名与筛选口径、响应竞态与重建列表滚动锚定、高级设置折叠、错误显露、提示气泡与 320 CSS px 仿真触摸就地帮助 | 实机触摸与读屏、输入错误、虚拟列表完整矩阵 |
-| 布局 | 桌面/窄屏的样式及滚动边界、编辑区能力降级、可调侧栏的主区空间预算、工具栏按优先级收纳与保焦、随设置变化的紧凑图解 | 宿主插件壳和原生平台差异 |
+| 布局 | 桌面/窄屏的样式及滚动边界、编辑区能力降级、可调侧栏的主区空间预算、工具栏按优先级收纳与保焦、固定操作区避开焦点和错误、随设置变化的紧凑图解 | 宿主插件壳和原生平台差异 |
 | 工程评审 | 复用状态、加载失败与负例、视觉与键盘测试规程、三题共用盲评表与关键状态截图、工单归档失败和移除时的焦点恢复；[有无技能盲测计划与产物复跑](../benchmarks/PROTOCOL.md) | 真实项目 A/B 任务表现、Firefox、原生 WebView |
 | 宿主 | 标准 SKILL.md、首读预算与加载记录验收；Codex、Claude Code、OpenCode 均确认 7 个；Magpie 项目分发后实际在 Codex 发现全部 | Windows 原生、四工具自动调用及生成基准 |
 
@@ -76,3 +76,5 @@ v0.2.30 复核上游 [4a4bb17](https://github.com/yetone/magpie/commit/4a4bb1731
 v0.2.31 复核上游 [1738747](https://github.com/yetone/magpie/commit/173874749d142cc33075a946d404b82df878ac19)（三个提交，GUI 路径改动为 agent 详情测试与说明），fork 仍为 `7a22122`。本轮空间检测证据固定 `7a22122`，按钮披露/保焦为独立方案。下一批针对长译文和缩放下的动作标签、焦点可见性补强验收。
 
 v0.2.32 复核上游 [a32ace5](https://github.com/yetone/magpie/commit/a32ace50409c2391b2c72c5724a987404d3152aa)（四个新提交，GUI 路径为备份与分组的 Go 实现及测试），fork 仍为 `7a22122`。用同一固定快照补核侧栏工具样式。长译文、RTL 与控件文字放大是独立示例验证；下一批做固定操作栏不遮住键盘焦点与表单错误。
+
+v0.2.33 复核上游 [460ce8f](https://github.com/yetone/magpie/commit/460ce8fe4bf2b9f2b39feabbeb90ac8bfed83873)（三个提交，无 GUI 路径变化），fork 仍为 `7a22122`。本轮从固定快照核对底部菜单与顶部标题的滚动留白。下一批验证操作栏高度随文案变化时，是否按剩余编辑空间解除固定。

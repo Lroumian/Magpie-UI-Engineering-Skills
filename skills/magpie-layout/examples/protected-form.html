@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dispatch settings · Focus-safe action bar</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; font: 1rem/1.5 "DejaVu Sans",system-ui,sans-serif; color: #1d3027; background: #eff4f0 }
+#shell { block-size: 100vh; block-size: 100dvh; display: grid; grid-template-rows: auto minmax(0,1fr) auto }
+header, footer { background: #fcfefc; padding: 12px clamp(14px,4vw,32px); }
+header { border-block-end: 1px solid #c5d3ca }
+header small { color: #486457; font-weight: 700; letter-spacing: .11em }
+h1 { margin: 3px 0 0; font-size: clamp(1.3rem,4vw,1.8rem); line-height: 1.2; letter-spacing: -.035em }
+main { overflow-y: auto; scroll-padding-block: 10px }
+form { margin: auto; max-inline-size: 700px; padding: 16px clamp(12px,4vw,28px) 24px }
+section, details { background: #fff; border-radius: 12px; padding: clamp(12px,4vw,20px); border: 1px solid #c5d3ca; margin-block-end: 12px; min-inline-size: 0 }
+details { margin-block-end: 0 }
+h2 { font-size: 1rem; margin: 0 0 5px }
+p { margin: 0 0 10px; color: #455e51 }
+label, summary { font-weight: 700; display: block }
+summary { display: list-item; cursor: pointer; padding-block: 7px; overflow-wrap: anywhere }
+label, #route-field { margin-block-start: 8px }
+input, textarea { display: block; inline-size: 100%; min-block-size: 44px; margin-block-start: 4px; padding: 8px; background: #f9fcfa; border: 1px solid #a0b4a8; border-radius: 8px; font: inherit; color: inherit }
+textarea { min-block-size: 96px; resize: vertical }
+[aria-invalid="true"] { border-color: #9b321e }
+#label-error { color: #8c2c19; margin-block: 4px 0 }
+:focus-visible { outline: 3px solid #245fc3; outline-offset: 2px }
+footer { border-block-start: 1px solid #c5d3ca; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px }
+footer p { margin: 0; font-size: .875rem; color: #435c4d }
+button { min-block-size: 44px; padding: 8px 14px; border: 1px solid #22553e; border-radius: 8px; color: white; background: #22553e; font: inherit; font-weight: 700; cursor: pointer }
+button:hover { background: #153f2d }
+#status:empty { display: none }
+/* A short screen needs room to edit more than it needs permanently visible actions. */
+@media (max-height: 440px) {
+  #shell { display: block; block-size: auto }
+  main { overflow: visible }
+  html { scroll-padding-block: 10px }
+}
+</style>
+<div id="shell">
+  <header><small>ATELIER / DISPATCH</small><h1>Dispatch settings</h1></header>
+  <main id="form-scroll">
+    <form id="settings" novalidate>
+      <section aria-labelledby="handoff">
+        <h2 id="handoff">Handoff brief</h2>
+        <p>Leave enough context for the next team to pick up this queue.</p>
+        <label for="notes">Summary for the next shift</label>
+        <textarea id="notes"></textarea>
+      </section>
+      <section aria-labelledby="review">
+        <h2 id="review">Delivery checklist</h2>
+        <p>The same dispatch label is used in filtered views and on the handoff card.</p>
+        <p>Keep the existing label if the current routing has not changed.</p>
+      </section>
+      <details id="advanced">
+        <summary>Advanced routing</summary>
+        <div id="route-field">
+          <label for="routing-label">Dispatch label</label>
+          <input id="routing-label" autocomplete="off">
+          <p id="label-error" hidden>Enter a label with at least 3 characters.</p>
+        </div>
+      </details>
+    </form>
+  </main>
+  <footer>
+    <p id="footer-note">Changes affect this queue only.</p>
+    <p id="status" role="status"></p>
+    <button type="submit" form="settings">Save settings</button>
+  </footer>
+</div>
+<script>
+const pane = document.getElementById('form-scroll');
+pane.addEventListener('focusin', event => {
+  const target = event.target;
+  requestAnimationFrame(() => {
+    if (document.activeElement !== target || getComputedStyle(pane).overflowY !== 'auto') return;
+    const port = pane.getBoundingClientRect(), rect = target.getBoundingClientRect();
+    const inset = 6; // space for the focus outline inside the scrolling track
+    if (rect.height + 2 * inset > port.height) return;
+    const delta = rect.top < port.top + inset ? rect.top - port.top - inset :
+      rect.bottom > port.bottom - inset ? rect.bottom - port.bottom + inset : 0;
+    if (delta) pane.scrollBy({top:delta,behavior:'instant'});
+  });
+});
+document.getElementById('settings').addEventListener('submit', event => {
+  event.preventDefault();
+  const field = document.getElementById('routing-label');
+  const error = document.getElementById('label-error');
+  const status = document.getElementById('status');
+  if (field.value.trim().length < 3) {
+    status.textContent = '';
+    document.getElementById('advanced').open = true;
+    error.hidden = false;
+    field.setAttribute('aria-invalid','true');
+    field.setAttribute('aria-describedby',error.id);
+    field.focus({preventScroll:true});
+    document.getElementById('route-field').scrollIntoView({block:'nearest',behavior:'instant'});
+  } else {
+    error.hidden = true;
+    field.removeAttribute('aria-invalid');
+    field.removeAttribute('aria-describedby');
+    status.textContent = 'Settings saved for this demo.';
+  }
+});
+</script>
+</html>

@@ -23,6 +23,10 @@ description: Use when implementing responsive shells, sidebars, workspaces, tool
 
 当操作被收纳时，用原节点或稳定 ID 保住正在操作的按钮；只有焦点在被收起的按钮上才自动展开，主操作一直可见。见 [优先级与焦点回归](references/priority-toolbar.md)。
 
+## 固定操作区
+
+固定栏与滚动口分开；必须覆盖时，按实际占用保留滚动空间。验收用键盘到达真实控件，并用几何或命中检查排除遮挡。见 [固定操作区和错误焦点](references/protected-form.md)。
+
 ## 可调侧栏
 
 保留用户的偏好值，但用当前容器预算限制显示宽度；放不下主区下限就堆叠。拖动取消回滚，隐藏手柄时保住当前任务焦点。见 [分隔条与宽度预算](references/resizable-workspace.md)。
