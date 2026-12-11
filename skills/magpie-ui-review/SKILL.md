@@ -18,6 +18,8 @@ description: Use when auditing rendered UI or reviewing a frontend diff for visu
 
 **破坏性动作复核：** 明确取消不写入，确认只发一次，失败保留条目与重试入口。成功移除触发控件后，优先对焦后继条目；没有后继才落到可读的空态标题。可独立用[带模拟数据的归档示例](examples/work-archive.html)跑一遍。
 
+需要对比多轮产物时，按 [多产物评审表](references/manual-review.md)分开记录阻断项、质量问题与未测项，不能用主观总分覆盖问题。
+
 ## 放行条件
 
 - 一切阻断及高风险项关闭或明确豁免；键盘核心路径不依赖 Hover、无焦点陷阱（预期模态内约束除外）、无不可达按钮。
