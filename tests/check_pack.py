@@ -44,3 +44,10 @@ assert ".claude-plugin" not in {p.name for p in (root/"skills").iterdir()}
 for name in ["cover.svg", "motion-demo.gif"]:
     assert (root / "docs/assets" / name).stat().st_size < 900_000, name
 print("PASS Claude manifests agree; README assets present and within budget")
+
+import sys
+sys.path.insert(0, str(root / "scripts"))
+import check_context
+
+report = check_context.measure(root / "skills")
+print(f'PASS first-read context budgets across {len(report["routes"])} defined routes')

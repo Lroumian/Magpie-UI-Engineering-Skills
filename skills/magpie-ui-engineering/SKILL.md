@@ -5,21 +5,21 @@ description: "Use when designing, implementing, or reviewing product UI and you 
 
 # Magpie UI Engineering 入口
 
-不默认读全套。先识别主要风险，按表只加载一个主技能。确有第二类风险才加载一个辅助技能；验收阶段按需打开审查技能。优先让宿主按名称加载；若宿主不支持程序化调用，读取同目录兄弟目录的 SKILL.md。两者都不可用时，说明缺失并使用下面的最低验收，不能假称已加载。
+先确定**要改什么或要验收什么**：只做评审走 review；要改代码就用影响主任务最大的风险分流。常规任务首轮只加载本入口和一个主技能，不预读其它技能、参考资料或示例。第二个风险真的影响交付时，才加载一个辅助技能；评审也最多补一个与当前失败有关的专项技能。不要把“顺便看看”当成第二个风险。
 
-| 首要问题 | 主技能 | 可选辅助 |
-|---|---|---|
-| 主题、色彩、字体、密度 | magpie-design-system | magpie-layout |
-| 动画时序、打断、无动效 | magpie-motion | magpie-interaction |
-| 焦点、热键、拖拽、反馈 | magpie-interaction | magpie-components |
-| 组件 API、组合、表单与菜单 | magpie-components | magpie-interaction |
-| 网格、分栏、响应式、长文本 | magpie-layout | magpie-design-system |
-| 评审或回归排查 | magpie-ui-review | 只补最相关技能 |
+| 路由 | 首要问题 | 主技能 | 仅必要时辅助 |
+|---|---|---|---|
+| `visual` | 主题、色彩、字体、密度 | magpie-design-system | magpie-layout |
+| `motion` | 动画时序、打断、无动效 | magpie-motion | magpie-interaction |
+| `interaction` | 焦点、热键、拖拽、反馈 | magpie-interaction | magpie-components |
+| `components` | 组件 API、组合、表单与菜单 | magpie-components | magpie-interaction |
+| `layout` | 网格、分栏、响应式、长文本 | magpie-layout | magpie-design-system |
+| `review` | 只评审、回归或放行验收 | magpie-ui-review | — |
 
-1. 先识别项目现有组件、token 与技术约束；不覆盖既有规范。
-2. 写明触发 → 状态 → 反馈 → 异常恢复；如适用加入键盘、缩放、motion reduce。
-3. 构建最小可运行切片，报告验证入口、执行结果、证据与未测项。上游事实、跨项目推论、独立设计值必须分开。
-4. 不以截图替代交互验收；不以主观相似替代证据。
+优先让宿主按名称加载；若宿主不支持程序化调用，读取同目录兄弟目录的 SKILL.md。不存在就说清，不假称加载，也不为了补缺加载整套。任务混合且不清楚时才看 [分流示例](references/dispatch.md)。
 
-反例：改一个导航 hover 就装入六份规范，或者直接拿 Magpie 数值当强制品牌标准。
-验收：至少说清主技能、加载理由、未加载模块、验收动作；上游证据引用固定提交。
+1. 先检查目标项目已有组件和设计规范。区分触发、状态、反馈、异常恢复。
+2. 构建最小可运行切片；验收只选择影响此次变化的键盘、宽度、减动效等。只有需要源码依据或验证示例时，才打开对应参考。
+3. 报告主技能、实际用了哪个辅助、复现步骤和未测项。把上游事实、跨项目推论与独立参数分开。未加载的规范不需要逐个复述。
+
+最低验收：只调 hover 不读全部规范；不把截图当交互测试，不把 Magpie 的设计值当目标项目的品牌规则。
