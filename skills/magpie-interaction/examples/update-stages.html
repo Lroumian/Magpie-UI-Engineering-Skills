@@ -13,6 +13,7 @@
  button{font:inherit;font-weight:700;min-height:44px;padding:.5rem .85rem;border:1px solid transparent;border-radius:8px;background:var(--accent);color:var(--on);cursor:pointer}
  button[aria-disabled=true]{color:var(--muted);background:var(--panel);border-color:var(--line);cursor:default}
  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}progress{width:100%;accent-color:var(--accent)}
+ .actions{display:flex;gap:8px;flex-wrap:wrap}.actions #cancel{background:var(--panel);color:var(--accent);border-color:var(--line)}
  .simulation{margin-top:14px;display:block;font-size:.86rem;color:var(--muted)}
 </style>
 <main>
@@ -22,19 +23,41 @@
   <p id="status" role="status" aria-atomic="true">Check for a newer release.</p>
   <progress id="progress" max="100" value="0" aria-label="Package download" hidden></progress>
  </div>
- <button type="button" id="action">Check for update</button>
+ <div class="actions"><button type="button" id="action">Check for update</button>
+  <button type="button" id="cancel" hidden>Cancel scheduled restart</button></div>
+ <label class="simulation"><input id="busy" type="checkbox"> Simulate active work</label>
  <label class="simulation"><input id="failure" type="checkbox"> Fail package verification</label>
  <p class="simulation">Illustrative workflow. No packages, network requests or system restart.</p>
 </main>
 <script>
  const $=id=>document.getElementById(id);
  const action=$('action'),status=$('status'),progress=$('progress');
- let state='idle';
+ let state='idle',waitingId=0;
+ const cancel=$('cancel'),busy=$('busy');
+ const readyLabel=()=>busy.checked?'Schedule restart when idle':'Simulate restart';
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  function show(next,text,label,busy=false){
   state=next;status.textContent=text;action.textContent=label;
   if(busy)action.setAttribute('aria-disabled','true');else action.removeAttribute('aria-disabled');
  }
+ function hideCancel(){
+  if(document.activeElement===cancel)action.focus({preventScroll:true});
+  cancel.hidden=true;
+ }
+ async function restart(){
+  show('restarting','Waiting for startup confirmation…','Restart requested…',true);
+  hideCancel();
+  await wait(350);
+  $('live').textContent='2.2';
+  show('confirmed','Running 2.2 confirmed.','Update complete',true);
+ }
+ cancel.onclick=()=>{
+  if(state!=='waiting')return;
+  ++waitingId;
+  show('ready','Restart canceled. Version 2.2 is still ready.',readyLabel());
+  hideCancel();
+ };
+ busy.onchange=()=>{if(state==='ready')action.textContent=readyLabel();};
  action.onclick=async()=>{
   if(action.getAttribute('aria-disabled')==='true')return;
   if(state==='idle'){
@@ -50,12 +73,15 @@
    await wait(330);
    progress.hidden=true;
    if(fail)show('failed','Verification failed. Version 2.1 remains active.','Retry download');
-   else show('ready','Ready to restart into 2.2. The current version is unchanged.','Simulate restart');
+   else show('ready','Ready to restart into 2.2. The current version is unchanged.',readyLabel());
   }else if(state==='ready'){
-   show('restarting','Waiting for startup confirmation…','Restart requested…',true);
-   await wait(350);
-   $('live').textContent='2.2';
-   show('confirmed','Running 2.2 confirmed.','Update complete',true);
+   if(!busy.checked){await restart();return;}
+   const ticket=++waitingId;
+   show('waiting','Waiting for active work to finish. Version 2.2 stays ready.','Waiting for idle…',true);
+   cancel.hidden=false;
+   await wait(600); // a simulated idle report that cannot be aborted
+   if(ticket!==waitingId || state!=='waiting')return;
+   await restart();
   }
  };
 </script>
