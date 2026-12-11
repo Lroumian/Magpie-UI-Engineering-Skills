@@ -22,6 +22,8 @@ description: Use when auditing rendered UI or reviewing a frontend diff for visu
 
 **使用本套浏览器夹具时：** 报告标 `blocked` 就先修环境，不算产品失败；标 `failed` 时读出错日志，按报告的 `rerun` 用同一引擎复跑，并对照 `rule`。复跑前保留原夹具、视口和偏好。项目自己的测试同样应给出单项命令与预期行为。
 
+**组合验收：** 不只逐个测组件。让同一刷新同时改图表和列表，确认数据变化没有越权改焦点、阅读位置或草稿。参考 [组合场景与反例](references/ops-composition.md)。
+
 ## 放行条件
 
 - 一切阻断及高风险项关闭或明确豁免；键盘核心路径不依赖 Hover、无焦点陷阱（预期模态内约束除外）、无不可达按钮。

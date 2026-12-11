@@ -10,6 +10,7 @@ const GROUPS = {
   layout: ['action-bar-budget','nested-scroll','policy-preview','priority-toolbar','protected-form','resizable-workspace','toolbar-localization'],
   components: ['advanced-disclosure','capability-setting','refresh-anchor','save-verify','timed-pause','tooltip','touch-help'],
   'design-system': ['client-alias','client-identity','series-gaps','series-forecast','series-inspect'],
+  'ui-review': ['ops-composition'],
 };
 const SUITES=['quick','all',...Object.keys(GROUPS)];
 const QUICK=new Set(['host-layer-lifecycle','layered-menu','priority-toolbar']);

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delivery operations</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef3fa,#111824);--paper:light-dark(#fff,#1b2637);--ink:light-dark(#1a2639,#eef5ff);--muted:light-dark(#485977,#b7c7df);--line:light-dark(#8494aa,#8092ad);--accent:light-dark(#1e539a,#9ac6ff);--shade:light-dark(#edf4ff,#253853)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "DejaVu Sans",system-ui,sans-serif}main{max-width:68rem;margin:auto;padding:clamp(20px,6vw,52px) 14px 62px}
+h1{font-size:clamp(26px,5vw,42px);line-height:1.15;margin:0 0 7px}h2{margin:0;font-size:1.13rem}p{margin:6px 0}small,.muted{color:var(--muted)}
+.dashboard{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;gap:14px;margin:18px 0}
+.card{padding:clamp(12px,3vw,22px);background:var(--paper);border:1px solid var(--line);border-radius:14px;min-width:0}
+.heading{display:flex;align-items:start;justify-content:space-between;flex-wrap:wrap;gap:6px 12px}.heading strong{font-size:.93rem}
+svg{display:block;width:100%;height:auto;margin:10px 0}.base{stroke:var(--line);stroke-width:1}.series{stroke:var(--accent);stroke-width:2.5;fill:none;vector-effect:non-scaling-stroke}.dot{fill:var(--paper);stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke}.guide{stroke:var(--line);stroke-width:1}.marker{stroke:var(--accent);stroke-width:1;stroke-dasharray:4 3}
+label{display:block;margin-top:10px}select,button,textarea{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 9px;min-height:44px;max-width:100%}
+textarea{width:100%;min-block-size:72px;resize:vertical}button:hover,.item:focus-visible{background:var(--shade)}:focus-visible{outline:2px solid var(--accent);outline-offset:1px}#reading{min-height:1.45em;font-variant-numeric:tabular-nums}
+#feed{max-height:228px;overflow-y:auto;overflow-anchor:none;overscroll-behavior:contain;border:1px solid var(--line);border-radius:8px;margin:10px 0}ol{list-style:none;padding:5px;margin:0}li+li{margin-top:4px}.item{width:100%;text-align:start;display:block;border-color:transparent}
+@media(max-width:690px){.dashboard{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+  <header><small>OPERATIONS / OFFLINE PLAYGROUND</small><h1>Delivery operations</h1><p class="muted">Inspect a credit reading while new events arrive.</p></header>
+  <div class="dashboard">
+    <section class="card" aria-labelledby="trend-title">
+      <div class="heading"><h2 id="trend-title">Credits</h2><strong id="latest"></strong></div>
+      <svg viewBox="0 0 360 116" role="img" aria-labelledby="chart-name" aria-describedby="chart-description">
+        <title id="chart-name">Credits trend</title>
+        <desc id="chart-description">Six daily slots. Missing observations interrupt the line. Choose a day below for the exact reading.</desc>
+        <g id="plot" aria-hidden="true"></g>
+        <line class="marker" id="marker" y1="8" y2="103" aria-hidden="true"></line>
+      </svg>
+      <label for="day">Choose a day</label><select id="day"></select>
+      <p id="reading" role="status" aria-atomic="true"></p>
+      <label for="note">Operator note</label><textarea id="note" placeholder="Write a draft…"></textarea>
+    </section>
+    <section class="card" aria-labelledby="feed-title">
+      <h2 id="feed-title">Delivery events</h2>
+      <p class="muted">Select an event to inspect its day.</p>
+      <div id="feed" role="region" aria-label="Event history"><ol id="items"></ol></div>
+      <button type="button" id="sample">Simulate background refresh</button>
+    </section>
+  </div>
+  <small>Static demo data. Refresh makes no network request.</small>
+</main>
+<script>
+const by=id=>document.getElementById(id);
+const day=by('day'), plot=by('plot'), feed=by('feed'), items=by('items'), marker=by('marker');
+const points=[40,0,null,31,18,null], eventIds=new Set();
+const x=i=>20+i*64,y=v=>104-v*2;
+for(let i=1;i<=points.length;i++)day.add(new Option('Day '+i,String(i)));
+function shape(tag,attrs){
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [name,value] of Object.entries(attrs))el.setAttribute(name,value);
+  plot.append(el);
+}
+function inspect(){
+  const index=Number(day.value)-1,value=points[index], msg='Day '+day.value+': '+(Number.isFinite(value)?value+' measured':'unknown');
+  marker.setAttribute('x1',x(index));
+  marker.setAttribute('x2',x(index));
+  if(by('reading').textContent!==msg)by('reading').textContent=msg;
+}
+function chart(){
+  plot.replaceChildren();
+  shape('line',{x1:x(0),x2:x(5),y1:y(0),y2:y(0),class:'base'});
+  let run=[];
+  const flush=()=>{if(run.length>1)shape('path',{class:'series',d:run.map(([a,b],i)=>(i?'L':'M')+a+','+b).join(' ')});run=[];};
+  const spots=[];
+  points.forEach((v,i)=>{
+    if(!Number.isFinite(v)){flush();return;}
+    const point=[x(i),y(v)];run.push(point);spots.push([i+1,...point]);
+  });
+  flush();
+  for(const [day,cx,cy] of spots)shape('circle',{class:'dot',cx,cy,r:4,'data-day':day});
+  const latest=points.at(-1);
+  by('latest').textContent=Number.isFinite(latest)?'Latest: '+latest+' credits':'Latest: unknown';
+  inspect();
+}
+function addEvent(id,title,index,prepend=false){
+  if(eventIds.has(id))return;
+  eventIds.add(id);
+  const row=document.createElement('li'), button=document.createElement('button');
+  button.className='item';button.type='button';button.textContent=title;
+  button.addEventListener('click',()=>{day.value=String(index);inspect();});
+  row.append(button);
+  if(prepend)items.prepend(row);else items.append(row);
+}
+for(let i=1;i<=24;i++)addEvent('event-'+i,'Event '+i+' · delivery checkpoint',i===18?3:(i%6)+1);
+function refresh(){
+  const bounds=feed.getBoundingClientRect();
+  const visible=e=>{const box=e.getBoundingClientRect();return box.bottom>bounds.top&&box.top<bounds.bottom;};
+  const active=document.activeElement;
+  const anchor=feed.contains(active)&&visible(active)?active:[...items.children].find(visible);
+  const prior=anchor?.getBoundingClientRect().top;
+  addEvent('new-sample','Balance sample arrived',6,true);
+  if(anchor)feed.scrollTop+=anchor.getBoundingClientRect().top-prior;
+  if(points[5]!==12){points[5]=12;chart();}
+}
+day.addEventListener('change',inspect);
+by('sample').addEventListener('click',refresh);
+window.addEventListener('ops-demo-refresh',refresh);
+chart();
+</script>
+</html>
