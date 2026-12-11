@@ -19,6 +19,10 @@ description: Use when implementing responsive shells, sidebars, workspaces, tool
 
 优先一个纵向滚动区。如果独立预览必须嵌套，明确到边界后是否应交给外层；需要隔离时只在预览的对应轴上设定。测试发真实滚轮前先检查命中点的最近滚动容器，不能假设外层中心属于外层；同时测内外层位置和键盘进出。参阅 [嵌套滚动规则与回归](references/nested-scroll.md)。
 
+## 工具栏
+
+当操作被收纳时，用原节点或稳定 ID 保住正在操作的按钮；只有焦点在被收起的按钮上才自动展开，主操作一直可见。见 [优先级与焦点回归](references/priority-toolbar.md)。
+
 ## 可调侧栏
 
 保留用户的偏好值，但用当前容器预算限制显示宽度；放不下主区下限就堆叠。拖动取消回滚，隐藏手柄时保住当前任务焦点。见 [分隔条与宽度预算](references/resizable-workspace.md)。

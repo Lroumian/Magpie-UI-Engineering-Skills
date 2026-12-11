@@ -20,6 +20,7 @@ Start-Process (Resolve-Path 'skills/magpie-layout/examples/policy-preview.html')
 | [缓动浮层与减动效](../skills/magpie-motion/examples/anchored-overlay.html) | 在非线性进退过程中反向，或开启减少动效，观察立即落定。 |
 | [滚动接管](../skills/magpie-motion/examples/scroll-handoff.html) | 向下滚后打开筛选，再用滚轮接管回顶。 |
 | [可调侧栏](../skills/magpie-layout/examples/resizable-workspace.html) | 拖分隔条或操作方向键，再缩窄窗口；当前项不变，变宽后回到你选的宽度。 |
+| [报告工具栏](../skills/magpie-layout/examples/priority-toolbar.html) | 用 Tab 选中导出按钮，再缩窄窗口；焦点跟到 More actions，主操作一直可见。 |
 | [嵌套滚动](../skills/magpie-layout/examples/nested-scroll.html) | 对比预览到底后是否把后续滚动交给外层。 |
 
 ## 组件与交互

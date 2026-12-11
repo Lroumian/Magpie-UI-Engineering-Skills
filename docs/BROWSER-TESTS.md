@@ -126,3 +126,7 @@ node skills/magpie-interaction/tests/live-hover.cjs chromium webkit
 ```
 
 实际鼠标固定在同一行，六次数据变化；两个宽度检查中间帧的身份、悬停阴影、键盘焦点、明确固定选择和跨预览区。虚拟时钟采样不代表实际 FPS。
+
+## 工具栏的收纳与焦点
+
+`node skills/magpie-layout/tests/priority-toolbar.cjs chromium webkit`：v0.2.31 回归覆盖 960/520/350/320 CSS px（含宽视口内窄容器）、原节点搬迁、Escape/Enter/Tab、焦点位于表单时不抢焦、320px 无文档横滚和禁用 JS 后按钮可见。负例为隐藏主按钮和取消焦点恢复。未测真实读屏、系统缩放、长译文或 RTL。

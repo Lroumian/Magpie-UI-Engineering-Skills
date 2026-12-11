@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review desk · Priority toolbar</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #f3f5f3; color: #182720; font: 15px/1.55 "DejaVu Sans", system-ui, sans-serif }
+main { inline-size: min(900px, calc(100% - 24px)); margin: clamp(20px, 6vw, 68px) auto }
+small { color: #456157; font: 700 .72rem/1.2 "DejaVu Sans", system-ui, sans-serif; letter-spacing: .14em }
+h1 { font-size: clamp(1.65rem, 5vw, 2.6rem); line-height: 1.13; margin: .45rem 0; letter-spacing: -.04em }
+.subtitle { margin: 0 0 1.35rem; color: #455a51 }
+#surface { border: 1px solid #b9cbc0; border-radius: 16px; background: white }
+.bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; padding: 14px; border-block-end: 1px solid #d7e1db; background: #fafcfb; border-radius: 15px 15px 0 0 }
+.scope { color: #486156; font-weight: 700; font-size: .77rem; letter-spacing: .08em }
+.controls, #secondary { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-inline-size: 0; max-inline-size: 100% }
+button, summary { padding: .51rem .7rem; min-block-size: 44px; color: #20382d; background: white; border: 1px solid #aebfb5; border-radius: 8px; font: 650 .85rem/1.3 "DejaVu Sans", system-ui, sans-serif; cursor: pointer; text-align: start; overflow-wrap: anywhere; max-inline-size: 100% }
+button:hover, summary:hover { background: #edf4ef }
+button:focus-visible, summary:focus-visible, textarea:focus-visible { outline: 3px solid #245fc3; outline-offset: 2px }
+#save { color: white; background: #22553e; border-color: #22553e }
+#save:hover { background: #143f2b }
+[data-mode="compact"] .scope, [data-mode="overflow"] .scope { display: none }
+details { position: relative; max-inline-size: 100% }
+details[hidden] { display: none }
+#drawer { inline-size: 0 }
+#drawer #secondary { inline-size: 164px; max-inline-size: min(164px, 66vw); display: grid; padding: 8px; position: absolute; z-index: 1; inset-block-start: calc(100% + 6px); inset-inline-start: 0; background: white; border: 1px solid #aebfb5; border-radius: 10px; box-shadow: 0 8px 20px #20382d24 }
+.body { padding: clamp(14px, 4vw, 28px) }
+h2 { font-size: 1.18rem; margin: 0 0 .3rem }
+.body p { margin: 0 0 1rem; color: #455a51 }
+label { display: block; margin-block-end: 6px; font-weight: 700 }
+textarea { inline-size: 100%; min-block-size: 96px; padding: 8px; color: inherit; background: #fafcfb; border: 1px solid #aebfb5; border-radius: 8px; font: inherit; resize: vertical }
+.body [role="status"] { min-block-size: 1.55em; margin: .45rem 0 0; color: #315d48 }
+</style>
+<main>
+  <small>ATELIER / REVIEW DESK</small>
+  <h1>Dispatch review</h1>
+  <p class="subtitle">Review the handoff for the Monday operations report.</p>
+  <section id="surface" aria-label="Report review">
+    <header class="bar">
+      <span class="scope" aria-hidden="true">REPORT ACTIONS</span>
+      <div class="controls" id="controls" role="group" aria-label="Report actions">
+        <button id="save" type="button">Save draft</button>
+        <div id="secondary">
+          <button id="export" type="button">Export report</button>
+          <button id="copy" type="button">Copy link</button>
+        </div>
+        <details id="more" hidden>
+          <summary>More actions</summary>
+          <div id="drawer"></div>
+        </details>
+      </div>
+    </header>
+    <div class="body">
+      <h2>Weekly operations</h2>
+      <p>Check the notes before handing this report to the next shift.</p>
+      <label for="notes">Handoff note</label>
+      <textarea id="notes"></textarea>
+      <p id="status" role="status"></p>
+    </div>
+  </section>
+</main>
+<script>
+(() => {
+  const byId = id => document.getElementById(id);
+  const surface = byId('surface'), controls = byId('controls'), group = byId('secondary');
+  const more = byId('more'), drawer = byId('drawer'), primary = byId('save');
+  const summary = more.querySelector('summary');
+  function fit() {
+    const width = surface.clientWidth;
+    // Example budgets, not Magpie values. Replace with measured product content.
+    const mode = width >= 600 ? 'wide' : width >= 420 ? 'compact' : 'overflow';
+    if (surface.dataset.mode === mode) return;
+    const previous = document.activeElement;
+    const movedFocus = group.contains(previous);
+    const summaryFocus = previous === summary;
+    if (mode === 'overflow') {
+      more.hidden = false;
+      if (movedFocus) more.open = true;
+      drawer.append(group);
+    } else {
+      if (group.parentNode !== controls) controls.insertBefore(group, more);
+      more.open = false;
+      more.hidden = true;
+    }
+    surface.dataset.mode = mode;
+    if (movedFocus && previous !== document.activeElement) previous.focus({preventScroll:true});
+    if (summaryFocus && more.hidden) primary.focus({preventScroll:true});
+  }
+  fit();
+  let frame = 0;
+  const schedule = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => { frame = 0; fit(); });
+  };
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(schedule).observe(surface);
+  else window.addEventListener('resize', schedule);
+  more.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !more.open) return;
+    event.preventDefault();
+    more.open = false;
+    summary.focus();
+  });
+  controls.addEventListener('click', event => {
+    const action = event.target.closest('button');
+    if (action) byId('status').textContent = action.textContent + ' selected.';
+  });
+})();
+</script>
+</html>
