@@ -105,7 +105,42 @@ const {chromium,webkit}=require('playwright');
           assert.match(await output.textContent(),/2 changed, 1 kept, 0 already current/);
           assert.equal(await preview.evaluate(el=>el===document.activeElement),true);
           assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-          console.log(`${name} ${width}px: single target and previewed batch, stale revisions blocked`);
+          await page.reload();
+          const fail=page.getByRole('checkbox',{name:'Simulate Build helper failing once'});
+          const retry=page.getByRole('button',{name:'Retry failed changes'});
+          const receipt=page.getByRole('region',{name:'Batch receipt'});
+          const row=key=>receipt.locator('[data-receipt="'+key+'"]');
+          async function partial(){
+            await fail.check();
+            await preview.press('Enter');
+            await desktopChoice.press('Space');
+            await commit.press('Enter');
+            assert.deepEqual(await bindings(),['Team source · revision 1','Personal copy']);
+            assert.equal(await build.textContent(),'No source');
+            assert.match(await output.textContent(),/1 changed, 1 kept, 0 already current, 1 failed/);
+            assert.match(await row('desktop').textContent(),/Changed.*1 attempt/s);
+            assert.match(await row('runner').textContent(),/Kept.*0 attempts/s);
+            assert.match(await row('build').textContent(),/Failed.*1 attempt/s);
+          }
+          await partial();
+          const unchanged=await row('desktop').textContent();
+          await retry.press('Enter');
+          assert.equal(await build.textContent(),'Team source · revision 1');
+          assert.equal(await row('desktop').textContent(),unchanged,'successful row must not be sent again');
+          assert.match(await row('build').textContent(),/Changed.*2 attempts/s);
+          assert.match(await output.textContent(),/2 changed, 1 kept, 0 already current/);
+          assert.equal(await retry.evaluate(el=>el===document.activeElement),true,'retry result must not lose keyboard focus');
+          assert.equal(await retry.getAttribute('aria-disabled'),'true');
+          await page.reload();
+          await partial();
+          const failed=await row('build').textContent();
+          await page.getByRole('button',{name:'Simulate catalog refresh in one second'}).press('Enter');
+          await page.clock.runFor(1050);
+          assert.equal(await retry.getAttribute('aria-disabled'),'true','changing version must invalidate retry');
+          await retry.dispatchEvent('click');
+          assert.equal(await row('build').textContent(),failed,'a stale retry must not re-send the failed row');
+          assert.equal(await build.textContent(),'No source');
+          console.log(`${name} ${width}px: single target, batch preview, partial receipt and isolated retry`);
         }finally{await page.close()}
       }
     }finally{await browser.close()}

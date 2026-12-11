@@ -12,7 +12,7 @@ article,dialog{border:1px solid var(--edge);border-radius:1rem;padding:1rem;back
 dialog{width:min(31rem,calc(100% - 2rem));max-height:calc(100% - 2rem);overflow:auto}
 dialog::backdrop{background:#101a2499}
 button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--edge);border-radius:.5rem;padding:.4rem .6rem;min-height:2.75rem;max-width:100%;text-align:start}
-button:disabled{opacity:.6}:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+button:disabled,button[aria-disabled=true]{opacity:.6}:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 #batch[open]{display:flex;flex-direction:column;overflow:hidden}
 .batch-body{min-height:0;overflow:auto;padding-inline:3px}
 #batch .actions{flex:none;margin-top:.5rem;padding-top:.55rem;border-top:1px solid var(--edge)}
@@ -45,6 +45,13 @@ code{overflow-wrap:anywhere}.actions{display:flex;flex-wrap:wrap;gap:.5rem}
     </article>
   </div>
   <p id="result" role="status"></p>
+  <section id="receipt" aria-labelledby="receipt-title" hidden>
+    <h2 id="receipt-title">Batch receipt</h2>
+    <ul id="receipt-lines"></ul>
+    <button id="retry" aria-describedby="retry-note">Retry failed changes</button>
+    <p id="retry-note"></p>
+  </section>
+  <p><label><input type="checkbox" id="fail-build"> Simulate Build helper failing once</label></p>
   <button id="preview">Preview batch</button>
   <button id="refresh">Simulate catalog refresh in one second</button>
   <dialog id="comparison" aria-labelledby="compare-title">
@@ -80,7 +87,7 @@ const targets=new Map([
   ['build',{label:'Build helper',path:null,revision:null}]
 ]);
 const dialog=$('comparison'), batch=$('batch');
-let catalogRevision=1, selection, plan;
+let catalogRevision=1, selection, plan, receipt;
 const sourceLabel=r=>r===null?'Personal copy':'Team source · revision '+r;
 function refreshComparison(){
   if(!dialog.open||!selection)return;
@@ -108,11 +115,13 @@ $('apply').addEventListener('click',()=>{
   $(choice.target+'-source').textContent=sourceLabel(current.revision);
   dialog.close();
   $('result').textContent=current.label+' now uses example/team-tools · revision '+current.revision+'. Personal copy kept.';
+  refreshRetry();
 });
 $('refresh').addEventListener('click',()=>setTimeout(()=>{
   $('catalog-version').textContent='revision '+(++catalogRevision);
   refreshComparison();
   updateBatch();
+  refreshRetry();
 },1000));
 function batchStale(){
   return plan.revision!==catalogRevision||plan.rows.some(row=>targets.get(row.id)?.revision!==row.previous);
@@ -164,18 +173,69 @@ $('preview').addEventListener('click',()=>{
   batch.showModal();
   updateBatch();
 });
+function writeBinding(row, revision){
+  row.attempts++;
+  if(row.id==='build'&&$('fail-build').checked){
+    $('fail-build').checked=false;
+    row.state='Failed';
+    return;
+  }
+  targets.get(row.id).revision=revision;
+  $(row.id+'-source').textContent=sourceLabel(revision);
+  row.state='Changed';
+}
+function renderReceiptRow(row){
+  const attempts=row.attempts+' attempt'+(row.attempts===1?'':'s');
+  const detail=row.state==='Failed'?' — temporary failure; previous source retained.':'.';
+  row.line.textContent=targets.get(row.id).label+': '+row.state+' ('+attempts+')'+detail;
+}
+function receiptSummary(){
+  const tally=state=>receipt.rows.filter(row=>row.state===state).length;
+  const failed=tally('Failed');
+  $('result').textContent=tally('Changed')+' changed, '+tally('Kept')+' kept, '+tally('Already current')+' already current'+(failed?', '+failed+' failed.':'.');
+}
+function retryRows(){
+  return receipt?.rows.filter(row=>row.state==='Failed')||[];
+}
+function retryIsStale(rows){
+  return receipt.revision!==catalogRevision||rows.some(row=>targets.get(row.id)?.revision!==row.previous);
+}
+function refreshRetry(){
+  if(!receipt)return;
+  const rows=retryRows(), stale=rows.length>0&&retryIsStale(rows);
+  $('retry').setAttribute('aria-disabled',String(stale||!rows.length));
+  $('retry-note').textContent=stale?'Sources changed. Preview a new batch instead.'
+    :rows.length?'Retries only failed targets at the reviewed revision.':'No failed targets to retry.';
+}
 $('commit').addEventListener('click',()=>{
   if(!batch.open||!plan||batchStale())return updateBatch();
   const chosen=plan.rows.filter(row=>row.checkbox?.checked);
   if(!chosen.length)return;
-  for(const row of chosen){
-    targets.get(row.id).revision=plan.revision;
-    $(row.id+'-source').textContent=sourceLabel(plan.revision);
+  receipt={revision:plan.revision,rows:plan.rows.map(row=>{
+    const line=document.createElement('li');
+    line.dataset.receipt=row.id;
+    return {id:row.id,previous:row.previous,line,attempts:0,
+      state:!row.checkbox?'Already current':row.checkbox.checked?'Selected':'Kept'};
+  })};
+  for(const row of receipt.rows){
+    if(row.state==='Selected')writeBinding(row,receipt.revision);
+    renderReceiptRow(row);
   }
-  const current=plan.rows.filter(row=>!row.checkbox).length;
-  const kept=plan.rows.length-current-chosen.length;
+  $('receipt-lines').replaceChildren(...receipt.rows.map(row=>row.line));
+  $('receipt').hidden=false;
   batch.close();
-  $('result').textContent=chosen.length+' changed, '+kept+' kept, '+current+' already current.';
+  receiptSummary();
+  refreshRetry();
+});
+$('retry').addEventListener('click',()=>{
+  const rows=retryRows();
+  if(!rows.length||retryIsStale(rows))return refreshRetry();
+  for(const row of rows){
+    writeBinding(row,receipt.revision);
+    renderReceiptRow(row);
+  }
+  receiptSummary();
+  refreshRetry();
 });
 </script>
 </html>

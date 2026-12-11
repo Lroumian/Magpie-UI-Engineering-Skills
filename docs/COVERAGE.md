@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.68
+# 覆盖状态 / v0.2.69
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -160,3 +160,7 @@ v0.2.62 上游前进四个提交至 [81e3f13](https://github.com/yetone/magpie/c
 ### v0.2.68：批量冲突预览
 
 上游 [`d3e028b` 的冲突分流](https://github.com/yetone/magpie/blob/d3e028bec7490feb52e1257cc1edc5eb163cbd12/internal/gui/assets/plugins/library/client.js#L12543-L12558)和全局策略确认分开核对。[同期主线 `468e3c6`](https://github.com/yetone/magpie/compare/d3e028bec7490feb52e1257cc1edc5eb163cbd12...468e3c6b25684028760a0df0d7095d8d03d454a3) 未改 GUI，fork 仍在 `7a22122`。独立案例只改内存绑定，不验证真实备份。下轮继续核查部分执行失败时的逐项回执和只重试失败项。
+
+### v0.2.69：部分失败和重试
+
+对照 [`d3e028b` 的批量更新回执](https://github.com/yetone/magpie/blob/d3e028bec7490feb52e1257cc1edc5eb163cbd12/internal/gui/assets/plugins/library/client.js#L10870-L10895)，不把源项目的更新 API 与切换绑定的 API 混为一谈。[同期上游 `d692676`](https://github.com/yetone/magpie/compare/d3e028bec7490feb52e1257cc1edc5eb163cbd12...d6926761f6a9b2c0b5d5d880b8a498988561a36d) 尚未改 GUI，fork 仍在 `7a22122`。下一轮回到交付包，按两份不同版本、同一沙盒目标检查当前安装器的升级/冲突语义。
