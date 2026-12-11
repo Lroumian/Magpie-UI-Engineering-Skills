@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.69
+# 覆盖状态 / v0.2.70
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -164,3 +164,7 @@ v0.2.62 上游前进四个提交至 [81e3f13](https://github.com/yetone/magpie/c
 ### v0.2.69：部分失败和重试
 
 对照 [`d3e028b` 的批量更新回执](https://github.com/yetone/magpie/blob/d3e028bec7490feb52e1257cc1edc5eb163cbd12/internal/gui/assets/plugins/library/client.js#L10870-L10895)，不把源项目的更新 API 与切换绑定的 API 混为一谈。[同期上游 `d692676`](https://github.com/yetone/magpie/compare/d3e028bec7490feb52e1257cc1edc5eb163cbd12...d6926761f6a9b2c0b5d5d880b8a498988561a36d) 尚未改 GUI，fork 仍在 `7a22122`。下一轮回到交付包，按两份不同版本、同一沙盒目标检查当前安装器的升级/冲突语义。
+
+### v0.2.70：离线升级预览
+
+使用 [v0.2.68](https://github.com/Lroumian/Magpie-UI-Engineering-Skills/commit/9d2c57d7c11483c65b91f53cce6b7d71a678ff2a) 与 [v0.2.69](https://github.com/Lroumian/Magpie-UI-Engineering-Skills/commit/e279b42b02750e1f2c2f8ffdd3f4b2b5181f1843) 的包快照核对纯版本差异与本地修改；这是本站安装器行为，不是 Magpie 安装器特性。Codex/Claude Code/OpenCode 的临时项目路径全通过，未运行本机宿主。下一轮验证显式应用时的安全替换与失败回退策略，继续保持默认只读。

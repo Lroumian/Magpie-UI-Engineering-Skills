@@ -18,17 +18,72 @@ def content_map(directory):
     return files
 
 
+def skill_directory(path):
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise ValueError(f"Unsafe skill directory: {path}")
+    return path.is_dir()
+
+
+def changed_paths(before, after):
+    # Keys can contain spaces or control characters. Printed paths use repr.
+    return sorted(p.as_posix() for p in before.keys() | after.keys()
+                  if before.get(p) != after.get(p))
+
+
+def compare_package(target, baseline):
+    old_skills = baseline / "skills"
+    if not skill_directory(old_skills) or not any(old_skills.glob("*/SKILL.md")):
+        raise ValueError("Baseline must be the root of an extracted older package (with skills/).")
+
+    rows = []
+    for skill in sorted(SOURCE.iterdir()):
+        if not (skill / "SKILL.md").is_file():
+            continue
+        dest = target / skill.name
+        old = old_skills / skill.name
+        if not skill_directory(dest):
+            rows.append((skill.name, "missing", [], []))
+            continue
+        incoming, installed = content_map(skill), content_map(dest)
+        if incoming == installed:
+            rows.append((skill.name, "current", [], []))
+            continue
+        if not skill_directory(old) or not (old / "SKILL.md").is_file():
+            rows.append((skill.name, "no-baseline", [], []))
+            continue
+        original = content_map(old)
+        state = ("package-only" if installed == original else
+                 "local-only" if incoming == original else "both-changed")
+        rows.append((skill.name, state, changed_paths(original, installed),
+                     changed_paths(original, incoming)))
+
+    print(f"Upgrade preview (read-only): {len(rows)} skills → {target}")
+    for name, state, local, incoming in rows:
+        print(f"  {state}  {name}")
+        for label, paths in (("project", local), ("package", incoming)):
+            for path in paths:
+                print(f"    {label}: {path!r}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", choices=TARGETS)
     parser.add_argument("--project", required=True, type=Path)
     parser.add_argument("--apply", action="store_true", help="Copy files (default is preview only)")
+    parser.add_argument("--baseline", type=Path,
+                        help="Compare against the extracted previous package, without writing")
     args = parser.parse_args()
+    if args.baseline is not None and args.apply:
+        parser.error("--baseline is read-only and cannot be combined with --apply")
     project = args.project.resolve(strict=True)
     host_dir = project / TARGETS[args.target]
     target = host_dir / "skills"
     if any(p.is_symlink() or (p.exists() and not p.is_dir()) for p in (host_dir, target)):
         raise ValueError(f"Unsafe target: {target}")
+    if args.baseline is not None:
+        compare_package(target, args.baseline.resolve(strict=True))
+        return
+
     plan = []
     for skill in sorted(SOURCE.iterdir()):
         if not (skill / "SKILL.md").is_file():

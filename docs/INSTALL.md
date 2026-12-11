@@ -31,7 +31,7 @@ python scripts/install.py codex --project "D:\Work\MyApp" --apply
 | `opencode` | `.opencode/skills/` | OpenCode |
 | `shared` | `.agents/skills/` | 多个明确支持共享目录的宿主 |
 
-默认只预览；`--apply` 也不会覆盖有变化的同名目录。重复安装相同内容会跳过。遇到版本差异先比较原项目中的改动，保留用户修改后再手动安装新版。脚本不执行技能示例，不改全局配置，不联网。
+默认只预览；`--apply` 也不会覆盖有变化的同名目录。重复安装相同内容会跳过。已有旧包时，用 [离线升级预览](OFFLINE.md#已经装过旧版先检查差异) 区分版本变化与本地修改；没有旧包或遇到冲突，保留原目录，另装副本再比较。脚本不执行技能示例，不改全局配置，不联网。
 
 ## Claude Code：仓库市场入口
 

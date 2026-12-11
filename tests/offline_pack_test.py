@@ -1,5 +1,6 @@
 """Build and extract a fresh archive before testing the public install entry point."""
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -58,6 +59,52 @@ class OfflinePackTest(unittest.TestCase):
                     edited.write_bytes(b"project edit")
                     self.assertNotEqual(0, run(*args, "--apply").returncode)
                     self.assertEqual(b"project edit", edited.read_bytes())
+
+    def test_two_archive_upgrade_preview_never_replaces(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            current_zip, old_zip = base / "current.zip", base / "baseline.zip"
+            current_dir, old_dir = base / "current", base / "baseline"
+            current_dir.mkdir()
+            old_dir.mkdir()
+            current = current_dir / PREFIX
+            old = old_dir / PREFIX
+            self.assertEqual(0, run(BUILDER, current_zip).returncode)
+            with ZipFile(current_zip) as archive:
+                archive.extractall(current_dir)
+            old_stage = base / "older-source"
+            shutil.copytree(current, old_stage)
+            for skill in ("magpie-motion", "magpie-components"):
+                path = old_stage / "skills" / skill / "SKILL.md"
+                path.write_bytes(path.read_bytes() + b"\nOld release fixture.\n")
+            self.assertEqual(0, run(old_stage / "scripts/build_offline.py", old_zip).returncode)
+            with ZipFile(old_zip) as archive:
+                archive.extractall(old_dir)
+            for host, folder in TARGETS.items():
+                with self.subTest(host=host):
+                    project = base / ("existing project " + host)
+                    project.mkdir()
+                    target = project / folder / "skills"
+                    args = (host, "--project", project)
+                    self.assertEqual(0, run(old / "scripts/install.py", *args, "--apply").returncode)
+                    (target / "magpie-components" / "my-note.md").write_bytes(b"local note")
+                    (target / "magpie-interaction" / "my-note.md").write_bytes(b"another local note")
+                    shutil.rmtree(target / "magpie-layout")
+                    before = {p.relative_to(project): p.read_bytes()
+                              for p in project.rglob("*") if p.is_file()}
+                    commands = (current / "scripts/install.py", *args)
+                    report = run(*commands, "--baseline", old)
+                    self.assertEqual(0, report.returncode, report.stderr)
+                    for row in ("package-only  magpie-motion", "both-changed  magpie-components",
+                                "local-only  magpie-interaction", "missing  magpie-layout",
+                                "current  magpie-ui-engineering"):
+                        self.assertIn(row, report.stdout)
+                    self.assertIn("my-note.md", report.stdout)
+                    self.assertNotEqual(0, run(*commands, "--baseline", old, "--apply").returncode)
+                    self.assertNotEqual(0, run(*commands, "--apply").returncode)
+                    self.assertNotEqual(0, run(*commands, "--baseline", base).returncode)
+                    self.assertEqual(before, {p.relative_to(project): p.read_bytes()
+                                              for p in project.rglob("*") if p.is_file()})
 
     def test_only_manifest_files_are_read(self):
         with tempfile.TemporaryDirectory() as tmp:

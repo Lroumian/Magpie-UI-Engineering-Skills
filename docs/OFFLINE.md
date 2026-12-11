@@ -13,6 +13,22 @@ python -X utf8 scripts/install.py codex --project "D:\Work\MyApp" --apply
 
 第一条只预览，第二条写入。Claude Code 把 `codex` 换成 `claude`，OpenCode 换成 `opencode`。重复安装不覆盖项目中修改过的技能。装完后在**目标项目**新开对话，用 [首次使用提示词](../README.md#第一次使用) 确认入口被发现。无需安装也可直接打开 [动效示例](../skills/magpie-motion/examples/reversible-panel.html)。
 
+## 已经装过旧版：先检查差异
+
+保留当时安装用的旧 ZIP，并解压到单独目录。在**新包**目录运行：
+
+```powershell
+python -X utf8 scripts/install.py codex --project "D:\Work\MyApp" --baseline "D:\Downloads\OldMagpiePack\magpie-ui-engineering"
+```
+
+`--baseline` 指向当初实际安装的旧包根目录，不指向 `skills` 子目录。报告按字节比较旧包、项目现状、新包，表明哪边变了；不打印内容。
+
+- `package-only`：项目仍与旧包相同，只有新包变了。
+- `local-only`：新旧包相同，但项目不同；`both-changed`：新包和项目都与旧包不同，先人工比对。
+- `current`：已与新包相同；`missing`：目标未安装；`no-baseline`：目标有同名内容且不同，但旧包没有可比较记录。
+
+这是只读诊断，**不能与 `--apply` 同用**。普通安装仍拒绝覆盖不同的目录；报告也不代替备份或语义合并。没有旧包就不要用随便找的一版冒充基线：可把新版先装到另一个空项目查看差异。
+
 ## 已有 Magpie CLI
 
 不要为同一项目两次安装同名技能。在解压目录运行：
