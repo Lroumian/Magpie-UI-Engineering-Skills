@@ -13,6 +13,12 @@ const {chromium,webkit}=require('playwright');
         try{
           const network=[];
           await page.route(/^https?:/,r=>{network.push(r.request().url());return r.abort()});
+          await page.addInitScript(()=>{
+            window.demoCopies=[];
+            Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+              writeText(value){return new Promise((resolve,reject)=>window.demoCopies.push({value,resolve,reject}));}
+            }});
+          });
           const start=new Date('2025-01-01T00:00:00Z');
           await page.clock.install({time:start});await page.clock.pauseAt(new Date(+start+1000));
           await page.goto(pathToFileURL(resolve(process.env.EXTERNAL_APPROVAL_FIXTURE||join(__dirname,'../examples/external-approval.html'))).href);
@@ -53,8 +59,47 @@ const {chromium,webkit}=require('playwright');
           assert.equal(await local.textContent(),second);
           assert.equal(await check.evaluate(el=>el===document.activeElement),true);
           assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+          const file=page.getByRole('button',{name:'Copy setup filename'});
+          const code=page.getByRole('button',{name:'Copy workspace reference'});
+          const fileInput=page.getByLabel('Setup filename (demo)',{exact:true});
+          const codeInput=page.getByLabel('Workspace reference (demo)',{exact:true});
+          const fileFeedback=page.locator('#file-feedback'), codeFeedback=page.locator('#code-feedback');
+          const calls=()=>page.evaluate(()=>window.demoCopies.map(x=>x.value));
+          const settle=(i,ok)=>page.evaluate(([i,ok])=>window.demoCopies[i][ok?'resolve':'reject'](),[i,ok]);
+          const approved=await status.textContent(), filename=await fileInput.inputValue(), reference=await codeInput.inputValue();
+          await file.press('Enter');
+          assert.match(await fileFeedback.textContent(),/Copying/);
+          assert.equal(await codeFeedback.textContent(),'');
+          await code.press('Space');
+          assert.deepEqual(await calls(),[filename],'no second clipboard write while first is unresolved');
+          assert.equal(await code.getAttribute('aria-disabled'),'true');
+          assert.equal(await code.evaluate(el=>el===document.activeElement),true);
+          await settle(0,true);
+          await page.waitForFunction(()=>document.querySelector('#file-feedback').textContent.includes('copied'));
+          assert.equal(await codeFeedback.textContent(),'');
+          await code.press('Space');
+          assert.deepEqual(await calls(),[filename,reference]);
+          await settle(1,false);
+          await page.waitForFunction(()=>document.querySelector('#code-feedback').textContent.includes('manually'));
+          assert.match(await fileFeedback.textContent(),/filename copied/i);
+          assert.equal(await code.evaluate(el=>el===document.activeElement),true,'copy failure must not move focus');
+          await page.keyboard.press('Shift+Tab');
+          assert.equal(await codeInput.evaluate(el=>el===document.activeElement),true);
+          assert.equal(await codeInput.evaluate(el=>el.value.slice(el.selectionStart,el.selectionEnd)),reference);
+          assert.equal(await status.textContent(),approved,'clipboard results must not change external approval');
+          assert.equal(await launch.isEnabled(),true);
+          await code.press('Enter');
+          await prepare.press('Enter');
+          assert.notEqual(await codeInput.inputValue(),reference);
+          assert.equal(await code.getAttribute('aria-disabled'),'true','replacement does not release an old clipboard writer');
+          await settle(2,true);
+          await page.waitForFunction(()=>document.querySelector('#copy-code').getAttribute('aria-disabled')!=='true');
+          assert.equal(await codeFeedback.textContent(),'','late copied value is not credited to new package');
+          assert.match(await status.textContent(),/Approval not checked/);
+          assert.equal(await launch.isDisabled(),true);
+          assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
           assert.deepEqual(network,[]);
-          console.log(`${name} ${width}px: separate receipts, timeout, replacement and approval passed`);
+          console.log(`${name} ${width}px: separate approval and clipboard feedback, serialized writes and stale receipts passed`);
         }finally{await page.close()}
       }
     }finally{await browser.close()}

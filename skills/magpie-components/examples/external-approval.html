@@ -10,8 +10,15 @@ article{padding:1rem;border:1px solid var(--line);border-radius:1rem;background:
 h1,h2{line-height:1.25}
 h2{font-size:1rem;margin:.5rem 0}
 section{padding-block:.75rem;border-top:1px solid var(--line)}
-button,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:.5rem;min-height:2.75rem;padding:.35rem .5rem;max-width:100%;white-space:normal;text-align:start}
+button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:.5rem;min-height:2.75rem;padding:.35rem .5rem;max-width:100%;white-space:normal;text-align:start}
 select{display:block}
+input{width:100%;display:block}
+button[aria-disabled=true]{opacity:.65}
+.copy-actions{display:grid;gap:.55rem;margin-top:.6rem}
+.copy-actions[hidden]{display:none}
+.copy-actions label{display:block}
+.copy-actions button{margin-top:.25rem}
+.copy-actions p:empty{margin:0}
 *:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 output,code{overflow-wrap:anywhere} p{margin:.4rem 0}
 .actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.5rem}
@@ -24,6 +31,20 @@ output,code{overflow-wrap:anywhere} p{margin:.4rem 0}
     <h2 id="setup-title">Local setup</h2>
     <p id="local">Not prepared.</p>
     <button id="prepare">Prepare demo file</button>
+    <div class="copy-actions" id="copy-actions" hidden>
+      <div>
+        <label for="filename-value">Setup filename (demo)</label>
+        <input id="filename-value" readonly>
+        <button id="copy-file">Copy setup filename</button>
+        <p id="file-feedback" role="status"></p>
+      </div>
+      <div>
+        <label for="reference-value">Workspace reference (demo)</label>
+        <input id="reference-value" readonly>
+        <button id="copy-code">Copy workspace reference</button>
+        <p id="code-feedback" role="status"></p>
+      </div>
+    </div>
   </section>
   <section aria-labelledby="remote-title">
     <h2 id="remote-title">Approval in Field Notes</h2>
@@ -39,12 +60,45 @@ output,code{overflow-wrap:anywhere} p{margin:.4rem 0}
 </main>
 <script>
 const $ = id => document.getElementById(id);
-let revision=0, pending=null;
+let revision=0, pending=null, clipboardBusy=false;
+const copies=[
+  {button:$('copy-file'),input:$('filename-value'),feedback:$('file-feedback'),label:'Setup filename'},
+  {button:$('copy-code'),input:$('reference-value'),feedback:$('code-feedback'),label:'Workspace reference'}
+];
+function clipboardLock(locked){
+  clipboardBusy=locked;
+  for(const {button} of copies){
+    if(locked)button.setAttribute('aria-disabled','true');
+    else button.removeAttribute('aria-disabled');
+  }
+}
+for(const {input} of copies)input.addEventListener('focus',()=>input.select());
+for(const {button,input,feedback,label} of copies)button.addEventListener('click',async()=>{
+  if(!revision||clipboardBusy)return;
+  const sourceRevision=revision;
+  clipboardLock(true);
+  feedback.textContent='Copying '+label.toLowerCase()+'…';
+  let copied=false;
+  try{
+    await navigator.clipboard.writeText(input.value);
+    copied=true;
+  }catch{}
+  finally{
+    clipboardLock(false);
+    if(sourceRevision===revision)feedback.textContent=copied
+      ? label+' copied.'
+      : 'Could not copy. Select the '+label.toLowerCase()+' above and copy it manually.';
+  }
+});
 $('prepare').addEventListener('click',()=>{
   const file='field-notes-'+(++revision)+'.setup';
   pending=null;
   $('local').textContent='Setup file prepared: '+file+' (simulated).';
   $('file').textContent=file;
+  $('filename-value').value=file;
+  $('reference-value').value='FIELD-NOTES-DEMO-'+revision;
+  $('copy-actions').hidden=false;
+  for(const {feedback} of copies)feedback.textContent='';
   $('instructions').hidden=false;
   $('approval').textContent='Approval not checked for this file.';
   $('launch').disabled=true;
