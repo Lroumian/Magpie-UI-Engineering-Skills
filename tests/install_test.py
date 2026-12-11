@@ -1,8 +1,11 @@
+import importlib.util
+import shutil
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/install.py"
 
@@ -22,6 +25,34 @@ class InstallTest(unittest.TestCase):
             (target / "magpie-interaction/SKILL.md").unlink()
             self.assertNotEqual(0, call("--apply").returncode)
             self.assertEqual("User changes", current.read_text())
+
+    def test_upgrade_rename_failure_restores_original(self):
+        spec = importlib.util.spec_from_file_location("installer", SCRIPT)
+        installer = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(installer)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            old = root / "baseline"
+            target = root / "project/.agents/skills"
+            name = "magpie-motion"
+            source = installer.SOURCE / name
+            baseline_skill = old / "skills" / name
+            shutil.copytree(source, baseline_skill)
+            (baseline_skill / "SKILL.md").write_bytes(b"older installed skill")
+            shutil.copytree(baseline_skill, target / name)
+            expected = installer.content_map(target / name)
+            filename = Path.rename
+
+            def interrupted(path, next_path):
+                if path.name == "incoming":
+                    raise OSError("synthetic directory move failure")
+                return filename(path, next_path)
+
+            with patch.object(Path, "rename", interrupted):
+                with self.assertRaisesRegex(OSError, "Original restored"):
+                    installer.upgrade_one(target, old, name)
+            self.assertEqual(expected, installer.content_map(target / name))
+            self.assertEqual(["magpie-motion"], [path.name for path in target.iterdir()])
 
     def test_targets_are_documented(self):
         with tempfile.TemporaryDirectory() as tmp:

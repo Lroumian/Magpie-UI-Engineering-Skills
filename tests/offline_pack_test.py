@@ -105,6 +105,28 @@ class OfflinePackTest(unittest.TestCase):
                     self.assertNotEqual(0, run(*commands, "--baseline", base).returncode)
                     self.assertEqual(before, {p.relative_to(project): p.read_bytes()
                                               for p in project.rglob("*") if p.is_file()})
+                    self.assertNotEqual(0, run(*commands, "--baseline", project / folder,
+                                               "--upgrade", "magpie-components").returncode)
+                    refused = run(*commands, "--baseline", old, "--upgrade", "magpie-components")
+                    self.assertNotEqual(0, refused.returncode)
+                    self.assertIn("Local content differs", refused.stderr)
+                    self.assertEqual(list((project / folder).glob(".magpie-upgrade-*")), [])
+                    self.assertNotEqual(0, run(*commands, "--baseline", old, "--upgrade", "../magpie-motion").returncode)
+                    applied = run(*commands, "--baseline", old, "--upgrade", "magpie-motion")
+                    self.assertEqual(0, applied.returncode, applied.stderr)
+                    backups = list((project / folder).glob(".magpie-upgrade-*/magpie-motion"))
+                    self.assertEqual(1, len(backups))
+                    def snapshot(folder):
+                        return {p.relative_to(folder): p.read_bytes()
+                                for p in folder.rglob("*") if p.is_file()}
+                    self.assertEqual(snapshot(old / "skills/magpie-motion"), snapshot(backups[0]))
+                    self.assertEqual(snapshot(current / "skills/magpie-motion"), snapshot(target / "magpie-motion"))
+                    self.assertEqual(b"local note", (target / "magpie-components/my-note.md").read_bytes())
+                    self.assertEqual(b"another local note", (target / "magpie-interaction/my-note.md").read_bytes())
+                    self.assertFalse((target / "magpie-layout").exists())
+                    again = run(*commands, "--baseline", old, "--upgrade", "magpie-motion")
+                    self.assertEqual(0, again.returncode, again.stderr)
+                    self.assertEqual(backups, list((project / folder).glob(".magpie-upgrade-*/magpie-motion")))
 
     def test_only_manifest_files_are_read(self):
         with tempfile.TemporaryDirectory() as tmp:

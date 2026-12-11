@@ -27,7 +27,17 @@ python -X utf8 scripts/install.py codex --project "D:\Work\MyApp" --baseline "D:
 - `local-only`：新旧包相同，但项目不同；`both-changed`：新包和项目都与旧包不同，先人工比对。
 - `current`：已与新包相同；`missing`：目标未安装；`no-baseline`：目标有同名内容且不同，但旧包没有可比较记录。
 
-这是只读诊断，**不能与 `--apply` 同用**。普通安装仍拒绝覆盖不同的目录；报告也不代替备份或语义合并。没有旧包就不要用随便找的一版冒充基线：可把新版先装到另一个空项目查看差异。
+单独使用 `--baseline` 是只读诊断，**不能与 `--apply` 同用**。普通安装仍拒绝覆盖不同的目录；报告也不代替备份或语义合并。没有旧包就不要用随便找的一版冒充基线：可把新版先装到另一个空项目查看差异。
+
+## 只升级一项未修改的技能
+
+先运行上面的只读预览，选择 `package-only` 的技能。关闭正在使用该项目的 Agent 和其他安装进程，在**新包**目录明确运行：
+
+```powershell
+python -X utf8 scripts/install.py codex --project "D:\Work\MyApp" --baseline "D:\Downloads\OldMagpiePack\magpie-ui-engineering" --upgrade magpie-components
+```
+
+每次只允许一个包内技能名，不会顺带补装或改其他目录。执行前重新核对目标与原始旧包；有本地差异则拒绝。脚本先准备并验证新版，再移走旧目录；成功则打印保留的原件路径，原件位于宿主目录内的 `.magpie-upgrade-…`，但不在 `skills/` 内。普通文件操作失败且目标仍空时会尝试移回原件。脚本被强制结束、停电或有其他进程同时写入的情况不保证自动恢复；有异常先保留备份，不要重复执行覆盖命令。手工恢复需先把当前版本另存并检查新改动，再把备份移回原目录。未在原生 Windows 验证文件占用情形。
 
 ## 已有 Magpie CLI
 

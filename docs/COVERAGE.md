@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.70
+# 覆盖状态 / v0.2.71
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -168,3 +168,7 @@ v0.2.62 上游前进四个提交至 [81e3f13](https://github.com/yetone/magpie/c
 ### v0.2.70：离线升级预览
 
 使用 [v0.2.68](https://github.com/Lroumian/Magpie-UI-Engineering-Skills/commit/9d2c57d7c11483c65b91f53cce6b7d71a678ff2a) 与 [v0.2.69](https://github.com/Lroumian/Magpie-UI-Engineering-Skills/commit/e279b42b02750e1f2c2f8ffdd3f4b2b5181f1843) 的包快照核对纯版本差异与本地修改；这是本站安装器行为，不是 Magpie 安装器特性。Codex/Claude Code/OpenCode 的临时项目路径全通过，未运行本机宿主。下一轮验证显式应用时的安全替换与失败回退策略，继续保持默认只读。
+
+### v0.2.71：单项升级与恢复
+
+以 [v0.2.68 包快照](https://github.com/Lroumian/Magpie-UI-Engineering-Skills/commit/9d2c57d7c11483c65b91f53cce6b7d71a678ff2a)为基线，三种宿主路径在临时目录升级原版 `magpie-components`、核对原目录并拒绝修改过的副本。注入把暂存目录移入目标时的故障，原件恢复。不是 Windows 实机、崩溃恢复或 Magpie Library 的替换功能。下一轮核查备份恢复能否带清晰预览、冲突提示，以及恢复期间不覆盖后加的修改。
