@@ -44,7 +44,7 @@ description: Use when implementing or refactoring UI controls, dialogs, account 
 
 ## 临时停用与恢复
 
-有期限和只能手动恢复要区分。定时停用显示含时区的实际截至值；到点只核实，不直接宣布已恢复。看 [临时停用规则、反例与队列示例](references/timed-pause.md)。
+有期限和只能手动恢复要区分。定时停用显示含时区的实际截至值；到点只核实，不直接宣布已恢复；回到前台补查，失败保留上次回执，旧回包不压过新操作。看 [临时停用规则、反例与队列示例](references/timed-pause.md)。
 
 ## 显示名与实际筛选
 

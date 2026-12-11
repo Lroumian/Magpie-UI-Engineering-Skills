@@ -34,7 +34,9 @@ button[type=submit]{color:var(--accent);font-weight:bold}button[aria-disabled=tr
       </div>
     </form>
   </article>
-  <aside><label><input id="slow" type="checkbox"> Delay simulated recovery</label><small>Demo only. State lives in this page, not in a service.</small></aside>
+  <aside><label><input id="slow" type="checkbox"> Delay simulated recovery</label>
+    <label><input id="fail" type="checkbox"> Fail simulated check</label>
+    <label><input id="late" type="checkbox"> Delay simulated check response</label><small>Demo only. State lives in this page, not in a service.</small></aside>
 </main>
 <script>
 const get = id => document.getElementById(id);
@@ -43,52 +45,73 @@ const form=document.querySelector('form'), apply=form.querySelector('button'), r
 const wait = ms => new Promise(resolve=>setTimeout(resolve,ms));
 const format = new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short'});
 const zone = new Intl.DateTimeFormat('en-GB',{timeZoneName:'short'});
-let stored={mode:'active'}, snapshot={...stored}, busy=false, clock=0, phase='';
+let stored={mode:'active'}, snapshot={...stored}, writing=false, reading=false, readTicket=0, clock=0, phase='';
+const due=()=>snapshot.mode==='timed'&&Date.now()>=snapshot.until;
 function simulatedRead(){
   if(stored.mode==='timed' && Date.now()>=stored.until && !get('slow').checked) stored={mode:'active'};
   return {...stored};
 }
 function render(){
   state.textContent=phase==='expiry'?'Checking whether it resumed':
-    snapshot.mode==='timed'?(Date.now()>=snapshot.until?'Scheduled time passed; still paused':'Paused until scheduled time'):
+    phase==='unknown'?'Current state unverified':
+    snapshot.mode==='timed'?(due()?'Scheduled time passed; still paused':'Paused until scheduled time'):
     snapshot.mode==='manual'?'Paused until manually resumed':'Active';
   deadline.replaceChildren();
   if(snapshot.mode==='timed'){
     const t=document.createElement('time'), date=new Date(snapshot.until);
     t.dateTime=date.toISOString();
     t.textContent=format.format(date)+' '+zone.formatToParts(date).find(x=>x.type==='timeZoneName').value;
-    deadline.append(phase==='expiry'||Date.now()>=snapshot.until?'Scheduled resume: ':'Expected resume: ',t);
+    deadline.append(phase==='expiry'||due()?'Scheduled resume: ':'Expected resume: ',t);
   }
-  for(const button of [apply,read]) button.setAttribute('aria-disabled',String(busy));
+  apply.setAttribute('aria-disabled',String(writing));
+  read.setAttribute('aria-disabled',String(writing||reading));
 }
 function schedule(){
   clearTimeout(clock);
-  if(snapshot.mode==='timed' && snapshot.until>Date.now())
-    clock=setTimeout(()=>check(true),snapshot.until-Date.now());
+  if(snapshot.mode==='timed' && !due())
+    clock=setTimeout(()=>{if(!document.hidden)check(true);},snapshot.until-Date.now());
 }
 async function check(atDeadline){
-  if(busy)return;
-  busy=true;
-  if(atDeadline)phase='expiry';
+  if(writing||reading)return;
+  const ticket=++readTicket;
+  reading=true;
+  if(atDeadline||due())phase='expiry';
   render();
-  await wait(120);
-  snapshot=simulatedRead();
-  busy=false;phase='';
+  const fail=get('fail').checked;
+  // Capture the snapshot at request time so a delayed reply can really be stale.
+  const result=fail?null:simulatedRead();
+  await wait(get('late').checked?625:120);
+  if(ticket!==readTicket)return;
+  reading=false;
+  if(!result){
+    phase='unknown';
+    render();
+    status.textContent='Could not check. Last confirmed state: '+(snapshot.mode==='active'?'active.':'paused.');
+    return;
+  }
+  snapshot=result;
+  phase='';
   render();schedule();
-  status.textContent=snapshot.mode==='active'?'Queue is active.':snapshot.mode==='timed'&&Date.now()>=snapshot.until
+  status.textContent=snapshot.mode==='active'?'Queue is active.':due()
     ?'Queue is still paused. Check again when ready.':'Queue is paused.';
 }
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden && due())check(true);
+});
 form.addEventListener('submit',async e=>{
   e.preventDefault();
-  if(busy)return;
+  if(writing)return;
+  ++readTicket; // A new user choice supersedes earlier status checks.
+  reading=false;
+  phase='';
   const intent=get('length').value;
   const timed=intent==='hour'||intent==='short';
   const until=Date.now()+(intent==='short'?10000:3600000);
-  busy=true;status.textContent='Applying choice…';render();
+  writing=true;status.textContent='Applying choice…';render();
   await wait(80);
   stored=timed?{mode:'timed',until}:intent==='manual'?{mode:'manual'}:{mode:'active'};
   snapshot={...stored};
-  busy=false;render();schedule();
+  writing=false;render();schedule();
   status.textContent=timed?'Temporary pause saved.':intent==='manual'?'Paused until manually resumed.':'Queue resumed.';
 });
 read.addEventListener('click',()=>check(false));

@@ -186,3 +186,5 @@ node skills/magpie-interaction/tests/live-hover.cjs chromium webkit
 ## 临时停用的截至时间和恢复确认
 
 `node scripts/ui-check.cjs --check timed-pause --engine chromium --engine webkit`：320/960 CSS px 以 Asia/Shanghai 和受控时钟验证绝对时间、到期后仍停用、手动查看后确认恢复、无期限模式、键盘焦点与横滚。纯离线模拟，不涉及生产 API、读屏、系统睡眠或真实跨时区同步。
+
+v0.2.44 另模拟隐藏时到期、回到前台发起核实、失败后保留已知的时间、重试期间提交新决定、旧 Active 回复不得覆盖新手动暂停。可见性用事件与属性注入，非真实标签页后台节流、窗口休眠或屏幕阅读器测试。
