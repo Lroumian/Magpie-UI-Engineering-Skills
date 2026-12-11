@@ -12,7 +12,7 @@
   h1{font-size:clamp(1.5rem,4vw,2.2rem);margin:.15em 0 .3em}h2{font-size:1.08rem;margin:0}p{margin:0;color:var(--muted)}
   .toggle{display:inline-flex;align-items:center;gap:.6em;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;font-size:.86rem}
   input{accent-color:var(--focus)}input:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
-  #board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:12px}
+  #board{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:12px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
   .meter-row{min-height:48px;margin:.45em 0 .6em;display:grid;gap:2px}
   .figure{font-size:.86rem;font-variant-numeric:tabular-nums}meter{width:100%;height:1em;background:var(--track);border:1px solid var(--line);border-radius:5px;overflow:hidden}
@@ -21,6 +21,11 @@
   meter::-moz-meter-bar{background:var(--gauge)}
   .fact{display:table;max-width:100%;padding:.26em .48em;border-radius:5px;margin:.35em 0 0;font-size:.79rem;color:var(--neutral);background:var(--neutral-bg);overflow-wrap:anywhere}
   .fact.hold{color:var(--hold);background:var(--hold-bg)}.fact.spent{color:var(--spent);background:var(--spent-bg)}
+  details{margin-top:.75rem;border-top:1px solid var(--line);padding-top:.35rem}
+  summary{font-size:.83rem;cursor:pointer;min-height:36px;padding:.48rem .1rem;color:var(--focus)}
+  summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+  .detail-note{font-size:.81rem;margin-top:.35rem;overflow-wrap:anywhere}
+  .detail-note strong{display:block;color:var(--ink)}
   .foot{margin-top:12px;font-size:.84rem;color:var(--muted)}
 </style>
 <main>
@@ -37,7 +42,7 @@
   {name:'West',used:100,hold:false,vendor:'spent'},
   {name:'South',used:null,hold:null,vendor:'unknown'},
   {name:'East',used:0,hold:false,vendor:'available'},
-  {name:'Central',used:100,cap:100,hold:true,vendor:'spent'}
+  {name:'Central',used:100,cap:100,hold:true,vendor:'spent', rule:'Weekly capacity guard for archive delivery across regional queues and scheduled verification jobs'}
  ];
  const board=document.getElementById('board'), toggle=document.getElementById('remaining');
  const readings=[];
@@ -57,9 +62,34 @@
    meter.setAttribute('aria-label',row.name+' weekly allowance');
    body.append(meter);readings.push({figure,meter,used:row.used});
   }else figure.textContent='No confirmed reading';
-  const usage=row.vendor==='spent'?'Provider allowance exhausted':row.vendor==='available'?'Provider allowance not exhausted':'Provider usage unknown';
-  card.append(title,body,fact(row.hold===true?'Policy hold: '+row.cap+'% cap':row.hold===false?'No policy hold reported':'Policy status unknown',row.hold?'hold':'neutral'),
-    fact(usage,row.vendor==='spent'?'spent':'neutral'));
+  const reasons=[
+   {
+    text:row.hold===true?'Policy hold: '+row.cap+'% cap':row.hold===false?'No policy hold reported':'Policy status unknown',
+    tone:row.hold?'hold':'neutral',
+    detail:row.hold===true
+      ? 'Policy source: '+(row.rule||'Workspace usage rule')+'. This workspace limit is not the provider allowance.'
+      : row.hold===false?'Policy source: no local hold reported. This is not a readiness check.'
+      : 'Policy source: no confirmed policy decision is available.'
+   },
+   {
+    text:row.vendor==='spent'?'Provider allowance exhausted':row.vendor==='available'?'Provider allowance not exhausted':'Provider usage unknown',
+    tone:row.vendor==='spent'?'spent':'neutral',
+    detail:row.vendor==='unknown'
+      ? 'Provider reading: no confirmed weekly allowance measurement. Unknown is not zero.'
+      : 'Provider reading: weekly allowance. The provider’s reading does not include a separate workspace policy decision.'
+   }
+  ];
+  const details=el('details'), summary=el('summary','','Why these states?');
+  summary.setAttribute('aria-label','Why these states? '+row.name);
+  details.append(summary);
+  for(const reason of reasons){
+   const info=el('p','detail-note');
+   const lead=el('strong','',reason.text);
+   lead.dataset.detailFact='';
+   info.append(lead, document.createTextNode(reason.detail));
+   details.append(info);
+  }
+  card.append(title,body,...reasons.map(reason=>fact(reason.text,reason.tone)),details);
   board.append(card);
  }
  function show(){

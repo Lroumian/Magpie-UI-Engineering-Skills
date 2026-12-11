@@ -227,4 +227,4 @@ v0.2.44 另模拟隐藏时到期、回到前台发起核实、失败后保留已
 
 ## 额度读数和原因
 
-`node scripts/ui-check.cjs --check quota-reasons --engine chromium --engine webkit`：两主题两宽度，检查额度真零与未知、政策和服务方原因共存、已用／剩余切换、具名仪表、键盘焦点、标签填充对比度。离线样本没有读取生产额度。
+`node scripts/ui-check.cjs --check quota-reasons --engine chromium --engine webkit`：两主题两宽度，检查额度真零与未知、政策和服务方原因共存、已用／剩余切换、具名仪表、键盘焦点、标签填充对比度。v0.2.60 逐卡片用 Tab、Enter、Space 开关详情，比较原因文字与顺序，检查关闭后保焦和长规则名换行。离线样本没有读取生产额度。

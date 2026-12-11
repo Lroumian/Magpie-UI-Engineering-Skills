@@ -38,4 +38,4 @@ description: Use when building or auditing UI color tokens, visual hierarchy, ty
 
 ## 额度与政策原因
 
-本地限额、提供方用尽和未知是独立事实，不从同一颜色或百分比推断。只有已确认读数才画仪表；已用／剩余转换不改变原因。见 [额度语义和验收](references/quota-reasons.md)。
+本地限额、提供方用尽和未知是独立事实，不从同一颜色或百分比推断。只有已确认读数才画仪表；已用／剩余转换不改变原因；紧凑摘要与详情共享同一事实，原因不能只藏在悬停。见 [额度语义和验收](references/quota-reasons.md)。

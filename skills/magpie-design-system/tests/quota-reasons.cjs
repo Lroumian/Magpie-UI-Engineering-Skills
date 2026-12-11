@@ -47,6 +47,26 @@ async function run(name){
     assert.equal(await getMeter(unknown).count(),0);
     assert.deepEqual(await badges(),original,'display direction must not change any policy or quota reason');
     assert.ok(await toggle.evaluate(e=>e===document.activeElement));
+    for(const [i,card] of [held,spent,unknown,zero,both].entries()){
+     const detail=card.locator('details'),summary=detail.locator('summary');
+     const labels=await card.locator('[data-fact]').allTextContents();
+     const heading=await card.getByRole('heading').textContent();
+     assert.equal(await summary.getAttribute('aria-label'),'Why these states? '+heading);
+     await page.keyboard.press('Tab');
+     assert.ok(await summary.evaluate(el=>el===document.activeElement),'every details trigger is keyboard reachable in row order');
+     assert.equal(await detail.evaluate(el=>el.open),false);
+     await page.keyboard.press(i%2?'Space':'Enter');
+     assert.equal(await detail.evaluate(el=>el.open),true);
+     assert.deepEqual(await detail.locator('[data-detail-fact]').allTextContents(),labels,'summary and detail must share reason labels');
+     assert.ok(await detail.getByText(/Policy source:|Provider reading:/).first().isVisible());
+     if(i===4){
+      assert.match(await detail.textContent(),/Weekly capacity guard/);
+      assert.ok(await detail.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'long explanations wrap inside their card');
+     }
+     await page.keyboard.press(i%2?'Enter':'Space');
+     assert.equal(await detail.evaluate(el=>el.open),false);
+     assert.ok(await summary.evaluate(el=>el===document.activeElement),'closing details keeps focus on its trigger');
+    }
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     const contrast=await page.locator('[data-fact]').evaluateAll(els=>{
      const l=rgb=>rgb.match(/\d+(?:\.\d+)?/g).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+[.2126,.7152,.0722][i]*v,0);
@@ -54,7 +74,7 @@ async function run(name){
     });
     assert.ok(contrast.every(x=>x>=4.5),'all state labels must contrast with their actual fills');
     assert.deepEqual(errors,[]);
-    console.log(name,browser.version(),width,colorScheme,'separate facts, zero/unknown, used/left, focus, minimum label contrast',Math.min(...contrast).toFixed(2));
+    console.log(name,browser.version(),width,colorScheme,'separate facts, zero/unknown, used/left, keyboard reason parity, minimum label contrast',Math.min(...contrast).toFixed(2));
    }finally{await page.close();}
   }
  }finally{await browser.close();}
