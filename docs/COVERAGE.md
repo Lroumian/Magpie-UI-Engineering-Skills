@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.60
+# 覆盖状态 / v0.2.61
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -132,3 +132,5 @@ v0.2.58 上游前进三个提交至 [acd00ae](https://github.com/yetone/magpie/c
 v0.2.59 上游前进两个提交至 [4e54341](https://github.com/yetone/magpie/commit/4e54341c1312e0fb9dbb30c48821689a98005a5d)，GUI 差异在 Agent 连接测试，fork 仍为 `7a22122`。本轮固定 `acd00ae` 作为 Routing 与积分解释的证据；[额度面板](../skills/magpie-design-system/references/quota-reasons.md)是自主设计，实测读数、政策标记和真实可用性分开。下一轮重点核查同一原因在紧凑行、详情与键盘路径中的文字一致性及长文案。
 
 v0.2.60 上游前进两个提交至 [220fcb1](https://github.com/yetone/magpie/commit/220fcb1b1d7918e9e339699f90dc0e4daa60dff9)，GUI 变更在更新实现与用例；fork 仍为 `7a22122`。查阅固定 `acd00ae` 的 Routing 与 Gateway 跨视图断言；[额度详情](../skills/magpie-design-system/references/quota-reasons.md)为自主实现，不把原生展开或键盘路径归给上游。下一轮查更新状态怎样区分已检测、已下载和待重启，不把进度误报成已经更新。
+
+v0.2.61 上游前进五个提交至 [a3bb0f4](https://github.com/yetone/magpie/commit/a3bb0f421504a203c0db26195f42b85f4d2e0c7d)，包括 Gateway 模式与 Library；fork 仍为 `7a22122`。本轮固定 `220fcb1` 核对更新状态与目标，验证 [独立发布台](../skills/magpie-interaction/references/update-stages.md)。下一轮研究等待空闲时的取消与重新安排。

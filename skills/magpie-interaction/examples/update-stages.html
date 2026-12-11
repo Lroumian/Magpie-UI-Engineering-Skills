@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release desk · Update stages</title>
+<style>
+ :root{color-scheme:light dark;--bg:#edf2f8;--panel:#fbfcff;--ink:#16263d;--muted:#495d78;--line:#bdcadb;--accent:#1c4e88;--on:#fff}
+ @media(prefers-color-scheme:dark){:root{--bg:#111a29;--panel:#1a283b;--ink:#f1f6ff;--muted:#b9c9dd;--line:#4e617a;--accent:#b0d3ff;--on:#132c4b}}
+ *{box-sizing:border-box}body{margin:0;padding:clamp(12px,5vw,42px);font:16px/1.45 "DejaVu Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+ main{max-width:42rem;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:clamp(15px,4vw,29px)}
+ small{font-size:.72rem;letter-spacing:.14em;font-weight:700;color:var(--muted)}h1{font-size:clamp(1.45rem,4vw,2rem);margin:.2rem 0 .6rem}p{margin:.5rem 0;color:var(--muted)}
+ .readout{padding:12px;border:1px solid var(--line);border-radius:10px;margin:.8rem 0;min-height:7rem}#status{color:var(--ink)}
+ button{font:inherit;font-weight:700;min-height:44px;padding:.5rem .85rem;border:1px solid transparent;border-radius:8px;background:var(--accent);color:var(--on);cursor:pointer}
+ button[aria-disabled=true]{color:var(--muted);background:var(--panel);border-color:var(--line);cursor:default}
+ :focus-visible{outline:2px solid var(--accent);outline-offset:3px}progress{width:100%;accent-color:var(--accent)}
+ .simulation{margin-top:14px;display:block;font-size:.86rem;color:var(--muted)}
+</style>
+<main>
+ <header><small>OPERATIONS / LOCAL PREVIEW</small><h1>Release desk</h1></header>
+ <p>Running version: <strong id="live">2.1</strong></p>
+ <div class="readout">
+  <p id="status" role="status" aria-atomic="true">Check for a newer release.</p>
+  <progress id="progress" max="100" value="0" aria-label="Package download" hidden></progress>
+ </div>
+ <button type="button" id="action">Check for update</button>
+ <label class="simulation"><input id="failure" type="checkbox"> Fail package verification</label>
+ <p class="simulation">Illustrative workflow. No packages, network requests or system restart.</p>
+</main>
+<script>
+ const $=id=>document.getElementById(id);
+ const action=$('action'),status=$('status'),progress=$('progress');
+ let state='idle';
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ function show(next,text,label,busy=false){
+  state=next;status.textContent=text;action.textContent=label;
+  if(busy)action.setAttribute('aria-disabled','true');else action.removeAttribute('aria-disabled');
+ }
+ action.onclick=async()=>{
+  if(action.getAttribute('aria-disabled')==='true')return;
+  if(state==='idle'){
+   show('checking','Checking for a release…','Checking…',true);
+   await wait(130);
+   show('available','Version 2.2 available. Nothing downloaded yet.','Download update');
+  }else if(state==='available'||state==='failed'){
+   const fail=$('failure').checked;
+   progress.hidden=false;progress.value=0;
+   show('downloading','Downloading 2.2…','Downloading…',true);
+   for(const value of [25,68,100]){await wait(100);progress.value=value;}
+   show('verifying','Verifying downloaded package…','Verifying…',true);
+   await wait(330);
+   progress.hidden=true;
+   if(fail)show('failed','Verification failed. Version 2.1 remains active.','Retry download');
+   else show('ready','Ready to restart into 2.2. The current version is unchanged.','Simulate restart');
+  }else if(state==='ready'){
+   show('restarting','Waiting for startup confirmation…','Restart requested…',true);
+   await wait(350);
+   $('live').textContent='2.2';
+   show('confirmed','Running 2.2 confirmed.','Update complete',true);
+  }
+ };
+</script>
+</html>

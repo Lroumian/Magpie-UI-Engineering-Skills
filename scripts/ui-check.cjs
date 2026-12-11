@@ -6,7 +6,7 @@ const ROOT = resolve(__dirname,'..');
 const ENGINES = ['chromium','webkit'];
 const GROUPS = {
   motion: ['matrix','host-layer-lifecycle','policy-cues','reveal-handoff','reveal-retarget'],
-  interaction: ['copy-recovery','intentional-reveal','layered-menu','live-hover','parallel-cancel','parallel-checks','refresh-in-place'],
+  interaction: ['copy-recovery','intentional-reveal','layered-menu','live-hover','parallel-cancel','parallel-checks','refresh-in-place','update-stages'],
   layout: ['action-bar-budget','nested-scroll','parallel-panes','policy-preview','priority-toolbar','protected-form','resizable-workspace','toolbar-localization'],
   components: ['advanced-disclosure','capability-setting','draft-probe','refresh-anchor','save-verify','scoped-search','timed-pause','tooltip','touch-help'],
   'design-system': ['client-alias','client-identity','quota-reasons','series-gaps','series-forecast','series-inspect'],

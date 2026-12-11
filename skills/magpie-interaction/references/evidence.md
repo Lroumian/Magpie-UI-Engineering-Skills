@@ -20,3 +20,7 @@
 ## 手动刷新与局部替换
 
 见 [Routing 刷新源码、边界与独立验收](refresh-in-place.md)。
+
+## 更新与重启
+
+见 [更新分支及重启目标证据](update-stages.md)。
