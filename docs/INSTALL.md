@@ -2,6 +2,8 @@
 
 先选一个安装路径，不需要给同一宿主重复装两次。项目级落盘优先；在你希望生效的那个项目内确认技能列表，别改全局设置来掩盖路径错误。
 
+没有 GitHub 网络或凭据时，直接用[离线 ZIP 手册](OFFLINE.md)从解压目录安装，不必重新克隆。
+
 ## 跨工具：使用 skills CLI
 
 在目标项目目录运行：
@@ -90,6 +92,7 @@ magpie library project apply "examples/magpie-project-codex.json" "D:\Work\Anoth
 ```sh
 python tests/check_pack.py
 python tests/install_test.py
+python tests/offline_pack_test.py
 python tests/check_quickstart.py
 python -m pip install playwright
 python -m playwright install chromium
