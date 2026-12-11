@@ -110,3 +110,11 @@ node skills/magpie-motion/tests/policy-cues.cjs chromium webkit
 ```
 
 两引擎在 320/960 CSS px 只给变化项播放装饰轨迹；控制实际轨迹时间验证行位置、快速回切、取消、偏好切换与 API 缺失。此处不测 FPS。
+
+## 侧栏分隔条与窄屏焦点
+
+```sh
+node skills/magpie-layout/tests/resizable-workspace.cjs chromium webkit
+```
+
+双引擎验证拖动、取消回滚、键盘步长、620px 容器限幅、320px 堆叠和偏好恢复。取消事件为合成，非真机触摸。

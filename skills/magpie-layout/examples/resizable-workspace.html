@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harbor operations · Resizable workspace</title>
+<style>
+  :root { color-scheme:light dark; font-family:"DejaVu Sans",system-ui,sans-serif; --page:light-dark(#eef4f5,#131e23); --surface:Canvas; --ink:light-dark(#172c34,#f0f8f8); --muted:light-dark(#47616a,#b6cbd1); --line:light-dark(#adbec5,#51656d); --focus:light-dark(#22589b,#b4d3ff); --selected:light-dark(#deefef,#273d45); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); }
+  #frame { width:calc(100% - 2rem); max-width:68rem; margin:2rem auto; }
+  header { margin-bottom:1rem; }
+  h1 { margin:.25rem 0; font-size:clamp(1.4rem,4vw,2rem); }
+  h2 { margin:.2rem 0 .65rem; overflow-wrap:anywhere; }
+  p { line-height:1.5; }
+  .kicker { text-transform:uppercase; letter-spacing:.14em; font-size:.76rem; }
+  .muted { color:var(--muted); }
+  .workspace { display:grid; gap:.8rem; }
+  .workspace[data-mode="wide"] { gap:0; grid-template-columns:var(--left) 24px minmax(0,1fr); }
+  aside,#content { min-width:0; padding:.9rem; border:1px solid var(--line); border-radius:.8rem; background:var(--surface); }
+  nav { display:grid; gap:.35rem; }
+  nav button { color:inherit; font:inherit; text-align:start; border:1px solid transparent; border-radius:.45rem; background:transparent; padding:.5rem .6rem; min-height:2.75rem; cursor:pointer; overflow-wrap:anywhere; }
+  nav button[aria-current="page"] { background:var(--selected); border-color:var(--line); font-weight:750; }
+  #split { position:relative; min-height:2.75rem; margin:.2rem 0; border-radius:.5rem; touch-action:none; user-select:none; cursor:col-resize;}
+  #split::before { content:""; position:absolute; inset:4px calc(50% - 1px); width:2px; background:var(--line); border-radius:2px; }
+  #split::after { content:""; position:absolute; inset:calc(50% - 1.25rem) calc(50% - 3px); width:6px; border-radius:5px; background:var(--focus); }
+  #split:hover,#split:focus-visible { background:var(--selected); }
+  :focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+  #content :is(p,dd) { overflow-wrap:anywhere; }
+  .card { margin-top:1rem; border-block-start:1px solid var(--line); padding-top:.85rem;}
+  dl { margin:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:.8rem; }
+  dt { color:var(--muted); font-size:.82rem; }
+  dd { font-size:1.05rem; font-weight:700; margin:.2rem 0 .6rem; }
+</style>
+<div id="frame">
+  <header>
+    <div class="kicker muted">Harbor / Operations</div>
+    <h1>Workspace</h1>
+    <p class="muted">Choose a section or resize the navigation to fit your work.</p>
+  </header>
+  <div class="workspace" id="workspace">
+    <aside id="sidebar" aria-labelledby="nav-title">
+      <p class="kicker muted" id="nav-title">Workspace navigation</p>
+      <nav aria-labelledby="nav-title">
+        <button type="button" data-view="inbox" aria-current="page">Operations inbox</button>
+        <button type="button" data-view="export">Export audit</button>
+        <button type="button" data-view="history">Run history</button>
+      </nav>
+    </aside>
+    <div id="split" role="separator" aria-orientation="vertical" aria-labelledby="nav-title" aria-controls="sidebar"
+      aria-describedby="size-help" tabindex="0" hidden></div>
+    <main id="content" aria-labelledby="content-title">
+      <div class="kicker muted">Daily work</div>
+      <h2 id="content-title">Operations inbox</h2>
+      <p id="summary">Review pending dispatch changes without leaving the workspace.</p>
+      <div class="card">
+        <dl>
+          <div><dt>Last reference</dt><dd>2026-december-operations-archive-reconciliation</dd></div>
+          <div><dt>Review state</dt><dd>Ready for review</dd></div>
+        </dl>
+      </div>
+    </main>
+  </div>
+  <p class="muted" id="size-help" hidden>Drag the divider or use Left and Right arrows to resize. Hold Shift for larger steps. Home and End set the limits.</p>
+</div>
+<script>
+  const byId = id => document.getElementById(id);
+  const area = byId('workspace'), handle = byId('split'), sidebar = byId('sidebar'), help = byId('size-help');
+  const MIN = 180, MAX = 400, MAIN_MIN = 360, DIVIDER = 24;
+  const summaries = { inbox:'Review pending dispatch changes without leaving the workspace.',
+    export:'Compare monthly exports with approval records before archiving.',
+    history:'Follow completed reviews and their recorded changes.' };
+  let preferred = 244, bound = MIN, shown = preferred, width = -1, drag = null;
+  const clamp = size => Math.round(Math.min(bound, Math.max(MIN,size)));
+  const current = () => sidebar.querySelector('[aria-current="page"]');
+  function paint(size) {
+    shown = clamp(size);
+    area.style.setProperty('--left', shown + 'px');
+    handle.setAttribute('aria-valuemin', MIN);
+    handle.setAttribute('aria-valuemax', bound);
+    handle.setAttribute('aria-valuenow', shown);
+    handle.setAttribute('aria-valuetext', shown + ' pixels');
+  }
+  function finish(commit) {
+    const run = drag;
+    if (!run) return;
+    drag = null;
+    if (commit) preferred = shown;
+    if (handle.hasPointerCapture(run.id)) handle.releasePointerCapture(run.id);
+    paint(preferred);
+  }
+  function fit() {
+    const next = area.clientWidth;
+    if (next === width) return;
+    width = next;
+    const wide = width >= MIN + MAIN_MIN + DIVIDER;
+    const handoff = !wide && document.activeElement === handle;
+    if (drag) finish(false);
+    area.dataset.mode = wide ? 'wide' : 'stack';
+    handle.hidden = !wide;
+    help.hidden = !wide;
+    if (wide) {
+      bound = Math.min(MAX, width - MAIN_MIN - DIVIDER);
+      paint(preferred);
+    } else if (handoff) current()?.focus({preventScroll:true});
+  }
+  sidebar.querySelector('nav').addEventListener('click', event => {
+    const chosen = event.target.closest('button[data-view]');
+    if (!chosen) return;
+    current()?.removeAttribute('aria-current');
+    chosen.setAttribute('aria-current','page');
+    byId('content-title').textContent = chosen.textContent;
+    byId('summary').textContent = summaries[chosen.dataset.view];
+  });
+  handle.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && drag) { event.preventDefault(); finish(false); return; }
+    const step = event.shiftKey ? 32 : 12;
+    const keys = {ArrowLeft:shown-step, ArrowRight:shown+step, Home:MIN, End:bound};
+    if (!Object.hasOwn(keys,event.key) || drag) return;
+    event.preventDefault();
+    preferred = clamp(keys[event.key]);
+    paint(preferred);
+  });
+  handle.addEventListener('pointerdown', event => {
+    if (drag || !event.isPrimary || event.button !== 0 || handle.hidden) return;
+    drag = { id:event.pointerId, x:event.clientX, initial:shown };
+    handle.setPointerCapture(event.pointerId);
+    handle.focus({preventScroll:true});
+  });
+  handle.addEventListener('pointermove', event => {
+    if (drag?.id === event.pointerId) paint(drag.initial + event.clientX - drag.x);
+  });
+  handle.addEventListener('pointerup', event => {
+    if (drag?.id !== event.pointerId) return;
+    paint(drag.initial + event.clientX - drag.x);
+    finish(true);
+  });
+  for (const type of ['pointercancel','lostpointercapture']) {
+    handle.addEventListener(type, event => { if (drag?.id === event.pointerId) finish(false); });
+  }
+  window.addEventListener('blur', () => finish(false));
+  fit();
+  let fitFrame = 0;
+  function queueFit() {
+    if (fitFrame) return;
+    fitFrame = requestAnimationFrame(() => { fitFrame = 0; fit(); });
+  }
+  if (typeof ResizeObserver === 'function') new ResizeObserver(queueFit).observe(area);
+  else window.addEventListener('resize',queueFit);
+</script>
+</html>
