@@ -9,7 +9,7 @@
 main{max-width:52rem;margin:auto;padding:clamp(24px,6vw,56px) 16px 100px}h1{font-size:clamp(26px,5vw,38px);margin:0;line-height:1.2}h2{margin:0;font-size:1.13rem}p{margin:.4rem 0;color:var(--muted)}
 section{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.controls button,input{min-height:44px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:inherit}input{max-width:100%}
-label{display:block}.details{font-size:.9rem;color:var(--muted)}
+input[type=checkbox]{min-height:0;accent-color:var(--accent)}label{display:block}.details{font-size:.9rem;color:var(--muted)}
 #jobs{max-block-size:240px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:8px;margin:10px 0}
 ol{list-style:none;margin:0;padding:8px}li{padding:10px;border-radius:5px}li+li{margin-top:4px}li[aria-current=true]{color:var(--accent);background:var(--hit);font-weight:bold}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}li:focus{outline:2px solid var(--accent);outline-offset:1px}
@@ -22,6 +22,7 @@ ol{list-style:none;margin:0;padding:8px}li{padding:10px;border-radius:5px}li+li{
       <button type="button" id="locate">Locate current item</button>
       <button type="button" id="demo-sync">Simulate background mark</button>
     </div>
+    <label class="details"><input type="checkbox" id="smooth"> Smooth locate</label>
     <div id="jobs" role="region" aria-label="Queue items" tabindex="0"><ol id="items"></ol></div>
     <label for="note">Operator note</label>
     <input id="note" autocomplete="off">
@@ -38,13 +39,58 @@ for(let i=1;i<=26;i++){
   list.append(row);
   rows.set(id,row);
 }
-let current=null;
+const option=document.getElementById('smooth');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let current=null, active=null;
+function stop(){
+  if(!active)return;
+  cancelAnimationFrame(active.frame);
+  active=null;
+}
+function finish(job){
+  if(active!==job)return;
+  stop();
+  if(document.activeElement!==pane)return;
+  pane.scrollTop=job.to;
+  job.target.focus({preventScroll:true});
+}
+function settleIfStill(){
+  if(active&&(!option.checked||reduced.matches))finish(active);
+}
+reduced.addEventListener?.('change',settleIfStill);
+option.addEventListener('change',settleIfStill);
+// Let native scrolling handle the input once the authored trajectory releases it.
+pane.addEventListener('wheel',stop,{passive:true});
+pane.addEventListener('pointerdown',stop,{passive:true});
+pane.addEventListener('touchstart',stop,{passive:true});
+pane.addEventListener('keydown',e=>{
+  if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key))stop();
+});
+pane.addEventListener('focusout',stop);
 function revealInsidePane(target){
   const paneBox=pane.getBoundingClientRect(), row=target.getBoundingClientRect();
   const top=paneBox.top+pane.clientTop+5, bottom=paneBox.top+pane.clientTop+pane.clientHeight-5;
   const delta=row.top<top ? row.top-top : row.bottom>bottom ? row.bottom-bottom : 0;
-  if(delta) pane.scrollTop+=delta;
-  target.focus({preventScroll:true});
+  stop();
+  const from=pane.scrollTop;
+  const to=Math.min(pane.scrollHeight-pane.clientHeight,Math.max(0,from+delta));
+  if(to===from||!option.checked||reduced.matches||!reduced.addEventListener){
+    if(to!==from)pane.scrollTop=to;
+    target.focus({preventScroll:true});
+    return;
+  }
+  pane.focus({preventScroll:true});
+  const job={from,to,target,start:performance.now(),frame:0};
+  active=job;
+  const frame=now=>{
+    if(active!==job)return;
+    if(reduced.matches){finish(job);return;}
+    const fraction=Math.min(1,Math.max(0,(now-job.start)/280));
+    if(fraction===1){finish(job);return;}
+    pane.scrollTop=job.from+(job.to-job.from)*(1-(1-fraction)**3);
+    job.frame=requestAnimationFrame(frame);
+  };
+  job.frame=requestAnimationFrame(frame);
 }
 function receiveSelection(id, intent){
   const target=rows.get(id);

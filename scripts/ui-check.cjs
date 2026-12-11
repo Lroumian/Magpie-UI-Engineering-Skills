@@ -5,7 +5,7 @@ const { join, resolve } = require('node:path');
 const ROOT = resolve(__dirname,'..');
 const ENGINES = ['chromium','webkit'];
 const GROUPS = {
-  motion: ['matrix','host-layer-lifecycle','policy-cues'],
+  motion: ['matrix','host-layer-lifecycle','policy-cues','reveal-handoff'],
   interaction: ['copy-recovery','intentional-reveal','layered-menu','live-hover','parallel-cancel','parallel-checks'],
   layout: ['action-bar-budget','nested-scroll','policy-preview','priority-toolbar','protected-form','resizable-workspace','toolbar-localization'],
   components: ['advanced-disclosure','capability-setting','refresh-anchor','save-verify','timed-pause','tooltip','touch-help'],

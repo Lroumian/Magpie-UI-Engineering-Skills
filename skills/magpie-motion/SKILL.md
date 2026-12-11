@@ -38,3 +38,7 @@ description: "Use when designing, implementing, or auditing UI animation, panel 
 ## 宿主和子浮层
 
 关闭宿主时先清理子浮层的可见、可交互和动画状态，并防止上次的关闭事件影响当前层。见 [关闭宿主的中断回归](references/host-layer-lifecycle.md)。
+
+## 可选平滑定位
+
+显式定位才能滚动。平滑滚动要让滚轮、滚动键和离焦中断，旧完成动作不得抢焦点；系统减动效优先。涉及定位时加载 [接管规则与验收](references/reveal-handoff.md)。
