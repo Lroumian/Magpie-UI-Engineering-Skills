@@ -1,16 +1,63 @@
-"""Local Magpie integration smoke; no model call, installation, or user-profile changes."""
+"""Test Magpie project distribution and optional Codex discovery in disposable profiles."""
 import argparse
 import json
 import os
-import queue
-import threading
-import time
 from pathlib import Path
+import queue
 import subprocess
 from tempfile import TemporaryDirectory
+import threading
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
-NAMES = sorted(p.name for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").is_file())
+SOURCE = ROOT / "skills"
+NAMES = sorted(p.name for p in SOURCE.iterdir() if (p / "SKILL.md").is_file())
+
+
+def files_at(folder):
+    return {p.relative_to(folder): p.read_bytes()
+            for p in folder.rglob("*") if p.is_file()
+            and "__pycache__" not in p.parts and p.suffix != ".pyc"}
+
+
+def catalog(codex, base, projects, env):
+    sequence = [
+        {"id": 1, "method": "initialize", "params": {
+            "clientInfo": {"name": "magpie_bridge_smoke", "version": "0.2.52"}}},
+        {"method": "initialized"},
+        {"id": 2, "method": "skills/list", "params": {
+            "cwds": [str(project) for project in projects], "forceReload": True}},
+    ]
+    with subprocess.Popen([codex, "app-server"], env=env, cwd=base, text=True,
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          stderr=subprocess.DEVNULL) as proc:
+        events = queue.Queue()
+
+        def collect():
+            for line in proc.stdout:
+                events.put(line)
+            events.put(None)
+
+        threading.Thread(target=collect, daemon=True).start()
+        try:
+            proc.stdin.write("".join(json.dumps(x) + "\n" for x in sequence))
+            proc.stdin.flush()
+            deadline = time.monotonic() + 12
+            while (line := events.get(timeout=max(0, deadline - time.monotonic()))) is not None:
+                reply = json.loads(line)
+                if reply.get("id") == 2:
+                    assert "result" in reply, reply
+                    return {Path(entry["cwd"]).resolve(): [
+                        x for x in entry["skills"] if x["name"] in NAMES
+                    ] for entry in reply["result"]["data"]}
+            raise RuntimeError("Codex exited before returning skills/list")
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=2)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
 
 
 def main():
@@ -21,68 +68,73 @@ def main():
     magpie = Path(args.magpie).resolve(strict=True)
     codex = Path(args.codex).resolve(strict=True) if args.codex else None
     with TemporaryDirectory(prefix="magpie-bridge-") as tmp:
-        home = Path(tmp) / "home"
-        project = Path(tmp) / "project"
+        base = Path(tmp).resolve()
+        home = base / "home"
+        project, sibling = base / "target project", base / "untargeted project"
         project.mkdir()
-        env = dict(os.environ)
+        sibling.mkdir()
+        env = {key: os.environ[key] for key in ("PATH", "PATHEXT", "SystemRoot", "SYSTEMROOT",
+               "COMSPEC", "LANG", "LC_ALL", "TMPDIR", "TMP", "TEMP") if key in os.environ}
+        env["GIT_CONFIG_NOSYSTEM"] = "1"
         for key, value in {"HOME":home, "USERPROFILE":home, "XDG_CONFIG_HOME":home/"config",
-            "XDG_CACHE_HOME":home/"cache", "XDG_DATA_HOME":home/"data",
-            "XDG_STATE_HOME":home/"state", "CODEX_HOME":home/"codex",
-            "APPDATA":home/"roaming", "LOCALAPPDATA":home/"local"}.items():
+                           "XDG_CACHE_HOME":home/"cache", "XDG_DATA_HOME":home/"data",
+                           "XDG_STATE_HOME":home/"state", "CODEX_HOME":home/"codex",
+                           "APPDATA":home/"roaming", "LOCALAPPDATA":home/"local"}.items():
             value.mkdir(parents=True, exist_ok=True)
             env[key] = str(value)
 
-        def run(*command):
-            out = subprocess.run(command, cwd=project, env=env, text=True,
-                                 capture_output=True, check=True, timeout=18)
-            return out.stdout
+        def run(*command, cwd=project):
+            result = subprocess.run(command, cwd=cwd, env=env, text=True,
+                                    capture_output=True, timeout=25)
+            assert result.returncode == 0, (command[1:], result.stdout, result.stderr)
+            return result.stdout
 
-        run("git", "init", "-q")
+        def scoped(project_path):
+            return sorted(p.parent.name for p in (project_path / ".agents/skills").glob("*/SKILL.md")
+                          if p.parent.name in NAMES)
+
+        def global_names():
+            roots = (home / ".agents/skills", home / "codex/skills",
+                     home / ".claude/skills", home / ".opencode/skills")
+            return [name for folder in roots for name in NAMES if (folder / name / "SKILL.md").is_file()]
+
+        for path in (project, sibling):
+            run("git", "init", "-q", cwd=path)
+            run(magpie, "library", "project", "add", path)
+        own = project / ".agents/skills/project-marker/SKILL.md"
+        own.parent.mkdir(parents=True)
+        own_bytes = b"---\nname: project-marker\ndescription: An unrelated fixture for the install smoke.\n---\n"
+        own.write_bytes(own_bytes)
         run(magpie, "library", "plugin", "import", ROOT, "magpie-ui-engineering", "agents=none")
-        run(magpie, "library", "project", "add", project)
+        assert not scoped(project) and not scoped(sibling)
+        assert not global_names(), "import must not install to global agent paths"
         run(magpie, "library", "project", "plugin", "on", project, "magpie-ui-engineering", "agents=codex")
-        skills = project / ".agents/skills"
-        actual = sorted(p.parent.name for p in skills.glob("*/SKILL.md"))
-        assert actual == NAMES, actual
-        assert (skills / "magpie-motion/examples/scroll-handoff.html").is_file()
-        print("PASS Magpie distributes all seven skills and supporting files into a clean project")
+        assert scoped(project) == NAMES
+        assert not scoped(sibling) and not global_names(), "assignment must not reach sibling or global paths"
+        assert not any((project / ".claude/skills" / name / "SKILL.md").exists() for name in NAMES)
+        print("PASS project-only assignment; no matching skills in sibling, user scope or unselected Claude scope")
+
+        skill_root = project / ".agents/skills"
+        for name in NAMES:
+            assert files_at(SOURCE / name) == files_at((skill_root / name).resolve(strict=True)), name
+        print("PASS all seven skills and their supporting files match the source")
+
         if codex:
-            sequence = [
-                {"id":1,"method":"initialize","params":{"clientInfo":{"name":"magpie_bridge_smoke","version":"0.2.2"}}},
-                {"method":"initialized"},
-                {"id":2,"method":"skills/list","params":{"cwds":[str(project)],"forceReload":True}},
-            ]
-            reply = None
-            with subprocess.Popen([codex,"app-server"],env=env,cwd=project,text=True,
-                                  stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL) as proc:
-                events = queue.Queue()
+            entries = catalog(codex, base, (project, sibling), env)
+            assert sorted(x["name"] for x in entries[project]) == NAMES, entries
+            assert not entries[sibling], entries
+            for item in entries[project]:
+                expected = skill_root / item["name"] / "SKILL.md"
+                assert Path(item["path"]).resolve(strict=True) == expected.resolve(strict=True), item
+            print("PASS Codex discovers exactly seven entries from the selected project's files, none in the sibling")
 
-                def collect():
-                    for line in proc.stdout:
-                        events.put(line)
-                    events.put(None)
-
-                threading.Thread(target=collect,daemon=True).start()
-                try:
-                    proc.stdin.write("".join(json.dumps(x)+"\n" for x in sequence))
-                    proc.stdin.flush()  # Keep stdin open while the app server discovers skills.
-                    deadline = time.monotonic()+12
-                    while (line := events.get(timeout=max(0,deadline-time.monotonic()))) is not None:
-                        result = json.loads(line)
-                        if result.get("id")==2:
-                            reply = result
-                            break
-                finally:
-                    if proc.poll() is None:
-                        proc.terminate()
-                        try:
-                            proc.wait(timeout=2)
-                        except subprocess.TimeoutExpired:
-                            proc.kill()
-            assert reply and "result" in reply, reply
-            actual = sorted(x["name"] for x in reply["result"]["data"][0]["skills"] if x["name"].startswith("magpie-"))
-            assert actual == NAMES, actual
-            print("PASS Codex discovers the same seven uniquely named Magpie-distributed skills")
+        run(magpie, "library", "project", "plugin", "off", project, "magpie-ui-engineering")
+        assert not scoped(project) and not scoped(sibling) and not global_names()
+        assert own.read_bytes() == own_bytes, "deactivation must preserve a user-owned skill"
+        if codex:
+            entries = catalog(codex, base, (project, sibling), env)
+            assert not entries[project] and not entries[sibling], entries
+        print("PASS project deactivation removes the seven entries without global installation")
 
 
 if __name__ == "__main__":

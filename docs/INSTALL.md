@@ -64,6 +64,10 @@ magpie library project plugin on "D:\Work\MyApp" magpie-ui-engineering agents=co
 
 v0.2.2 在 Linux 隔离配置实测 Magpie 0.1.6110 导入并分发全部 7 个目录，检查了配套示例，Codex App Server 在该项目再次发现同一组 7 个技能。未测试 Windows 站点的实际分发及模型自动选用。复验：`python tests/magpie_bridge.py --magpie /path/to/magpie --codex /path/to/codex`。
 
+**当前实测（v0.2.52）。** Linux 上用 [Magpie CLI 0.1.6216](https://github.com/yetone/magpie/releases/tag/v0.1.6216) 和 Codex CLI 0.172.0-alpha.2 在两个临时项目验证：导入时不全局分发；只启用目标项目，七个技能连同示例与参考文件逐字节一致；同一 Codex App Server 在目标发现 7 项、相邻项目 0 项。运行 `magpie library project plugin off <项目路径> magpie-ui-engineering` 后，两边都是 0 项，目标项目原有的其他技能仍在。向同一个共享目录读取的其他 Agent 可能也能发现这些文件，指定 Codex 不等于独占该目录；不要把项目隔离当成宿主访问控制。
+
+**新 GUI 的安装位置。** [上游 GUI 回归](https://github.com/yetone/magpie/blob/77d425a03249e20c85d7b432c28c201b4d1071f0/internal/gui/tests/project-skills-install.test.cjs#L116-L135) 验证可在 Library → Skills 安装原生技能时改选已登记的项目，再选择该项目支持的 Agent；[后端用例](https://github.com/yetone/magpie/blob/77d425a03249e20c85d7b432c28c201b4d1071f0/internal/library/project_install_test.go#L13-L38) 验证不给用户级安装，并保留项目原有 Agent 选项。这是源码复核，不是实测 GUI 或 Windows；整套安装优先用上面的已复验命令。
+
 ## 第一次验证
 
 先确认选的是项目级目录，再让宿主重新发现技能。可以用 [README 的首轮提示词](../README.md#第一次使用)让 Agent 说清它实际加载了哪个技能，之后再改 UI。只想看效果，直接打开[离线原型](DEMO.md)，它和安装/模型调用无关。
