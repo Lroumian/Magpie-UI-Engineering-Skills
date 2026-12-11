@@ -14,6 +14,7 @@ Start-Process (Resolve-Path 'skills/magpie-layout/examples/policy-preview.html')
 
 | 试什么 | 怎么试 |
 |---|---|
+| [宿主关闭与子层清理](../skills/magpie-motion/examples/host-layer-lifecycle.html) | 打开编辑器和格式选择，再直接按 Close editor；观察子浮层不会残留。 |
 | [可反转面板](../skills/magpie-motion/examples/reversible-panel.html) | 还没开完就关，再打开；画面从当前状态继续。 |
 | [设置规则预览](../skills/magpie-layout/examples/policy-preview.html) | Tab 到规则组，按方向键切换；只有变化项有微反馈。把浏览器缩窄，或在本地文件 URL 后加 `?lang=de` 看长文案。 |
 | [归档设置浮层](../skills/magpie-motion/examples/disclosure-shell.html) | 对比双层高度动画和 **Light: arrow only**；快速往返开合检查中断。 |

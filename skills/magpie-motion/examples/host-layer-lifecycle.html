@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Packet editor · Layer teardown</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#eff3f4;color:#213541;font:15px/1.5 "DejaVu Sans",system-ui,sans-serif}
+main{inline-size:min(680px,calc(100% - 24px));margin:clamp(18px,6vw,60px) auto}
+small{font-weight:700;letter-spacing:.12em;color:#415e6d}
+h1{margin:.15em 0;font-size:clamp(1.65rem,5vw,2.35rem);line-height:1.12}
+p{margin:.3em 0 1em;color:#3e5967}
+button{min-block-size:44px;font:inherit;font-weight:700;border:1px solid #aec0ca;border-radius:8px;padding:8px 12px;color:#213541;background:white;cursor:pointer}
+button:hover{background:#e7f0f5}
+#open-editor{background:#214e65;border-color:#214e65;color:white}
+button:focus-visible{outline:3px solid #2a62bb;outline-offset:2px}
+dialog{inline-size:min(480px,calc(100% - 24px));padding:0;border:1px solid #b5c6ce;border-radius:14px;color:inherit;background:#fbfdfe}
+dialog::backdrop{background:#1e334b66}
+header,.body,footer{padding:13px clamp(12px,3vw,20px)}
+h2{margin:0;font-size:1.2rem}
+header{border-block-end:1px solid #d0dce3}
+.body{min-block-size:232px;position:relative}
+footer{display:flex;justify-content:flex-end;border-block-start:1px solid #d0dce3}
+#formats{padding:6px;background:#fff;border:1px solid #abbdc8;border-radius:9px;box-shadow:0 8px 24px #21354132}
+#formats:popover-open{inset:auto;margin:0;position:fixed}
+#formats button{display:block;inline-size:100%;text-align:start;border-color:transparent}
+#formats:not(:popover-open){position:absolute;z-index:1}
+</style>
+<main>
+  <small>ATELIER / DELIVERY</small><h1>Handoff packet</h1><p>Review an editor with a temporary format chooser.</p>
+  <button id="open-editor" type="button">Open editor</button>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <header><h2 id="editor-title">Packet editor</h2></header>
+    <div class="body">
+      <p>Choose the format used for the handoff.</p>
+      <button id="format-anchor" type="button" aria-expanded="false" aria-controls="formats" autofocus>Choose format</button>
+      <div id="formats" popover="manual" role="group" aria-label="Export format" hidden>
+        <button id="format-markdown" type="button">Markdown</button>
+        <button id="format-html" type="button">HTML</button>
+      </div>
+    </div>
+    <footer><button id="close-editor" type="button">Close editor</button></footer>
+  </dialog>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const host=el('editor'), trigger=el('open-editor'), anchor=el('format-anchor'), flyout=el('formats');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let hostTrack=null, childTrack=null;
+function enter(target, y, ms) {
+  if (reduced.matches || typeof target.animate!=='function') return null;
+  return target.animate([{opacity:.55,transform:'translateY('+y+'px)'},{opacity:1,transform:'translateY(0)'}],
+    {duration:ms,easing:'cubic-bezier(.22,.8,.3,1)'});
+}
+function clearChild(restore=false) {
+  childTrack?.cancel();
+  childTrack=null;
+  if (!flyout.hidden && typeof flyout.hidePopover==='function') flyout.hidePopover();
+  flyout.hidden=true;
+  anchor.setAttribute('aria-expanded','false');
+  if (restore && host.open) anchor.focus({preventScroll:true});
+}
+function reset() {
+  clearChild(); // clear dependent layer before hiding its host
+  hostTrack?.cancel();
+  hostTrack=null;
+}
+function openEditor() {
+  if (host.open) return;
+  reset();
+  host.showModal();
+  hostTrack=enter(host,8,220);
+}
+function closeEditor() {
+  if (!host.open) return;
+  reset();
+  host.close();
+  trigger.focus({preventScroll:true});
+}
+trigger.addEventListener('click',openEditor);
+el('close-editor').addEventListener('click',closeEditor);
+host.addEventListener('close',()=>{
+  if (host.open) return; // a previous close event may arrive after a new open
+  reset();
+});
+function openFormats() {
+  if (!host.open) return;
+  flyout.hidden=false;
+  if (typeof flyout.showPopover==='function') {
+    const r=anchor.getBoundingClientRect();
+    flyout.style.left=Math.max(8,Math.min(r.left,innerWidth-167))+'px';
+    flyout.style.top=Math.max(8,Math.min(r.bottom+4,innerHeight-110))+'px';
+    flyout.style.inlineSize='152px';
+    flyout.showPopover();
+  }
+  anchor.setAttribute('aria-expanded','true');
+  childTrack=enter(flyout,-3,150);
+  el('format-markdown').focus({preventScroll:true});
+}
+anchor.addEventListener('click',()=>flyout.hidden?openFormats():clearChild(true));
+flyout.addEventListener('click',event=>{if(event.target.closest('button'))clearChild(true);});
+host.addEventListener('cancel',event=>{
+  event.preventDefault();
+  if (!flyout.hidden) clearChild(true);
+  else closeEditor();
+});
+host.addEventListener('keydown',event=>{
+  if (event.key==='Escape' && !flyout.hidden) {
+    event.preventDefault();
+    event.stopPropagation();
+    clearChild(true);
+  }
+});
+</script>
+</html>

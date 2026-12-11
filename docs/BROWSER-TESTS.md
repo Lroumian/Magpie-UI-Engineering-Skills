@@ -150,3 +150,7 @@ node skills/magpie-interaction/tests/live-hover.cjs chromium webkit
 ## 菜单逐层退出
 
 `node skills/magpie-interaction/tests/layered-menu.cjs chromium webkit`：v0.2.38、320/960 CSS px；实际 Esc、方向键、Enter、Tab 双向和点外，验证菜单可见性、展开语义与焦点。一次关闭两层和只隐藏不返焦的负例均失败。未测原生桌面、读屏或 RTL。
+
+## 关闭宿主和子层
+
+`node skills/magpie-motion/tests/host-layer-lifecycle.cjs chromium webkit`：v0.2.39，双引擎各三组（320px 和 960px 正常动效，320px 减动效）。动画暂停在各自 35% 后直接关闭检查、同任务内重开、外部原生 close；验证顶层状态、旧轨迹、返焦。没有实机或读屏认证。

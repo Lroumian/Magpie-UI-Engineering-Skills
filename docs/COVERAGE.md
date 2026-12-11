@@ -1,11 +1,11 @@
-# 覆盖状态 / v0.2.38
+# 覆盖状态 / v0.2.39
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
 | 范围 | 首轮证据 | 未覆盖/下一轮 |
 |---|---|---|
 | 设计系统 | 主应用样式、语义变量、主题对比度与客户端图标降级 | 逐类字号与密度、插件各主题 |
-| 动效 | 局部变化提示、主 GUI 与插件过渡、运行中减动效、浮层重排、非线性反转、折叠同步高度、轻量折叠与滚动接管；[Chromium/WebKit 回归矩阵](BROWSER-TESTS.md) | 真实宿主的帧率、原生窗口与长列表；[长表单 Chromium 压测基线](../benchmarks/DISCLOSURE-PERF.md)已建立 |
+| 动效 | 局部变化提示、主 GUI 与插件过渡、运行中减动效、浮层重排、关闭宿主时清理子层和入场轨迹、非线性反转、折叠同步高度、轻量折叠与滚动接管；[Chromium/WebKit 回归矩阵](BROWSER-TESTS.md) | 真实宿主的帧率、原生窗口与长列表；[长表单 Chromium 压测基线](../benchmarks/DISCLOSURE-PERF.md)已建立 |
 | 交互 | 键盘、IME、焦点、点击与反馈、持续更新时悬停不闪、菜单逐层退出与返焦、剪贴板拒绝后的键盘恢复、并行验证逐项结果、局部重试和取消后旧结果隔离 | 触摸、跨屏与拖拽替代方案深测 |
 | 组件 | 能力与配置值分离、异步保存与验证、模型选择、排序列表/表格、稳态刷新、显示名与筛选口径、响应竞态与重建列表滚动锚定、高级设置折叠、错误显露、提示气泡与 320 CSS px 仿真触摸就地帮助 | 实机触摸与读屏、输入错误、虚拟列表完整矩阵 |
 | 布局 | 桌面/窄屏的样式及滚动边界、编辑区能力降级、可调侧栏的主区空间预算、工具栏按优先级收纳与保焦、固定操作区避开焦点和错误、随设置变化的紧凑图解 | 宿主插件壳和原生平台差异 |
@@ -88,3 +88,5 @@ v0.2.36 复核上游 [2efadb8](https://github.com/yetone/magpie/commit/2efadb8f0
 v0.2.37 复核上游 [e233918](https://github.com/yetone/magpie/commit/e233918c99e2e640a663ef00921b280b8f6b7fac)（四提交，GUI 涉及库菜单 Escape 等），fork 仍为 `7a22122`。取消与新旧请求证据分别绑定此快照；下一批检查嵌套菜单关闭顺序和焦点归还。
 
 v0.2.38 复核上游与上轮同为 [e233918](https://github.com/yetone/magpie/commit/e233918c99e2e640a663ef00921b280b8f6b7fac)，fork 仍为 `7a22122`。本轮核对库对话框菜单 Escape 并独立验证子菜单；下一批加直接关闭宿主时的浮层清理与动效中断。
+
+v0.2.39 复核上游 [8edad44](https://github.com/yetone/magpie/commit/8edad44a876272e2f424144e4119b0df69549e23)（两提交，无 GUI 路径变化），fork 仍为 `7a22122`。关闭和返回焦点证据锁定 `e233918`。下一批把动效、键盘和布局验证整合成一条能选范围的验收命令。
