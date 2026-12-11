@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Destination settings · Test a draft</title>
+<style>
+  :root{color-scheme:light dark;--page:#eef1f6;--card:#fbfcff;--ink:#1e2940;--muted:#495b74;--line:#bec9da;--blue:#204f8c;--on:#fff;--good:#166446;--warn:#924213}
+  @media(prefers-color-scheme:dark){:root{--page:#111a29;--card:#1b293c;--ink:#eff5ff;--muted:#bfd0e6;--line:#4b5c73;--blue:#b6d4fc;--on:#122f54;--good:#a4e3c4;--warn:#ffc297}}
+  *{box-sizing:border-box}body{font:16px/1.45 "DejaVu Sans",system-ui,sans-serif;background:var(--page);color:var(--ink);margin:0;padding:clamp(12px,4vw,36px)}
+  main{max-width:56rem;margin:auto}small{color:var(--muted);font-size:.7rem;letter-spacing:.13em;font-weight:700}
+  h1{font-size:clamp(1.5rem,4vw,2.2rem);margin:.15rem 0 .65rem}h2{font-size:1rem;margin:0}
+  p{margin:.35rem 0;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:12px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:clamp(12px,3vw,22px);min-width:0}
+  label{display:block;font-weight:650;margin-top:12px}
+  select,textarea,button{font:inherit;color:inherit}
+  select,textarea{inline-size:100%;margin-top:5px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:7px}
+  textarea{min-height:78px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  button{min-height:42px;padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--card);cursor:pointer;font-weight:650}
+  button.primary{background:var(--blue);color:var(--on);border-color:transparent}
+  button[aria-disabled=true]{cursor:wait}
+  :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .results>div+div{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+  #test-result[data-tone=ok]{color:var(--good)}#test-result[data-tone=warn]{color:var(--warn)}
+  .foot{margin-top:12px;font-size:.84rem}
+</style>
+<main>
+  <header><small>OPERATIONS / SETTINGS</small><h1>Destination settings</h1></header>
+  <div class="grid">
+    <section aria-labelledby="draft-heading">
+      <h2 id="draft-heading">Draft</h2>
+      <label for="route">Destination</label>
+      <select id="route"><option value="north">North archive</option><option value="west">West archive</option><option value="offline">Offline archive</option></select>
+      <label for="note">Handoff note</label>
+      <textarea id="note" placeholder="Optional note for the next shift"></textarea>
+      <div class="actions">
+        <button id="probe" type="button">Test draft</button>
+        <button id="save" class="primary" type="button">Save settings</button>
+      </div>
+    </section>
+    <section class="results" aria-label="Draft test and saved revision">
+      <div><h2>Draft connection</h2><p id="test-result" role="status" aria-atomic="true">Not tested. Testing never saves.</p></div>
+      <div><h2>Saved settings</h2><p id="receipt" aria-live="polite" aria-atomic="true">Nothing saved</p><p>Saving does not verify the connection.</p></div>
+    </section>
+  </div>
+  <p class="foot">Local simulation. No network requests, credentials or durable writes.</p>
+</main>
+<script>
+  const $=id=>document.getElementById(id);
+  const route=$('route'), probe=$('probe'), report=$('test-result'), receipt=$('receipt');
+  const targets={north:{label:'North',wait:590,ok:true},west:{label:'West',wait:180,ok:true},offline:{label:'Offline',wait:210,ok:false}};
+  let sequence=0, revision=0, saved=null;
+  function say(message,tone=''){
+    report.textContent=message;
+    report.dataset.tone=tone;
+  }
+  route.addEventListener('change',()=>{
+    ++sequence;
+    probe.removeAttribute('aria-disabled');
+    say('Draft changed. Test again to check this destination.');
+  });
+  probe.addEventListener('click',()=>{
+    if(probe.getAttribute('aria-disabled')==='true')return;
+    const seq=++sequence, snapshot={...targets[route.value]};
+    probe.setAttribute('aria-disabled','true');
+    say('Testing draft: '+snapshot.label+'…');
+    setTimeout(()=>{
+      if(seq!==sequence)return;
+      probe.removeAttribute('aria-disabled');
+      say(snapshot.ok ? 'Draft test passed: '+snapshot.label+'. Not a saved-connection check.'
+                      : 'Draft test failed: '+snapshot.label+'. Saved settings were not changed.',
+        snapshot.ok?'ok':'warn');
+    },snapshot.wait);
+  });
+  $('save').addEventListener('click',()=>{
+    saved={destination:route.value,note:$('note').value,revision:++revision};
+    receipt.textContent='Saved: '+targets[saved.destination].label+' · r'+saved.revision;
+  });
+</script>
+</html>

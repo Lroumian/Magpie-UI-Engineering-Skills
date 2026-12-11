@@ -26,6 +26,10 @@ description: Use when implementing or refactoring UI controls, dialogs, account 
 4. 通过 DOM role/name 检查语义，再用真实键盘与宽窄布局跑一遍。高成本、低频组件可在首次打开后装载，必须验证装载失败和再次进入。
 5. 输出：组件/状态契约、实际代码与测试、未知项。使用 [证据与反例](references/evidence.md) 和 [独立示例](examples/async-editor.html)。
 
+## 草稿测试与保存分离
+
+测试时冻结当时的草稿，不写保存版本；改连接条件后屏蔽旧结果，测试成功也不自动启用。另一条「重验已保存版本」不能偷偷读草稿。见 [草稿探测与异步回归](references/draft-probe.md)。
+
 ## 分范围搜索
 
 只对已经成功且覆盖完整的范围说「无结果」。查询同一输入的多个范围时，分别标记索引进度或失败；保留已完成部分，重试不重置其他侧，不让旧响应写回已切走的范围。见 [分范围查询验收](references/scoped-search.md)。
