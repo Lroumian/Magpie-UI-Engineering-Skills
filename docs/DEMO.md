@@ -36,7 +36,7 @@ Start-Process (Resolve-Path 'skills/magpie-layout/examples/policy-preview.html')
 | [显式定位](../skills/magpie-interaction/examples/intentional-reveal.html) | 模拟后台标记时列表不动，再按 Locate current item，只有列表滚到高亮行。可勾 Smooth locate，再用滚轮或 PageUp 中途接管。 |
 | [实时悬停](../skills/magpie-interaction/examples/live-hover.html) | 启动六次更新，把光标留在一行上，移动到旁边预览，再用键盘固定。 |
 | [列表刷新不跳行](../skills/magpie-components/examples/refresh-anchor.html) | 用户正在读时模拟新事件插在前面，确认仍停在当前行。 |
-| [积分趋势缺口](../skills/magpie-design-system/examples/series-gaps.html) | 看零轴上的真零、保留时位的断线和表中的未知／未采集说明。 |
+| [积分趋势缺口](../skills/magpie-design-system/examples/series-gaps.html) | 看零轴上的真零、保留时位的断线和表中的未知／未采集说明；选 Measured decline 看未来虚线与假设。 |
 | [客户端身份表](../skills/magpie-design-system/examples/client-identity.html) | 给两个客户端同名，按真实身份筛选；图标失败时保留来源。 |
 | [保存与验证](../skills/magpie-components/examples/save-verify.html) | 模拟保存成功但验证超时；重验已保存版本，不覆盖未提交草稿。 |
 | [临时停用](../skills/magpie-components/examples/timed-pause.html) | 选 10 秒并勾选模拟延迟，到点不谎报恢复；取消勾选再查询。 |

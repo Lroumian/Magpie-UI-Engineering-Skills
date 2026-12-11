@@ -11,6 +11,15 @@ h1{margin:0 0 6px;font-size:clamp(26px,6vw,40px);line-height:1.15}p{margin:6px 0
 .panel{margin-top:16px;padding:clamp(12px,3vw,22px);background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .summary{display:flex;gap:8px 24px;flex-wrap:wrap;justify-content:space-between;align-items:baseline}.summary strong{font-size:1.22rem}
 figure{margin:12px 0 0}svg{display:block;width:100%;height:auto}svg text{fill:var(--muted);font-size:12px;font-family:inherit}
+.scenario{margin-top:12px;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+select{padding:7px 9px;min-height:44px;max-width:100%;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}
+select:focus-visible{outline:2px solid var(--series);outline-offset:2px}
+.series-key{display:flex;gap:8px 16px;flex-wrap:wrap;color:var(--muted);font-size:.88rem;margin-block:6px}
+.series-key[hidden]{display:none}
+.series-key span::before{content:"";display:inline-block;inline-size:1.15em;border-top:2px solid var(--series);margin:0 .4em .24em 0}
+.series-key span+span::before{border-top-style:dashed}
+.forecast{stroke:var(--series);stroke-width:2;stroke-dasharray:5 4;fill:none;vector-effect:non-scaling-stroke}
+#forecast-note{font-size:.92rem}
 .axis{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}.series{fill:none;stroke:var(--series);stroke-width:2.5;vector-effect:non-scaling-stroke}.dot{fill:var(--panel);stroke:var(--series);stroke-width:2;vector-effect:non-scaling-stroke}
 table{border-collapse:collapse;width:100%;font-size:.9rem;text-align:left}caption{text-align:left;font-weight:700;font-size:1rem;margin-bottom:8px}th,td{padding:6px 4px;border-bottom:1px solid var(--line)}td.value,th.value{text-align:right;padding-inline-end:10px;font-variant-numeric:tabular-nums}tbody tr:last-child>*{border-bottom:0}
 @media(max-width:440px){svg text{font-size:17px}}
@@ -19,15 +28,26 @@ table{border-collapse:collapse;width:100%;font-size:.9rem;text-align:left}captio
   <small>OPERATIONS / DEMO DATA</small>
   <h1>Daily credits</h1>
   <p class="muted">Eight scheduled readings. UTC throughout.</p>
+  <div class="scenario">
+    <label for="scenario">Demo scenario</label>
+    <select id="scenario">
+      <option value="unknown">Latest unknown</option>
+      <option value="declining">Measured decline</option>
+      <option value="exhausted">Measured zero</option>
+      <option value="gap">Missing prior reading</option>
+    </select>
+  </div>
   <section class="panel" aria-label="Credits trend">
     <div class="summary"><span>Latest slot · Dec 12</span><strong id="latest"></strong></div>
     <figure>
       <svg viewBox="0 0 420 174" role="img" aria-labelledby="chart-title" aria-describedby="chart-desc" id="chart">
         <title id="chart-title">Credits by day</title>
-        <desc id="chart-desc">Measured readings are drawn as dots. The line breaks when a reading is unknown or absent. Exact readings are in the table below.</desc>
+        <desc id="chart-desc">Measured readings are drawn as dots. The solid line breaks when a reading is unknown or absent. A dashed line, when shown, is a projection. Exact readings are in the table below.</desc>
       </svg>
+      <div class="series-key" id="series-key" hidden><span>Observed</span><span>Projected</span></div>
       <figcaption id="reading-key">Unknown: a report arrived without a value. No reading: no report arrived. Neither is zero.</figcaption>
     </figure>
+    <p id="forecast-note" role="status"></p>
   </section>
   <section class="panel">
     <table>
@@ -38,14 +58,14 @@ table{border-collapse:collapse;width:100%;font-size:.9rem;text-align:left}captio
   </section>
 </main>
 <script>
-const reports=new Map([[5,42],[6,0],[7,null],[8,32],[10,17],[11,25],[12,null]]);
+const scenarios={
+  unknown:{current:null,previous:25},
+  declining:{current:20,previous:25},
+  exhausted:{current:0,previous:25},
+  gap:{current:20,previous:undefined},
+};
 const labels={measured:'Measured',unknown:'Unknown',missing:'No reading'};
-const days=Array.from({length:8},(_,i)=>{
-  const day=i+5, value=reports.get(day);
-  return {day,value,state:Number.isFinite(value)?'measured':reports.has(day)?'unknown':'missing'};
-});
-const latest=days.at(-1);
-document.getElementById('latest').textContent=latest.state==='measured'?String(latest.value):labels[latest.state];
+const select=document.getElementById('scenario');
 const svg=document.getElementById('chart');
 function shape(tag,attributes,content){
   const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
@@ -53,29 +73,65 @@ function shape(tag,attributes,content){
   if(content!==undefined)e.textContent=content;
   svg.append(e);return e;
 }
-const x=i=>36+51*i,y=v=>138-2*v;
-for(const v of [0,20,40,60]){
-  shape('line',{x1:x(0),x2:x(7),y1:y(v),y2:y(v),class:'axis',id:v===0?'baseline':'axis-'+v});
-  shape('text',{x:27,y:y(v)+4,'text-anchor':'end'},v);
+function render(){
+  for(const node of [...svg.children])if(!['title','desc'].includes(node.localName))node.remove();
+  document.getElementById('rows').replaceChildren();
+  const {current,previous}=scenarios[select.value];
+  const reports=new Map([[5,42],[6,0],[7,null],[8,32],[10,17],[12,current]]);
+  if(previous!==undefined)reports.set(11,previous);
+  const days=Array.from({length:8},(_,i)=>{
+    const day=i+5, value=reports.get(day);
+    return {day,value,state:Number.isFinite(value)?'measured':reports.has(day)?'unknown':'missing'};
+  });
+  const last=days.at(-1), prior=days.at(-2);
+  document.getElementById('latest').textContent=last.state==='measured'?String(last.value):labels[last.state];
+  let projection=null, note;
+  if(last.state!=='measured')note='Latest reading is unknown. No projection.';
+  else if(last.value<=0)note='Balance is already at zero. No projection.';
+  else if(prior.state!=='measured')note='A projection needs two consecutive readings.';
+  else if(prior.value<=last.value)note='No declining pace to project in this demo.';
+  else{
+    const pace=prior.value-last.value;
+    const horizon=Math.min(3,last.value/pace);
+    const remaining=Math.max(0,last.value-horizon*pace);
+    projection={horizon,remaining};
+    note=horizon===3?'Projected: '+remaining+' credits on Dec 15 if the pace continues; not a measurement.'
+      :'Projected: zero within '+horizon.toFixed(1)+' days if the pace continues; not a measurement.';
+  }
+  document.getElementById('forecast-note').textContent=note;
+  document.getElementById('series-key').hidden=!projection;
+  const x=i=>+(36+357*i/(projection?10:7)).toFixed(2), y=v=>138-2*v;
+  const lastTick=projection?10:7;
+  for(const v of [0,20,40,60]){
+    shape('line',{x1:x(0),x2:x(lastTick),y1:y(v),y2:y(v),class:'axis',id:v===0?'baseline':'axis-'+v});
+    shape('text',{x:27,y:y(v)+4,'text-anchor':'end'},v);
+  }
+  shape('text',{x:x(0),y:165,'text-anchor':'start'},'Dec 5');
+  if(projection){
+    shape('line',{x1:x(7),x2:x(7),y1:14,y2:138,class:'axis',id:'cutoff'});
+    shape('text',{x:x(7),y:165,'text-anchor':'middle'},'Dec 12');
+  }
+  shape('text',{x:x(lastTick),y:165,'text-anchor':'end'},projection?'Dec 15':'Dec 12');
+  let run=[];
+  function flush(){
+    if(run.length>1)shape('path',{class:'series',d:run.map(([a,b],i)=>(i?'L':'M')+a+','+b).join(' ')});
+    run=[];
+  }
+  const points=[];
+  days.forEach(({day,value,state},i)=>{
+    const tr=document.getElementById('rows').insertRow();
+    const time=document.createElement('th');time.scope='row';time.textContent='Dec '+day;tr.append(time);
+    const amount=tr.insertCell();amount.className='value';amount.textContent=state==='measured'?String(value):'—';
+    tr.insertCell().textContent=labels[state];
+    if(state!=='measured'){flush();return;}
+    const p=[x(i),y(value)];run.push(p);points.push([i,...p]);
+  });
+  flush();
+  if(projection)shape('path',{class:'forecast',d:'M'+x(7)+','+y(last.value)+
+    ' L'+x(7+projection.horizon)+','+y(projection.remaining)});
+  for(const [i,cx,cy] of points)shape('circle',{cx,cy,r:4,class:'dot','data-index':i});
 }
-for(const i of [0,7])shape('text',{x:x(i),y:165,'text-anchor':i?'end':'start'},'Dec '+days[i].day);
-let run=[];
-function flush(){
-  if(run.length>1)shape('path',{class:'series',d:run.map(([a,b],i)=>(i?'L':'M')+a+','+b).join(' ')});
-  run=[];
-}
-const points=[];
-days.forEach(({day,value,state},i)=>{
-  const tr=document.getElementById('rows').insertRow();
-  const time=document.createElement('th');time.scope='row';time.textContent='Dec '+day;tr.append(time);
-  const amount=tr.insertCell();amount.className='value';amount.textContent=state==='measured'?String(value):'—';
-  tr.insertCell().textContent=labels[state];
-  if(state!=='measured'){flush();return;}
-  const p=[x(i),y(value)];
-  run.push(p);
-  points.push([i,...p]);
-});
-flush();
-for(const [i,cx,cy] of points)shape('circle',{cx,cy,r:4,class:'dot','data-index':i});
+select.addEventListener('change',render);
+render();
 </script>
 </html>

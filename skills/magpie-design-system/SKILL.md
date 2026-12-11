@@ -34,4 +34,4 @@ description: Use when building or auditing UI color tokens, visual hierarchy, ty
 
 ## 趋势与缺口
 
-同一表示区分实测零值、值未知和未采集。先固定时间位再绘图；保留缺口，不以插值冒充观测。详见 [图表状态、源码与验收](references/series-gaps.md)。
+同一表示区分实测零值、值未知和未采集。先固定时间位再绘图；保留缺口，不以插值冒充观测。详见 [图表状态、源码与验收](references/series-gaps.md)。有预测时另读 [观测与预测分离](references/series-forecast.md)，不能把未来数据或填补值伪装成实测。
