@@ -61,10 +61,42 @@ const { chromium, webkit } = require('playwright');
           assert.deepEqual(await page.evaluate(()=>window.notices),['Checking 3 connections.','3 checks complete: 2 passed, 1 needs attention.']);
           assert.ok(await page.evaluate(()=>[...document.querySelectorAll('li')].every((item,i)=>item===window.original[i])));
           assert.equal(await page.locator('#run').getAttribute('aria-disabled'),null);
+          const retry = page.locator('#retry');
+          assert.equal(await retry.getAttribute('aria-disabled'),null,'retry action should be available for failures');
+          await page.evaluate(()=>{
+            const unchanged = ['delivery','archive'].map(id=>document.querySelector('[data-job='+id+']'));
+            window.touchedSuccess=0;
+            const observer = new MutationObserver(records=>window.touchedSuccess+=records.length);
+            unchanged.forEach(el=>observer.observe(el,{attributes:true,childList:true,characterData:true,subtree:true}));
+          });
+          await page.keyboard.press('Tab');
+          assert.equal((await capture()).focused,'retry');
+          await page.keyboard.press('Enter');
+          state=await capture();
+          assert.deepEqual(state.states,['Passed','Checking','Passed'],'retry must leave successful rows alone');
+          assert.equal(state.max,1,'progress should count only this attempt');
+          assert.equal(state.count,0);
+          assert.equal(state.summary,'Retrying 1 failed connection.');
+          assert.equal(await retry.getAttribute('aria-disabled'),'true');
+          await page.keyboard.press('Enter');
+          await page.clock.runFor(300);
+          state=await capture();
+          assert.deepEqual(state.states,['Passed','Passed','Passed']);
+          assert.equal(state.summary,'Retry complete: all 3 connections passed.');
+          assert.equal(state.count,1);
+          assert.equal(state.focused,'retry','disabling a completed action must not drop focus');
+          assert.ok(await retry.isVisible(),'completed action must stay visible while focused');
+          assert.equal(await retry.getAttribute('aria-disabled'),'true');
+          await page.keyboard.press('Enter');
+          await page.clock.runFor(800);
+          assert.deepEqual(await page.evaluate(()=>window.notices),[
+            'Checking 3 connections.','3 checks complete: 2 passed, 1 needs attention.',
+            'Retrying 1 failed connection.','Retry complete: all 3 connections passed.',
+          ]);
+          assert.equal(await page.evaluate(()=>window.touchedSuccess),0,'retry touched previously successful rows');
           assert.deepEqual(errors,[]);
           assert.deepEqual(requests,[]);
-          if(process.env.PARALLEL_SCREENSHOTS) await page.screenshot({path:join(process.env.PARALLEL_SCREENSHOTS,name+'-'+width+'.png'),animations:'allow'});
-          console.log(name+' '+width+': out-of-order rows, two live updates, stable focus PASS');
+          console.log(name+' '+width+': out-of-order rows, retry isolation, stable focus PASS');
         } finally {await page.close();}
       }
     } finally {await browser.close();}

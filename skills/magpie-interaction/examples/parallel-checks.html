@@ -14,6 +14,10 @@ section { margin-block-start: 20px; background: white; border: 1px solid #b7c6cd
 .controls { padding: 16px; border-block-end: 1px solid #d2dde3; background: #f8fbfc; border-radius: 13px 13px 0 0 }
 .controls > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px 12px }
 button { min-block-size: 44px; padding: 6px 14px; background: #224c62; border: 1px solid #224c62; color: white; border-radius: 8px; font: inherit; font-weight: 700; cursor: pointer }
+.actions { display: flex; flex-wrap: wrap; gap: 8px }
+#retry { color: #224c62; background: white }
+#retry:hover { background: #eaf1f5 }
+#retry[aria-disabled=true] { color: #546873; border-color: #a9bac2; background: #f2f6f8; cursor: default }
 button:hover { background: #18394a }
 button:focus-visible { outline: 3px solid #2763bf; outline-offset: 3px }
 button[aria-disabled=true] { cursor: wait; background: #48646f; border-color: #48646f }
@@ -33,7 +37,10 @@ footer { margin-block-start: 12px; color: #405660; font-size: .86rem }
   <section aria-label="Dispatch channels">
     <div class="controls">
       <div>
-        <button id="run" type="button">Run checks</button>
+        <div class="actions">
+          <button id="run" type="button">Run checks</button>
+          <button id="retry" type="button" aria-disabled="true">Retry failed</button>
+        </div>
         <p role="status" aria-atomic="true">No checks run yet.</p>
       </div>
       <progress value="0" max="3" aria-label="Checks finished"></progress>
@@ -53,6 +60,7 @@ const checks = [
   {id:'archive', time:500, ok:true, reason:'Archive is accepting reports.'},
 ];
 const run = document.querySelector('#run');
+const retryButton = document.querySelector('#retry');
 const summary = document.querySelector('[role="status"]');
 const progress = document.querySelector('progress');
 const rows = new Map([...document.querySelectorAll('li[data-job]')].map(row=>[row.dataset.job,row]));
@@ -63,24 +71,41 @@ function render(id, type, label, detail) {
   row.querySelector('.state').textContent = label;
   row.querySelector('.detail').textContent = detail;
 }
-const simulate = job => new Promise(resolve => setTimeout(()=>resolve(job),job.time));
-run.addEventListener('click', async () => {
+const simulate = (job, retry) => new Promise(resolve => setTimeout(()=>
+  resolve(retry && job.id === 'notify' ? {...job,ok:true,reason:'Channel responded on retry.'} : job), job.time));
+const failedJobs = () => checks.filter(job => rows.get(job.id).dataset.state === 'failed');
+const setDisabled = (button, off) => {
+  if (off) button.setAttribute('aria-disabled','true');
+  else button.removeAttribute('aria-disabled');
+};
+async function verify(retry) {
   if (running) return;
+  const jobs = retry ? failedJobs() : checks;
+  if (!jobs.length) return;
   running = true;
-  run.setAttribute('aria-disabled','true');
+  setDisabled(run,true);
+  setDisabled(retryButton,true);
+  progress.max = jobs.length;
   progress.value = 0;
-  summary.textContent = 'Checking '+checks.length+' connections.';
-  checks.forEach(job=>render(job.id,'busy','Checking','Waiting for a result.'));
-  let completed = 0, failed = 0;
-  await Promise.all(checks.map(async job => {
-    const result = await simulate(job);
-    if (!result.ok) failed++;
+  summary.textContent = retry
+    ? 'Retrying '+jobs.length+' failed connection'+(jobs.length===1?'':'s')+'.'
+    : 'Checking '+jobs.length+' connections.';
+  jobs.forEach(job=>render(job.id,'busy','Checking','Waiting for a result.'));
+  let completed = 0;
+  await Promise.all(jobs.map(async job => {
+    const result = await simulate(job,retry);
     render(result.id,result.ok?'ok':'failed',result.ok?'Passed':'Needs attention',result.reason);
     progress.value = ++completed;
   }));
-  summary.textContent = completed+' checks complete: '+(completed-failed)+' passed, '+failed+' needs attention.';
+  const failed = failedJobs().length, passed = checks.length - failed;
+  summary.textContent = retry && !failed
+    ? 'Retry complete: all '+checks.length+' connections passed.'
+    : (retry?'Retry complete: ':checks.length+' checks complete: ')+passed+' passed, '+failed+' '+(failed===1?'needs':'need')+' attention.';
   running = false;
-  run.removeAttribute('aria-disabled');
-});
+  setDisabled(run,false);
+  setDisabled(retryButton,failed===0);
+}
+run.addEventListener('click', () => verify(false));
+retryButton.addEventListener('click', () => verify(true));
 </script>
 </html>
