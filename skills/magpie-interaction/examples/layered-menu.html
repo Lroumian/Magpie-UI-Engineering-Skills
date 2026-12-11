@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snapshot desk · Layered actions</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#eff3f4;color:#20333d;font:15px/1.5 "DejaVu Sans",system-ui,sans-serif}
+main{inline-size:min(700px,calc(100% - 24px));margin:clamp(18px,6vw,56px) auto}
+header small{color:#455e6b;font-weight:700;letter-spacing:.13em}
+h1{margin:.25rem 0;font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.15;letter-spacing:-.035em}
+p{margin:.4rem 0 0;color:#415d6a}
+.card{margin-block-start:18px;border:1px solid #b7c9d1;border-radius:15px;background:white;padding:clamp(12px,3vw,20px)}
+button,textarea{font:inherit;color:inherit}
+button{padding:7px 12px;border:1px solid #acbec8;border-radius:8px;min-block-size:44px;background:white;font-weight:700;cursor:pointer;overflow-wrap:anywhere}
+#actions{background:#224c62;color:white;border-color:#224c62}
+button:focus-visible,textarea:focus-visible{outline:3px solid #245fba;outline-offset:2px}
+#main-menu,#sub-menu{display:grid;gap:4px;background:#f9fbfc;border:1px solid #c8d6de;border-radius:9px;padding:6px}
+#main-menu{margin-block-start:8px;max-inline-size:320px}
+#sub-menu{margin:4px 0 3px 12px}
+#main-menu button{inline-size:100%;text-align:start;background:white}
+#main-menu button:hover,#main-menu button:focus-visible{background:#eaf2f6}
+#export{display:flex;justify-content:space-between;gap:4px;align-items:center}
+#export span{color:#3d6177}
+label{display:block;font-weight:700;margin-block-start:14px}
+textarea{inline-size:100%;min-block-size:64px;border:1px solid #acbec8;border-radius:8px;padding:8px;margin-block-start:5px;background:#fafcfc}
+[role=status]{min-block-size:1.5em}
+</style>
+<main>
+  <header><small>ATELIER / SNAPSHOTS</small><h1>Weekly snapshot</h1><p>Pick a workspace action or leave a short handoff note.</p></header>
+  <section class="card" aria-label="Snapshot tools">
+    <div id="menu-stack">
+      <button id="actions" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="main-menu">Snapshot actions</button>
+      <div id="main-menu" role="menu" aria-labelledby="actions" hidden>
+        <button id="save" role="menuitem" tabindex="-1" type="button">Save snapshot</button>
+        <div role="none">
+          <button id="export" role="menuitem" tabindex="-1" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="sub-menu">Export as <span aria-hidden="true">›</span></button>
+          <div id="sub-menu" role="menu" aria-labelledby="export" hidden>
+            <button id="html" role="menuitem" tabindex="-1" type="button">Export HTML</button>
+            <button id="text" role="menuitem" tabindex="-1" type="button">Export text</button>
+          </div>
+        </div>
+        <button id="duplicate" role="menuitem" tabindex="-1" type="button">Duplicate draft</button>
+      </div>
+    </div>
+    <label for="workspace-note">Handoff note</label>
+    <textarea id="workspace-note"></textarea>
+    <p role="status"></p>
+  </section>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const stack = el('menu-stack'), trigger = el('actions'), parent = el('export');
+const main = el('main-menu'), sub = el('sub-menu');
+const rootItems = [el('save'),parent,el('duplicate')], subItems = [el('html'),el('text')];
+function visible(menu, button, open) {
+  menu.hidden = !open;
+  button.setAttribute('aria-expanded',String(open));
+}
+function closeSub(restore) {
+  visible(sub,parent,false);
+  if (restore) parent.focus();
+}
+function closeMain(restore) {
+  closeSub(false);
+  visible(main,trigger,false);
+  if (restore) trigger.focus();
+}
+function openMain(last=false) {
+  visible(main,trigger,true);
+  rootItems[last ? rootItems.length-1 : 0].focus();
+}
+function openSub() {
+  visible(sub,parent,true);
+  subItems[0].focus();
+}
+trigger.addEventListener('click',()=>main.hidden?openMain():closeMain(true));
+trigger.addEventListener('keydown',event=>{
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+  event.preventDefault();
+  openMain(event.key==='ArrowUp');
+});
+parent.addEventListener('click',()=>sub.hidden?openSub():closeSub(true));
+for (const action of [...rootItems.filter(item=>item!==parent),...subItems]) {
+  action.addEventListener('click',()=>{
+    document.querySelector('[role="status"]').textContent=action.textContent+' selected.';
+    closeMain(true);
+  });
+}
+main.addEventListener('keydown',event=>{
+  const fromSub = sub.contains(event.target);
+  const items = fromSub ? subItems : rootItems;
+  const i = items.indexOf(event.target);
+  if (event.key==='Escape') {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!event.repeat) {
+      if (!sub.hidden) closeSub(true); // dismiss only the current top layer
+      else closeMain(true);
+    }
+  } else if (event.key==='ArrowLeft' && fromSub) {
+    event.preventDefault();
+    closeSub(true);
+  } else if (event.key==='ArrowRight' && event.target===parent) {
+    event.preventDefault();
+    openSub();
+  } else if (['ArrowDown','ArrowUp','Home','End'].includes(event.key) && i>=0) {
+    event.preventDefault();
+    const next = event.key==='Home'?0:event.key==='End'?items.length-1:
+      (i+(event.key==='ArrowDown'?1:items.length-1))%items.length;
+    items[next].focus();
+  }
+});
+document.addEventListener('focusin',event=>{
+  if (!main.hidden && !main.contains(event.target)) closeMain(false);
+  else if (!sub.hidden && !sub.contains(event.target) && event.target!==parent) closeSub(false);
+});
+document.addEventListener('pointerdown',event=>{
+  if (!main.hidden && !stack.contains(event.target)) closeMain(false);
+});
+</script>
+</html>

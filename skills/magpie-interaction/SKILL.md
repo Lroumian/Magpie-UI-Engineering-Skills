@@ -26,3 +26,7 @@ description: "Use when implementing or reviewing keyboard access, menus, dialogs
 ## 并行操作的反馈
 
 能独立返回时逐项就地更新；别让快速成功掩盖部分失败。进度与批次汇总分开，状态区只提示重要里程碑。见 [并行检查与回归](references/parallel-checks.md)。
+
+## 菜单逐层退出
+
+Escape 优先交给最上层；关一层就返回本层触发器，宿主关闭清除下属菜单。见 [键盘与层级测试](references/layered-menu.md)。

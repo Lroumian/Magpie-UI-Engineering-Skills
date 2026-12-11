@@ -30,6 +30,7 @@ Start-Process (Resolve-Path 'skills/magpie-layout/examples/policy-preview.html')
 |---|---|
 | [高级设置折叠](../skills/magpie-components/examples/advanced-disclosure.html) | 触发折叠区里的校验错误，检查展开、聚焦与保留草稿。 |
 | [提示气泡](../skills/magpie-components/examples/tooltip.html) / [触屏帮助](../skills/magpie-components/examples/touch-help.html) | 用指针、Tab 和 Escape 比较；必要说明不依赖悬停。 |
+| [快照命令菜单](../skills/magpie-interaction/examples/layered-menu.html) | 打开 Export as 子菜单，按两次 Esc，看焦点逐层回到入口。 |
 | [并行连接检查](../skills/magpie-interaction/examples/parallel-checks.html) | 运行模拟检查；可取消再开，或单独重试失败项。 |
 | [实时悬停](../skills/magpie-interaction/examples/live-hover.html) | 启动六次更新，把光标留在一行上，移动到旁边预览，再用键盘固定。 |
 | [列表刷新不跳行](../skills/magpie-components/examples/refresh-anchor.html) | 用户正在读时模拟新事件插在前面，确认仍停在当前行。 |
