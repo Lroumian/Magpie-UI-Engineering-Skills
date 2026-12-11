@@ -80,14 +80,17 @@ skills/magpie-design-system/SKILL.md
 skills/magpie-design-system/examples/check.py
 skills/magpie-design-system/examples/client-identity.html
 skills/magpie-design-system/examples/index.html
+skills/magpie-design-system/examples/quota-reasons.html
 skills/magpie-design-system/examples/series-gaps.html
 skills/magpie-design-system/references/client-identity.md
 skills/magpie-design-system/references/evidence.md
+skills/magpie-design-system/references/quota-reasons.md
 skills/magpie-design-system/references/series-forecast.md
 skills/magpie-design-system/references/series-gaps.md
 skills/magpie-design-system/references/series-inspect.md
 skills/magpie-design-system/tests/client-alias.cjs
 skills/magpie-design-system/tests/client-identity.cjs
+skills/magpie-design-system/tests/quota-reasons.cjs
 skills/magpie-design-system/tests/series-forecast.cjs
 skills/magpie-design-system/tests/series-gaps.cjs
 skills/magpie-design-system/tests/series-inspect.cjs

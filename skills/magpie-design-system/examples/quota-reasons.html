@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allowance desk · Reasons and readings</title>
+<style>
+  :root{color-scheme:light dark;--page:#edf1f6;--panel:#fcfdff;--ink:#1b293b;--muted:#4c6179;--line:#bcc9d8;--focus:#1b5797;--gauge:#466b94;--track:#e6edf6;--neutral-bg:#eaf0f6;--neutral:#2d4862;--hold-bg:#fff0d9;--hold:#79400c;--spent-bg:#fce8eb;--spent:#822335}
+  @media(prefers-color-scheme:dark){:root{--page:#111a26;--panel:#1b283a;--ink:#eef4fd;--muted:#b5c6dd;--line:#455976;--focus:#9cccff;--gauge:#9eb5cf;--track:#2a3c52;--neutral-bg:#293e54;--neutral:#d8e8fa;--hold-bg:#533b25;--hold:#ffdfad;--spent-bg:#4d2a3b;--spent:#ffd4dd}}
+  *{box-sizing:border-box}body{margin:0;padding:clamp(12px,4vw,34px);background:var(--page);color:var(--ink);font:16px/1.45 "DejaVu Sans",system-ui,sans-serif}
+  main{max-width:68rem;margin:auto}header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+  small{display:block;color:var(--muted);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+  h1{font-size:clamp(1.5rem,4vw,2.2rem);margin:.15em 0 .3em}h2{font-size:1.08rem;margin:0}p{margin:0;color:var(--muted)}
+  .toggle{display:inline-flex;align-items:center;gap:.6em;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;font-size:.86rem}
+  input{accent-color:var(--focus)}input:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+  #board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+  .meter-row{min-height:48px;margin:.45em 0 .6em;display:grid;gap:2px}
+  .figure{font-size:.86rem;font-variant-numeric:tabular-nums}meter{width:100%;height:1em;background:var(--track);border:1px solid var(--line);border-radius:5px;overflow:hidden}
+  meter::-webkit-meter-bar{background:var(--track);border:0;border-radius:0}
+  meter::-webkit-meter-optimum-value{background:var(--gauge)}
+  meter::-moz-meter-bar{background:var(--gauge)}
+  .fact{display:table;max-width:100%;padding:.26em .48em;border-radius:5px;margin:.35em 0 0;font-size:.79rem;color:var(--neutral);background:var(--neutral-bg);overflow-wrap:anywhere}
+  .fact.hold{color:var(--hold);background:var(--hold-bg)}.fact.spent{color:var(--spent);background:var(--spent-bg)}
+  .foot{margin-top:12px;font-size:.84rem;color:var(--muted)}
+</style>
+<main>
+ <header>
+  <div><small>Operations / Weekly view</small><h1>Allowance desk</h1><p>Read provider allowance and local policy separately.</p></div>
+  <label class="toggle"><input id="remaining" type="checkbox"> Show percent remaining</label>
+ </header>
+ <div id="board"></div>
+ <p class="foot">Illustrative data. These facts do not determine whether a request can run.</p>
+</main>
+<script>
+ const data=[
+  {name:'North',used:72,cap:70,hold:true,vendor:'available'},
+  {name:'West',used:100,hold:false,vendor:'spent'},
+  {name:'South',used:null,hold:null,vendor:'unknown'},
+  {name:'East',used:0,hold:false,vendor:'available'},
+  {name:'Central',used:100,cap:100,hold:true,vendor:'spent'}
+ ];
+ const board=document.getElementById('board'), toggle=document.getElementById('remaining');
+ const readings=[];
+ function el(tag,cls='',text=''){
+  const node=document.createElement(tag);node.className=cls;node.textContent=text;return node;
+ }
+ function fact(text,tone){
+  const badge=el('p','fact '+tone,text);badge.dataset.fact=tone;return badge;
+ }
+ for(const [i,row] of data.entries()){
+  const card=el('section','card'), title=el('h2','',row.name), body=el('div','meter-row');
+  title.id='source-'+i;card.setAttribute('aria-labelledby',title.id);
+  const figure=el('p','figure');
+  body.append(figure);
+  if(Number.isFinite(row.used) && row.used>=0 && row.used<=100){
+   const meter=el('meter');meter.min=0;meter.max=100;
+   meter.setAttribute('aria-label',row.name+' weekly allowance');
+   body.append(meter);readings.push({figure,meter,used:row.used});
+  }else figure.textContent='No confirmed reading';
+  const usage=row.vendor==='spent'?'Provider allowance exhausted':row.vendor==='available'?'Provider allowance not exhausted':'Provider usage unknown';
+  card.append(title,body,fact(row.hold===true?'Policy hold: '+row.cap+'% cap':row.hold===false?'No policy hold reported':'Policy status unknown',row.hold?'hold':'neutral'),
+    fact(usage,row.vendor==='spent'?'spent':'neutral'));
+  board.append(card);
+ }
+ function show(){
+  const direction=toggle.checked?'remaining':'used';
+  for(const {figure,meter,used} of readings){
+   const value=toggle.checked?100-used:used;
+   figure.textContent=value+'% '+direction;
+   meter.value=value;meter.setAttribute('aria-valuetext',figure.textContent);
+  }
+ }
+ toggle.addEventListener('change',show);show();
+</script>
+</html>

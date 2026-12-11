@@ -35,3 +35,7 @@ description: Use when building or auditing UI color tokens, visual hierarchy, ty
 ## 趋势与缺口
 
 同一表示区分实测零值、值未知和未采集。先固定时间位再绘图；保留缺口，不以插值冒充观测。详见 [图表状态、源码与验收](references/series-gaps.md)。有预测时另读 [观测与预测分离](references/series-forecast.md)，不能把未来数据或填补值伪装成实测。精确查询用 [键盘日期检查器](references/series-inspect.md)，不能跳到附近有值的日期。
+
+## 额度与政策原因
+
+本地限额、提供方用尽和未知是独立事实，不从同一颜色或百分比推断。只有已确认读数才画仪表；已用／剩余转换不改变原因。见 [额度语义和验收](references/quota-reasons.md)。
