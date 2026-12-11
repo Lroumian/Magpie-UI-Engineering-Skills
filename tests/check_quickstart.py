@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def validate(root):
     checked = 0
-    for source in (root / "README.md", root / "docs/INSTALL.md", root / "docs/DEMO.md"):
+    for source in (root / "README.md", root / "docs/INSTALL.md", root / "docs/DEMO.md", root / "benchmarks/SCREENSHOTS.md"):
         markdown = source.read_text(encoding="utf-8")
         body = re.sub(r"(?ms)^```[^\n]*\n.*?^```[^\n]*$", "", markdown)
         refs = re.findall(r"\[[^\]\n]*\]\(([^)\s]+)\)", body)
@@ -25,8 +25,8 @@ def validate(root):
                 anchors = {re.sub(r"[^\w -]", "", h.lower()).strip().replace(" ", "-") for h in headings}
                 assert unquote(url.fragment) in anchors, f"{source.name}: missing heading: {ref}"
             checked += 1
-    preview = root / "docs/assets/policy-preview.webp"
-    assert 0 < preview.stat().st_size < 100_000, "policy preview exceeds 100 KB"
+    for asset in ("policy-preview.webp", "review-reference.webp"):
+        assert 0 < (root / "docs/assets" / asset).stat().st_size < 100_000, f"{asset} exceeds 100 KB"
     assert checked >= 12, "quickstart links unexpectedly missing"
     return checked
 
