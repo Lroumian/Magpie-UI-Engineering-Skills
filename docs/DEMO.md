@@ -33,7 +33,7 @@ Start-Process (Resolve-Path 'skills/magpie-layout/examples/policy-preview.html')
 | [高级设置折叠](../skills/magpie-components/examples/advanced-disclosure.html) | 触发折叠区里的校验错误，检查展开、聚焦与保留草稿。 |
 | [提示气泡](../skills/magpie-components/examples/tooltip.html) / [触屏帮助](../skills/magpie-components/examples/touch-help.html) | 用指针、Tab 和 Escape 比较；必要说明不依赖悬停。 |
 | [快照命令菜单](../skills/magpie-interaction/examples/layered-menu.html) | 打开 Export as 子菜单，按两次 Esc，看焦点逐层回到入口。 |
-| [同名来源比较](../skills/magpie-components/examples/source-choice.html) | 比较两个同名目标，模拟候选版本刷新，再选择只切换一个目标。 |
+| [同名来源比较](../skills/magpie-components/examples/source-choice.html) | 比较同名目标或预览一批变更；试只应用可直接添加项、明确选择冲突目标，或刷新候选让预览失效。 |
 | [外部批准](../skills/magpie-components/examples/external-approval.html) | 模拟准备文件后，依次检查等待、没有回报与确认批准，观察可用动作；试复制文件名或公开引用号，反馈分别显示且不改变外部批准。 |
 | [路由台账](../skills/magpie-interaction/examples/split-detail.html) | 分别操作「Dispatch notes」和「Edit North Relay」，确认关窗还焦且草稿不丢；点「Locate backup policy」后立刻在字段区手动滚动，等结果出现时不会跳转。 |
 | [发布台](../skills/magpie-interaction/examples/update-stages.html) | 检测新版、下载、模拟验证失败后重试，再手动模拟重启；可勾选模拟任务忙，试等待、取消和重新安排。 |

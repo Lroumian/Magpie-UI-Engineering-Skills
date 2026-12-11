@@ -13,6 +13,12 @@ dialog{width:min(31rem,calc(100% - 2rem));max-height:calc(100% - 2rem);overflow:
 dialog::backdrop{background:#101a2499}
 button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--edge);border-radius:.5rem;padding:.4rem .6rem;min-height:2.75rem;max-width:100%;text-align:start}
 button:disabled{opacity:.6}:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+#batch[open]{display:flex;flex-direction:column;overflow:hidden}
+.batch-body{min-height:0;overflow:auto;padding-inline:3px}
+#batch .actions{flex:none;margin-top:.5rem;padding-top:.55rem;border-top:1px solid var(--edge)}
+.batch-row{margin:.5rem 0;padding:.6rem;border:1px solid var(--edge);border-radius:.5rem}
+.batch-row h3{font-size:1rem;margin:0}
+.batch-row label{display:block;padding-block:.3rem}
 code{overflow-wrap:anywhere}.actions{display:flex;flex-wrap:wrap;gap:.5rem}
 </style>
 <main>
@@ -33,8 +39,13 @@ code{overflow-wrap:anywhere}.actions{display:flex;flex-wrap:wrap;gap:.5rem}
       <p>Personal copy: <code>runner/local/dispatch-review</code></p>
       <button data-target="runner">Compare for Review runner</button>
     </article>
+    <article aria-labelledby="build-title">
+      <h2 id="build-title">Build helper</h2>
+      <p>Current source: <strong id="build-source">No source</strong></p>
+    </article>
   </div>
   <p id="result" role="status"></p>
+  <button id="preview">Preview batch</button>
   <button id="refresh">Simulate catalog refresh in one second</button>
   <dialog id="comparison" aria-labelledby="compare-title">
     <h2 id="compare-title">Compare sources</h2>
@@ -47,15 +58,29 @@ code{overflow-wrap:anywhere}.actions{display:flex;flex-wrap:wrap;gap:.5rem}
       <button type="button" id="apply">Use team source for this target</button>
     </form>
   </dialog>
+  <dialog id="batch" aria-labelledby="batch-title">
+    <h2 id="batch-title">Review batch changes</h2>
+    <div class="batch-body">
+      <p id="batch-candidate"></p>
+    <p>Personal copies stay in place. A conflict changes the active source only if you select it.</p>
+    <div id="batch-rows"></div>
+      <p id="batch-summary" role="status"></p>
+    </div>
+    <form method="dialog" class="actions">
+      <button autofocus>Cancel batch</button>
+      <button type="button" id="commit">Apply reviewed changes</button>
+    </form>
+  </dialog>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const targets=new Map([
   ['desktop',{label:'Desktop editor',path:'desktop/local/dispatch-review',revision:null}],
-  ['runner',{label:'Review runner',path:'runner/local/dispatch-review',revision:null}]
+  ['runner',{label:'Review runner',path:'runner/local/dispatch-review',revision:null}],
+  ['build',{label:'Build helper',path:null,revision:null}]
 ]);
-const dialog=$('comparison');
-let catalogRevision=1, selection;
+const dialog=$('comparison'), batch=$('batch');
+let catalogRevision=1, selection, plan;
 const sourceLabel=r=>r===null?'Personal copy':'Team source · revision '+r;
 function refreshComparison(){
   if(!dialog.open||!selection)return;
@@ -87,6 +112,70 @@ $('apply').addEventListener('click',()=>{
 $('refresh').addEventListener('click',()=>setTimeout(()=>{
   $('catalog-version').textContent='revision '+(++catalogRevision);
   refreshComparison();
+  updateBatch();
 },1000));
+function batchStale(){
+  return plan.revision!==catalogRevision||plan.rows.some(row=>targets.get(row.id)?.revision!==row.previous);
+}
+function updateBatch(){
+  if(!batch.open)return;
+  const stale=batchStale();
+  const alternatives=plan.rows.filter(row=>row.checkbox);
+  for(const row of alternatives)row.checkbox.disabled=stale;
+  const count=alternatives.filter(row=>row.checkbox.checked).length;
+  $('commit').disabled=stale||!count;
+  $('batch-summary').textContent=stale
+    ?'Changed since you opened this preview. Cancel and reopen to review.'
+    :count+' selected to change; '+(alternatives.length-count)+' kept; '+(plan.rows.length-alternatives.length)+' already current.';
+}
+$('preview').addEventListener('click',()=>{
+  if(batch.open)return;
+  const rows=[];
+  $('batch-rows').replaceChildren();
+  for(const [id,target] of targets){
+    const section=document.createElement('div'), title=document.createElement('h3');
+    section.className='batch-row';
+    title.textContent=target.label;
+    section.append(title);
+    const row={id,previous:target.revision,checkbox:null};
+    if(target.revision===catalogRevision){
+      const note=document.createElement('p');
+      note.textContent='Already current.';
+      section.append(note);
+    }else{
+      const conflict=target.revision===null&&!!target.path;
+      const label=document.createElement('label'), check=document.createElement('input');
+      check.type='checkbox';
+      check.checked=!conflict;
+      check.addEventListener('change',updateBatch);
+      row.checkbox=check;
+      const action=conflict?'Switch '+target.label+' from personal copy'
+        :target.revision===null?'Add team source to '+target.label
+        :'Update team source for '+target.label;
+      label.append(check,' '+action);
+      section.append(label);
+    }
+    rows.push(row);
+    $('batch-rows').append(section);
+  }
+  plan={revision:catalogRevision,rows};
+  $('batch-candidate').textContent='Team source: example/team-tools · revision '+plan.revision+'.';
+  $('preview').focus({preventScroll:true});
+  batch.showModal();
+  updateBatch();
+});
+$('commit').addEventListener('click',()=>{
+  if(!batch.open||!plan||batchStale())return updateBatch();
+  const chosen=plan.rows.filter(row=>row.checkbox?.checked);
+  if(!chosen.length)return;
+  for(const row of chosen){
+    targets.get(row.id).revision=plan.revision;
+    $(row.id+'-source').textContent=sourceLabel(plan.revision);
+  }
+  const current=plan.rows.filter(row=>!row.checkbox).length;
+  const kept=plan.rows.length-current-chosen.length;
+  batch.close();
+  $('result').textContent=chosen.length+' changed, '+kept+' kept, '+current+' already current.';
+});
 </script>
 </html>

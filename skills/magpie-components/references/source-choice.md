@@ -11,3 +11,11 @@
 ```sh
 node scripts/ui-check.cjs --check source-choice --engine chromium --engine webkit
 ```
+
+## 批量预览：把可添加项与冲突分开
+
+**源码事实。** Magpie [`ownFirst` 的 `ask/rest` 分流](https://github.com/yetone/magpie/blob/d3e028bec7490feb52e1257cc1edc5eb163cbd12/internal/gui/assets/plugins/library/client.js#L12543-L12558)区分同名冲突目标和其余目标；[全局策略确认](https://github.com/yetone/magpie/blob/d3e028bec7490feb52e1257cc1edc5eb163cbd12/internal/gui/assets/plugins/library/client.js#L11036-L11069)列出受影响技能和来源路径，说明策略会影响之后的更新。[回归](https://github.com/yetone/magpie/blob/d3e028bec7490feb52e1257cc1edc5eb163cbd12/internal/gui/tests/skill-own-way.test.cjs#L207-L227)在选择采用库版本之前没有策略写入。本例的逐项目预览与失效机制是独立实现，不是对上游策略的复述。
+
+**规则。** 把当前已相同、可直接添加/更新、会改变活动来源的冲突分开。冲突默认保留，需要逐个明确选择；当前已相同的不发送写入。预览列出对象、来源、版本及将改变的数量；关闭或取消不写入，也不保存全局偏好。提交只用用户勾选的目标及同一份版本快照；版本有变时允许重新审阅，但不能自动沿用对此前冲突的许可。真实多目标写入若不能原子执行，反馈按实际结果区分成功、保持和失败，不用一个总成功遮住失败。
+
+**验收。** 模拟两个同名个人副本和一个空位，确认预览不写、取消不写、仅应用安全子集、显式选择个别冲突、相同版本不重复更新。打开预览后换候选版本，按钮禁用且提交处理器也拒绝；重开后冲突仍默认保留。无真实批处理、网络或安装。
