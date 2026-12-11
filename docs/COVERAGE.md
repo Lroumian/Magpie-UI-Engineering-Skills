@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.31
+# 覆盖状态 / v0.2.32
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -74,3 +74,5 @@ v0.2.29 复核上游 [618218c](https://github.com/yetone/magpie/commit/618218c83
 v0.2.30 复核上游 [4a4bb17](https://github.com/yetone/magpie/commit/4a4bb17310001167eabdcc46303108d9b4942e3a)（四提交，GUI 涉及路由悬停测试等），fork 仍为 `7a22122`。节点和逐帧证据固定 `618218c`；预览与固定选择是独立方案。下一批看工具栏空间不足时如何按优先级收纳且保焦。
 
 v0.2.31 复核上游 [1738747](https://github.com/yetone/magpie/commit/173874749d142cc33075a946d404b82df878ac19)（三个提交，GUI 路径改动为 agent 详情测试与说明），fork 仍为 `7a22122`。本轮空间检测证据固定 `7a22122`，按钮披露/保焦为独立方案。下一批针对长译文和缩放下的动作标签、焦点可见性补强验收。
+
+v0.2.32 复核上游 [a32ace5](https://github.com/yetone/magpie/commit/a32ace50409c2391b2c72c5724a987404d3152aa)（四个新提交，GUI 路径为备份与分组的 Go 实现及测试），fork 仍为 `7a22122`。用同一固定快照补核侧栏工具样式。长译文、RTL 与控件文字放大是独立示例验证；下一批做固定操作栏不遮住键盘焦点与表单错误。
