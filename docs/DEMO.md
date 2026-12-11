@@ -37,6 +37,7 @@ Start-Process (Resolve-Path 'skills/magpie-layout/examples/policy-preview.html')
 | [列表刷新不跳行](../skills/magpie-components/examples/refresh-anchor.html) | 用户正在读时模拟新事件插在前面，确认仍停在当前行。 |
 | [客户端身份表](../skills/magpie-design-system/examples/client-identity.html) | 给两个客户端同名，按真实身份筛选；图标失败时保留来源。 |
 | [保存与验证](../skills/magpie-components/examples/save-verify.html) | 模拟保存成功但验证超时；重验已保存版本，不覆盖未提交草稿。 |
+| [临时停用](../skills/magpie-components/examples/timed-pause.html) | 选 10 秒并勾选模拟延迟，到点不谎报恢复；取消勾选再查询。 |
 | [高级配置状态](../skills/magpie-components/examples/capability-setting.html) | 对比显式关闭、继承和不支持，再看下方模拟提交内容。 |
 | [复制失败恢复](../skills/magpie-interaction/examples/copy-recovery.html) | 允许访问时按按钮复制演示用编号；浏览器拒绝自动复制时可按 Tab 手动选字。 |
 | [安全归档](../skills/magpie-ui-review/examples/work-archive.html) | 取消不移除；本地首次确认模拟失败，重试后焦点跟到剩余任务，最后落到空态。 |

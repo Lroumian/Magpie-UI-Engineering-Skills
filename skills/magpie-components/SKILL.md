@@ -42,6 +42,10 @@ description: Use when implementing or refactoring UI controls, dialogs, account 
 
 分别显示存储回执与验证状态。验证失败不回滚已经保存的事实；重验只读已保存版本，不再提交草稿。接收结果前比对快照与请求身份，保留键盘焦点。看 [分离回执与验证的例子](references/save-verify.md)。
 
+## 临时停用与恢复
+
+有期限和只能手动恢复要区分。定时停用显示含时区的实际截至值；到点只核实，不直接宣布已恢复。看 [临时停用规则、反例与队列示例](references/timed-pause.md)。
+
 ## 显示名与实际筛选
 
 别名和图标不充当选择键。按实体筛选与聚合时只比较业务 ID；改名更新可见文字，保留选择、数据口径和焦点。遇到同名或未知来源看 [别名与筛选回归](references/alias-filters.md)。

@@ -12,7 +12,7 @@ node scripts/ui-check.cjs --check layered-menu --engine webkit
 node scripts/ui-check.cjs --suite all --engine chromium --engine webkit
 ```
 
-- 默认 `quick` 用 Chromium 检查宿主关闭、菜单返焦和工具栏收纳。范围可选 `motion`、`interaction`、`layout`、`components`、`design-system`；`all` 跑当前清单的 23 个入口，不扫描执行目录里任意脚本。
+- 默认 `quick` 用 Chromium 检查宿主关闭、菜单返焦和工具栏收纳。范围可选 `motion`、`interaction`、`layout`、`components`、`design-system`；`all` 跑当前清单的 24 个入口，不扫描执行目录里任意脚本。
 - `--check <id>` 只跑该项；不能与 `--suite` 同时使用。可用 `--list --check <id>` 查脚本和规则，不启动浏览器。
 - 可重复传 `--engine`，每个脚本和引擎单独记结果。缺浏览器、脚本超时和断言失败都会返回 1，参数错误返回 2；没有静默跳过。汇总单位是「脚本 × 引擎」，不是逐条断言。Firefox、性能压测、基准评测和旧的单引擎排序脚本不在统一清单内。
 - 下方命令仍可单独调用历史用例。无浏览器时，可运行 `node --test tests/ui-check.test.cjs` 测入口本身。已在 Linux 验证入口，未在原生 Windows 复跑。
@@ -182,3 +182,7 @@ node skills/magpie-interaction/tests/live-hover.cjs chromium webkit
 ## 关闭宿主和子层
 
 `node skills/magpie-motion/tests/host-layer-lifecycle.cjs chromium webkit`：v0.2.39，双引擎各三组（320px 和 960px 正常动效，320px 减动效）。动画暂停在各自 35% 后直接关闭检查、同任务内重开、外部原生 close；验证顶层状态、旧轨迹、返焦。没有实机或读屏认证。
+
+## 临时停用的截至时间和恢复确认
+
+`node scripts/ui-check.cjs --check timed-pause --engine chromium --engine webkit`：320/960 CSS px 以 Asia/Shanghai 和受控时钟验证绝对时间、到期后仍停用、手动查看后确认恢复、无期限模式、键盘焦点与横滚。纯离线模拟，不涉及生产 API、读屏、系统睡眠或真实跨时区同步。
