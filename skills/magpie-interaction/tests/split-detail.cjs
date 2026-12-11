@@ -2,6 +2,7 @@ const assert=require('node:assert/strict');
 const {join,resolve}=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium,webkit}=require('playwright');
+const {setTimeout:sleep}=require('node:timers/promises');
 
 (async()=>{
   for(const name of process.argv.slice(2).length?process.argv.slice(2):['chromium']){
@@ -52,7 +53,75 @@ const {chromium,webkit}=require('playwright');
           await fold.press('Enter');
           assert.equal(await fold.getAttribute('aria-expanded'),'false','disclosure still has its own action');
           assert.equal(await editor.isVisible(),false);
-          console.log(`${name} ${width}px: independent actions, scroll and focus passed`);
+          const locate=page.getByRole('button',{name:'Locate backup policy'});
+          const pane=page.getByRole('region',{name:'Provider fields'});
+          const status=page.getByRole('status');
+          const pos=()=>pane.evaluate(el=>el.scrollTop);
+          const inside=()=>page.evaluate(()=>{
+            const el=document.querySelector('#backup-policy');
+            if(!el)return false;
+            const p=el.parentElement.getBoundingClientRect(), r=el.getBoundingClientRect();
+            return r.top>=p.top-1&&r.bottom<=p.bottom+1;
+          });
+          const start=new Date('2025-01-01T00:00:00Z');
+          await page.clock.install({time:start});
+          await page.clock.pauseAt(new Date(+start+1000));
+          await entry.press('Enter');
+          await locate.press('Enter');
+          assert.match(await status.textContent(),/Loading/,'explicit locate should mark pending intent');
+          const behind=await offsets();
+          assert.equal(await pos(),0,'no jump while target is absent');
+          await page.clock.runFor(650);
+          assert.equal(await inside(),true,'uninterrupted locate shows late field inside the pane');
+          assert.deepEqual(await offsets(),behind,'late reveal moves only its own pane');
+          assert.equal(await locate.evaluate(el=>el===document.activeElement),true,'reveal must not move keyboard focus');
+          await page.keyboard.press('Escape');
+          await editor.waitFor({state:'hidden'});
+          for(const input of ['wheel','keyboard']){
+            await entry.press('Enter');
+            await locate.press('Enter');
+            await pane.hover();
+            if(input==='wheel')await page.mouse.wheel(0,90);
+            else{
+              await pane.focus();
+              await page.keyboard.press('ArrowDown');
+            }
+            // WebKit's native keyboard scroll can continue on a real engine
+            // animation clock while page.clock keeps the fixture response paused.
+            let owned=0, stable=0;
+            for(let i=0;i<40&&stable<6;i++){
+              await sleep(32);
+              const next=await pos();
+              stable=next>0&&next===owned?stable+1:0;
+              owned=next;
+            }
+            assert.equal(stable,6,'native scrolling must settle before releasing the mocked reply');
+            assert(owned>0,'native reader input must really move the pane');
+            assert.equal(await inside(),false,'field still offscreen while waiting');
+            await page.clock.runFor(650);
+            assert.match(await status.textContent(),/ready.*Locate again/i);
+            assert.equal(await pos(),owned,'late result must not override '+input);
+            assert.equal(await inside(),false,'loaded field stays at its natural position');
+            await locate.press('Enter');
+            assert.equal(await inside(),true,'fresh explicit request can locate the now-loaded field');
+            await page.keyboard.press('Escape');
+            await editor.waitFor({state:'hidden'});
+          }
+          await entry.press('Enter');
+          await locate.press('Enter');
+          await page.clock.runFor(300);
+          await page.keyboard.press('Escape');
+          await editor.waitFor({state:'hidden'});
+          await entry.press('Enter');
+          await locate.press('Enter');
+          await page.clock.runFor(325);
+          assert.match(await status.textContent(),/Loading/,'old dialog receipt cannot fulfill a new request');
+          assert.equal(await pos(),0);
+          await page.clock.runFor(300);
+          assert.equal(await inside(),true);
+          await page.keyboard.press('Escape');
+          await editor.waitFor({state:'hidden'});
+          console.log(`${name} ${width}px: independent actions, late reveal, reader takeover and re-open passed`);
         }finally{await page.close()}
       }
     }finally{await browser.close()}

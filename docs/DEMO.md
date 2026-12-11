@@ -33,7 +33,7 @@ Start-Process (Resolve-Path 'skills/magpie-layout/examples/policy-preview.html')
 | [高级设置折叠](../skills/magpie-components/examples/advanced-disclosure.html) | 触发折叠区里的校验错误，检查展开、聚焦与保留草稿。 |
 | [提示气泡](../skills/magpie-components/examples/tooltip.html) / [触屏帮助](../skills/magpie-components/examples/touch-help.html) | 用指针、Tab 和 Escape 比较；必要说明不依赖悬停。 |
 | [快照命令菜单](../skills/magpie-interaction/examples/layered-menu.html) | 打开 Export as 子菜单，按两次 Esc，看焦点逐层回到入口。 |
-| [路由台账](../skills/magpie-interaction/examples/split-detail.html) | 分别操作「Dispatch notes」和「Edit North Relay」，确认关闭设置后回到原按钮且草稿不丢。 |
+| [路由台账](../skills/magpie-interaction/examples/split-detail.html) | 分别操作「Dispatch notes」和「Edit North Relay」，确认关窗还焦且草稿不丢；点「Locate backup policy」后立刻在字段区手动滚动，等结果出现时不会跳转。 |
 | [发布台](../skills/magpie-interaction/examples/update-stages.html) | 检测新版、下载、模拟验证失败后重试，再手动模拟重启；可勾选模拟任务忙，试等待、取消和重新安排。 |
 | [并行连接检查](../skills/magpie-interaction/examples/parallel-checks.html) | 运行模拟检查；可取消再开，或单独重试失败项。 |
 | [显式定位](../skills/magpie-interaction/examples/intentional-reveal.html) | 模拟后台标记时列表不动，再按 Locate current item，只有列表滚到高亮行。可勾 Smooth locate，再用滚轮或 PageUp 中途接管。 |

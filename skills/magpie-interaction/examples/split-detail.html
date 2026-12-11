@@ -19,6 +19,9 @@ button{background:var(--card);border:1px solid var(--edge);border-radius:.5rem;m
 :focus-visible{outline:2px solid currentColor;outline-offset:2px}
 textarea{width:100%;display:block;margin-block:.3rem;padding:.5rem;background:var(--paper);border:1px solid var(--edge);border-radius:.5rem}
 dialog{width:min(28rem,calc(100% - 2rem));max-height:calc(100% - 2rem);background:var(--card);color:var(--ink);border:1px solid var(--edge);border-radius:1rem;padding:1rem}
+#fields{height:9rem;overflow:auto;overscroll-behavior:contain;border:1px solid var(--edge);border-radius:.5rem;padding:.5rem;margin-block:.5rem;scrollbar-gutter:stable}
+#policy-status{min-block-size:3em;margin:.35rem 0}
+#backup-policy{background:light-dark(#e2efff,#283e55);padding:.55rem;border-radius:.35rem}
 dialog::backdrop{background:#10182899}
 </style>
 <main>
@@ -45,6 +48,9 @@ dialog::backdrop{background:#10182899}
   <dialog id="editor" aria-labelledby="editor-title">
     <h2 id="editor-title">North Relay settings</h2>
     <p>The provider editor is separate from local dispatch notes.</p>
+    <button id="locate">Locate backup policy</button>
+    <p id="policy-status" role="status"></p>
+    <section id="fields" aria-label="Provider fields" tabindex="0"></section>
     <form method="dialog"><button autofocus>Close settings</button></form>
   </dialog>
 </main>
@@ -65,9 +71,68 @@ fold.addEventListener('click',()=>{
   historyPanel.hidden=!historyPanel.hidden;
   fold.setAttribute('aria-expanded',String(!historyPanel.hidden));
 });
-openEditor.addEventListener('click',()=>{
-  if(!editor.open) editor.showModal();
+const fields=document.querySelector('#fields');
+const locate=document.querySelector('#locate');
+const status=document.querySelector('#policy-status');
+let session, pending;
+function fillFields(){
+  fields.replaceChildren();
+  for(const name of ['Provider name','Region','Timeout','Burst limit','Retry interval','Health checks','Logging level','Default route']){
+    const field=document.createElement('p');
+    field.className='placeholder';
+    field.textContent=name;
+    fields.append(field);
+  }
+}
+function bringIntoPane(target){
+  const box=fields.getBoundingClientRect(), row=target.getBoundingClientRect();
+  const top=box.top+fields.clientTop, bottom=top+fields.clientHeight;
+  const delta=row.top<top?row.top-top:Math.max(0,row.bottom-bottom);
+  if(delta)fields.scrollTop+=delta;
+}
+function readerTakesOver(e){
+  if(e.isTrusted&&pending)pending.mayReveal=false;
+}
+fields.addEventListener('wheel',readerTakesOver,{passive:true});
+fields.addEventListener('pointerdown',readerTakesOver,{passive:true});
+fields.addEventListener('touchmove',readerTakesOver,{passive:true});
+fields.addEventListener('keydown',e=>{
+  if(e.target===fields&&['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key))readerTakesOver(e);
 });
-editor.addEventListener('close',()=>openEditor.focus({preventScroll:true}));
+openEditor.addEventListener('click',()=>{
+  if(editor.open)return;
+  session={};
+  pending=null;
+  status.textContent='';
+  fillFields();
+  openEditor.focus({preventScroll:true});
+  editor.showModal();
+  fields.scrollTop=0;
+});
+locate.addEventListener('click',()=>{
+  const current=fields.querySelector('#backup-policy');
+  if(current){
+    bringIntoPane(current);
+    status.textContent='Backup policy shown.';
+    return;
+  }
+  if(pending){
+    pending.mayReveal=true;
+    status.textContent='Loading backup policy…';
+    return;
+  }
+  const request=pending={session,mayReveal:true};
+  status.textContent='Loading backup policy…';
+  setTimeout(()=>{
+    if(!editor.open||session!==request.session||pending!==request)return;
+    pending=null;
+    const heading=document.createElement('h3');
+    heading.id='backup-policy';
+    heading.textContent='Backup policy';
+    fields.append(heading);
+    if(request.mayReveal)bringIntoPane(heading);
+    status.textContent=request.mayReveal?'Backup policy shown.':'Backup policy ready. Locate again to show it.';
+  },600); // Deterministic stand-in for a load, not a production timeout.
+});
 </script>
 </html>
