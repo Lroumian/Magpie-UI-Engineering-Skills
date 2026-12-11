@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.46
+# 覆盖状态 / v0.2.47
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -104,3 +104,5 @@ v0.2.44 上游仍是 `65148a2`，fork 为 `7a22122`。完成前台补查、读�
 v0.2.45 上游前进五个提交至 [47df17e](https://github.com/yetone/magpie/commit/47df17e62630dec4159a4e5c4f6c569ed21411ec)，包含余额走势和 GUI 对应用例；Routing 客户端文件不在这五个提交的差异里。fork 仍为 `7a22122`。本轮以 [openNamed 证据](../skills/magpie-interaction/references/intentional-reveal.md) 验收局部定位，无 Magpie 动效参数归因。下一轮可验证显式定位的可选平滑动效：减少动态时立即定位，中途人工滚动时接管，不能延迟抢回焦点。
 
 v0.2.46 上游前进四个提交到 [0e19342](https://github.com/yetone/magpie/commit/0e1934286b0be09594e91fdb533af06e4461e955)，变更集中于 Library 上下文模式及相关测试；fork 仍是 `7a22122`。独立平滑定位使用自己的时间与接管规则。下一轮可验证快速重定向到另一个位置与动态容器尺寸变化，防止旧目标后来抢焦或被固定栏遮住。
+
+v0.2.47 上游前进六个提交至 [b308728](https://github.com/yetone/magpie/commit/b3087287e493a92c84e964379d7283fc7c4c9bc9)，未变更 GUI 资源，fork 仍是 `7a22122`。独立定位已验证反向换目标和吸顶栏变高；没有把独立动画参数归给上游。下一轮转向 [余额曲线回归](https://github.com/yetone/magpie/blob/47df17e62630dec4159a4e5c4f6c569ed21411ec/internal/gui/tests/balance-curve.test.cjs)，研究图表如何区分零值、未知和历史缺口。

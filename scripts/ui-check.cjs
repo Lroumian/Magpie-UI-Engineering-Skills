@@ -5,7 +5,7 @@ const { join, resolve } = require('node:path');
 const ROOT = resolve(__dirname,'..');
 const ENGINES = ['chromium','webkit'];
 const GROUPS = {
-  motion: ['matrix','host-layer-lifecycle','policy-cues','reveal-handoff'],
+  motion: ['matrix','host-layer-lifecycle','policy-cues','reveal-handoff','reveal-retarget'],
   interaction: ['copy-recovery','intentional-reveal','layered-menu','live-hover','parallel-cancel','parallel-checks'],
   layout: ['action-bar-budget','nested-scroll','policy-preview','priority-toolbar','protected-form','resizable-workspace','toolbar-localization'],
   components: ['advanced-disclosure','capability-setting','refresh-anchor','save-verify','timed-pause','tooltip','touch-help'],
@@ -19,6 +19,7 @@ const RULE_OVERRIDES={
   'parallel-cancel':'interaction/references/parallel-checks.md',
   'action-bar-budget':'layout/references/protected-form.md',
   'toolbar-localization':'layout/references/priority-toolbar.md',
+  'reveal-retarget':'motion/references/reveal-handoff.md',
   'client-alias':'components/references/alias-filters.md',
 };
 const CHECKS=Object.entries(GROUPS).flatMap(([group,files])=>
