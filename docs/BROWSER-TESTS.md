@@ -15,6 +15,16 @@ node scripts/ui-check.cjs --suite all --engine chromium --engine webkit
 - 可重复传 `--engine`，每个脚本和引擎单独记结果。缺浏览器、脚本超时和断言失败都会返回 1，参数错误返回 2；没有静默跳过。汇总单位是「脚本 × 引擎」，不是逐条断言。Firefox、性能压测、基准评测和旧的单引擎排序脚本不在统一清单内。
 - 下方命令仍可单独调用历史用例。无浏览器时，可运行 `node --test tests/ui-check.test.cjs` 测入口本身。已在 Linux 验证入口，未在原生 Windows 复跑。
 
+## 给 AI 或 CI 读的结果
+
+```sh
+node scripts/ui-check.cjs --engine chromium --engine webkit --json > report.json
+```
+
+- stdout 只有 JSON（`schemaVersion: 1`）；探测提示和测试原始日志走 stderr。报告对每个「脚本 × 引擎」记录 `passed`（实际跑通）、`failed`（测试进程异常）或 `blocked`（引擎预检失败，脚本没有运行）。一个引擎被阻断不会妨碍另一个跑完。
+- 按 `preflight` / `checks` 的 `reason` 判断：`playwright_load` 要检查依赖，`browser_launch` 要检查浏览器或其系统依赖；`test_exit` 要看原始测试日志，不能自动等同于产品缺陷。另有超时、信号和进程启动失败。报告没有本机路径、原始日志或凭据字段；分享 stderr 前自行检查。
+- 退出码 0 表示所请求项目全通过，1 表示有失败或阻断，2 表示命令参数不合法（无测试报告）。不要吞掉退出码，也不要把 blocked 当成跳过后通过。Windows PowerShell 旧版重定向可能生成 UTF-16 文件；交给程序时使用 UTF-8。实测在 Linux。
+
 ## 动效矩阵
 
 ```sh

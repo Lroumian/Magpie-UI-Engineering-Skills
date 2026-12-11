@@ -7,7 +7,7 @@ const file = resolve(__dirname,'../scripts/ui-check.cjs');
 const { parse, select, run } = require(file);
 
 test('default, suite filters, engine list and typo handling',()=>{
-  assert.deepEqual(parse([]),{suite:'quick',engines:['chromium'],list:false,help:false});
+  assert.deepEqual(parse([]),{suite:'quick',engines:['chromium'],list:false,help:false,json:false});
   const opts = parse(['--suite','motion','--engine','webkit','--engine','chromium','--engine','webkit']);
   assert.deepEqual(opts.engines,['webkit','chromium']);
   assert.equal(opts.suite,'motion');
@@ -26,15 +26,22 @@ test('all suite is an explicit, unique set of files; quick is a subset',()=>{
     assert.ok(select(suite).every(x=>x.group===suite));
 });
 
-test('reports failed assertions, signals and missing prerequisites as nonzero',()=>{
+test('reports failed processes and blocked engine prerequisites independently',()=>{
   const seen=[], outcomes=[{status:1},{status:null,signal:'SIGTERM'},{error:new Error('missing executable')}];
-  const result=run(parse(['--engine','webkit']),{
-    invoke:(executable,args,options)=>{seen.push({executable,args,options});return outcomes.shift();},
+  const result=run(parse(['--engine','webkit','--engine','chromium']),{
+    invoke:(executable,args,options)=>{
+      seen.push({executable,args,options});
+      if(args[0].endsWith('ui-browser-probe.cjs'))return {status:args[1]==='webkit'?0:11};
+      return outcomes.shift();
+    },
     write:()=>{},
   });
-  assert.deepEqual(result,{passed:0,failed:3,exitCode:1});
-  assert.equal(seen.length,3);
-  assert.ok(seen.every(x=>x.executable===process.execPath && x.args[1]==='webkit' &&
+  assert.deepEqual(result.summary,{passed:0,failed:3,blocked:3});
+  assert.equal(result.exitCode,1);
+  assert.deepEqual(result.checks.map(x=>x.reason),
+    ['test_exit','test_signal','test_spawn','browser_launch','browser_launch','browser_launch']);
+  assert.equal(seen.length,5);
+  assert.ok(seen.every(x=>x.executable===process.execPath &&
     x.options.cwd===resolve(__dirname,'..') && x.options.shell===false));
 });
 
@@ -46,4 +53,19 @@ test('list works from outside the checkout and does not start the tests',()=>{
   const bad=spawnSync(process.execPath,[file,'--suite','typo'],{encoding:'utf8'});
   assert.equal(bad.status,2);
   assert.match(bad.stderr,/suite/);
+});
+
+test('JSON mode writes only the versioned report and refuses ambiguous listing',()=>{
+  const opts=parse(['--suite','quick','--json']);
+  const result=run(opts,{
+    invoke:(_exec,_args,options)=>{
+      assert.deepEqual(options.stdio,['ignore',2,2]);
+      return {status:0};
+    },
+    write:()=>{},
+  });
+  assert.equal(result.schemaVersion,1);
+  assert.deepEqual(result.summary,{passed:3,failed:0,blocked:0});
+  assert.ok(result.checks.every(check=>check.reason===null));
+  assert.throws(()=>parse(['--json','--list']),/cannot combine/);
 });
