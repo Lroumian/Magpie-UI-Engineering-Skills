@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.49
+# 覆盖状态 / v0.2.50
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -110,3 +110,5 @@ v0.2.47 上游前进六个提交至 [b308728](https://github.com/yetone/magpie/c
 v0.2.48 上游前进九个提交至 [832d8c6](https://github.com/yetone/magpie/commit/832d8c69e40dec62e34f71eb0a7585f97970829d)，涉及 Routing 分组顺序、代理及插件文档；本轮余额曲线证据仍固定在 `47df17e`，fork 为 `7a22122`。新增 [缺口规则](../skills/magpie-design-system/references/series-gaps.md)；下一轮检验如何用线型与文字区分观测和未来预测，预测不能填历史缺口。
 
 v0.2.49 上游前进七个提交至 [d8f84fd](https://github.com/yetone/magpie/commit/d8f84fdc4f43572a4c7cf72a7cfa96a9ff5cb416)，含手填余额、高级设置及额度组相关 GUI，fork 仍为 `7a22122`。预测独立规则仍以 `47df17e` 的 [balanceCurve 绘制](https://github.com/yetone/magpie/blob/47df17e62630dec4159a4e5c4f6c569ed21411ec/internal/gui/assets/app.js#L17264-L17290) 为来源，示例的三天边界不是 Magpie 参数。下一轮验证键盘查询特定日期的精确读数，区分历史空档和预测，不因焦点切换滚动整页。
+
+v0.2.50 上游前进四个提交至 [1a9be5a](https://github.com/yetone/magpie/commit/1a9be5a7345a0eb9b0180af29fded7f7236922c8)，包含 Usage 界面的价格参照与对应用例；fork 仍为 `7a22122`。本轮日期入口是自主改进，未声称上游具备同样的键盘交互。下一轮将图表、列表刷新和焦点管理组合到一个独立运维页面，检查这些规则一起使用时会不会互相干扰。模型有/无 Skill 的真实对照仍待安排，浏览器验收不等同模型效果。

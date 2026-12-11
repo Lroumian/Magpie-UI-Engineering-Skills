@@ -20,6 +20,9 @@ select:focus-visible{outline:2px solid var(--series);outline-offset:2px}
 .series-key span+span::before{border-top-style:dashed}
 .forecast{stroke:var(--series);stroke-width:2;stroke-dasharray:5 4;fill:none;vector-effect:non-scaling-stroke}
 #forecast-note{font-size:.92rem}
+.inspector{margin-block-start:12px;padding-block-start:6px;border-block-start:1px solid var(--line)}
+#inspected-reading{font-size:.92rem;font-variant-numeric:tabular-nums}
+.inspect-line{stroke:var(--series);stroke-width:1;opacity:.65;vector-effect:non-scaling-stroke;pointer-events:none}
 .axis{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}.series{fill:none;stroke:var(--series);stroke-width:2.5;vector-effect:non-scaling-stroke}.dot{fill:var(--panel);stroke:var(--series);stroke-width:2;vector-effect:non-scaling-stroke}
 table{border-collapse:collapse;width:100%;font-size:.9rem;text-align:left}caption{text-align:left;font-weight:700;font-size:1rem;margin-bottom:8px}th,td{padding:6px 4px;border-bottom:1px solid var(--line)}td.value,th.value{text-align:right;padding-inline-end:10px;font-variant-numeric:tabular-nums}tbody tr:last-child>*{border-bottom:0}
 @media(max-width:440px){svg text{font-size:17px}}
@@ -48,6 +51,10 @@ table{border-collapse:collapse;width:100%;font-size:.9rem;text-align:left}captio
       <figcaption id="reading-key">Unknown: a report arrived without a value. No reading: no report arrived. Neither is zero.</figcaption>
     </figure>
     <p id="forecast-note" role="status"></p>
+    <div class="inspector">
+      <div class="scenario"><label for="inspect-date">Inspect date (UTC)</label><select id="inspect-date"></select></div>
+      <p id="inspected-reading" role="status" aria-atomic="true"></p>
+    </div>
   </section>
   <section class="panel">
     <table>
@@ -65,7 +72,10 @@ const scenarios={
   gap:{current:20,previous:undefined},
 };
 const labels={measured:'Measured',unknown:'Unknown',missing:'No reading'};
-const select=document.getElementById('scenario');
+const select=document.getElementById('scenario'), date=document.getElementById('inspect-date');
+const result=document.getElementById('inspected-reading');
+for(let day=5;day<=15;day++)date.add(new Option('Dec '+day,String(day)));
+let model;
 const svg=document.getElementById('chart');
 function shape(tag,attributes,content){
   const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
@@ -112,6 +122,8 @@ function render(){
     shape('text',{x:x(7),y:165,'text-anchor':'middle'},'Dec 12');
   }
   shape('text',{x:x(lastTick),y:165,'text-anchor':'end'},projection?'Dec 15':'Dec 12');
+  const marker=shape('line',{id:'inspected-position',class:'inspect-line',y1:14,y2:138,'aria-hidden':'true'});
+  model={days,projection,last,x,marker};
   let run=[];
   function flush(){
     if(run.length>1)shape('path',{class:'series',d:run.map(([a,b],i)=>(i?'L':'M')+a+','+b).join(' ')});
@@ -130,8 +142,38 @@ function render(){
   if(projection)shape('path',{class:'forecast',d:'M'+x(7)+','+y(last.value)+
     ' L'+x(7+projection.horizon)+','+y(projection.remaining)});
   for(const [i,cx,cy] of points)shape('circle',{cx,cy,r:4,class:'dot','data-index':i});
+  inspect();
+}
+function inspect(){
+  const day=Number(date.value), entry=model.days[day-5], offset=day-model.last.day;
+  let kind, msg;
+  if(entry){
+    kind=entry.state;
+    msg=kind==='measured'?entry.value+' credits measured.':
+      kind==='unknown'?'Report received; value unknown.':'No reading received.';
+  } else if(model.projection&&offset>0&&offset<=model.projection.horizon){
+    kind='projected';
+    const p=model.projection;
+    const estimate=model.last.value+(p.remaining-model.last.value)*offset/p.horizon;
+    msg=Number(estimate.toFixed(1))+' credits projected, not measured.';
+  } else {
+    kind='unavailable';
+    msg='No projection for this date.';
+  }
+  const text='Dec '+day+' (UTC): '+msg;
+  result.dataset.kind=kind;
+  if(result.textContent!==text)result.textContent=text;
+  if(kind==='unavailable'){
+    model.marker.setAttribute('display','none');
+  } else{
+    const x=model.x(day-5);
+    model.marker.removeAttribute('display');
+    model.marker.setAttribute('x1',x);
+    model.marker.setAttribute('x2',x);
+  }
 }
 select.addEventListener('change',render);
+date.addEventListener('change',inspect);
 render();
 </script>
 </html>

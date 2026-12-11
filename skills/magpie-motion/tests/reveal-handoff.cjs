@@ -29,11 +29,14 @@ const {chromium,webkit}=require('playwright');
         const focused=()=>page.evaluate(()=>document.activeElement.id);
         const select=id=>page.evaluate(id=>window.dispatchEvent(new CustomEvent('queue-highlight',{detail:id})),id);
         const start=async()=>{
+          // An engine may still be moving the previous native PageUp.
+          // A fresh document keeps that native trajectory out of this case.
+          await page.reload();
+          await mode.check();
           await pane.evaluate(e=>e.scrollTop=0);
           await select('job-22');
           await locate.press('Enter');
         };
-        await mode.check();
         await start();
         assert.equal(await scroll(),0,'no jump before the first animation frame');
         assert.equal(await focused(),'jobs');
