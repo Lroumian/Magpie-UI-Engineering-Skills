@@ -7,7 +7,7 @@ const file = resolve(__dirname,'../scripts/ui-check.cjs');
 const { parse, select, run } = require(file);
 
 test('default, suite filters, engine list and typo handling',()=>{
-  assert.deepEqual(parse([]),{suite:'quick',engines:['chromium'],list:false,help:false,json:false});
+  assert.deepEqual(parse([]),{suite:'quick',check:null,engines:['chromium'],list:false,help:false,json:false});
   const opts = parse(['--suite','motion','--engine','webkit','--engine','chromium','--engine','webkit']);
   assert.deepEqual(opts.engines,['webkit','chromium']);
   assert.equal(opts.suite,'motion');
@@ -68,4 +68,44 @@ test('JSON mode writes only the versioned report and refuses ambiguous listing',
   assert.deepEqual(result.summary,{passed:3,failed:0,blocked:0});
   assert.ok(result.checks.every(check=>check.reason===null));
   assert.throws(()=>parse(['--json','--list']),/cannot combine/);
+});
+
+test('one allowlisted check can be selected, listed and replayed on the same engine',()=>{
+  const opts=parse(['--check','layered-menu','--engine','webkit','--json']);
+  const paths=[];
+  const result=run(opts,{
+    invoke:(_exe,args)=>{paths.push(args);return {status:paths.length===1 ? 0 : 1};},
+    write:()=>{},
+  });
+  assert.equal(result.checks.length,1);
+  assert.equal(paths.length,2);
+  assert.equal(result.checks[0].rule,'skills/magpie-interaction/references/layered-menu.md');
+  assert.deepEqual(result.checks[0].rerun,['node','scripts/ui-check.cjs','--check','layered-menu','--engine','webkit']);
+  const replay=parse(result.checks[0].rerun.slice(2));
+  assert.equal(replay.check,'layered-menu');
+  assert.deepEqual(replay.engines,['webkit']);
+  for(const args of [['--check'],['--check','../some-file.cjs'],['--check','typo'],
+    ['--check','matrix','--suite','motion'],['--suite','all','--check','matrix'],['--check','matrix','--check','tooltip']])
+    assert.throws(()=>parse(args));
+  const lines=[];
+  run(parse(['--list','--check','layered-menu']),{
+    invoke:()=>assert.fail('listing must not spawn'),write:line=>lines.push(line),
+  });
+  assert.equal(lines.length,1);
+  assert.match(lines[0],/layered-menu/);
+});
+
+test('every UI check links an existing relevant rule and blocked reruns are labeled',()=>{
+  const root=resolve(__dirname,'..');
+  const lines=[];
+  const report=run(parse(['--suite','all']),{
+    invoke:()=>({status:11}),write:line=>lines.push(line),
+  });
+  assert.equal(report.summary.blocked,select('all').length);
+  for(const check of report.checks){
+    assert.match(check.rule,/^skills\/magpie-[a-z-]+\/(SKILL|references\/[a-z-]+)\.md$/);
+    assert.ok(existsSync(join(root,check.rule)),check.rule);
+    assert.equal(parse(check.rerun.slice(2)).check,check.id);
+  }
+  assert.ok(lines.some(line=>line.includes('Fix preflight first')));
 });

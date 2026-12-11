@@ -13,12 +13,21 @@ const GROUPS = {
 };
 const SUITES=['quick','all',...Object.keys(GROUPS)];
 const QUICK=new Set(['host-layer-lifecycle','layered-menu','priority-toolbar']);
+// Most cases have a same-named reference. These cover shared and cross-skill rules.
+const RULE_OVERRIDES={
+  matrix:'motion/SKILL.md',
+  'parallel-cancel':'interaction/references/parallel-checks.md',
+  'action-bar-budget':'layout/references/protected-form.md',
+  'toolbar-localization':'layout/references/priority-toolbar.md',
+  'client-alias':'components/references/alias-filters.md',
+};
 const CHECKS=Object.entries(GROUPS).flatMap(([group,files])=>
-  files.map(id=>({id,group,file:'skills/magpie-'+group+'/tests/'+id+'.cjs'})));
-const usage='Usage: node scripts/ui-check.cjs [--list | --json] [--suite '+SUITES.join('|')+'] [--engine chromium|webkit] ...';
+  files.map(id=>({id,group,file:'skills/magpie-'+group+'/tests/'+id+'.cjs',
+    rule:'skills/magpie-'+(RULE_OVERRIDES[id]||group+'/references/'+id+'.md')})));
+const usage='Usage: node scripts/ui-check.cjs [--list | --json] [--suite '+SUITES.join('|')+' | --check id] [--engine chromium|webkit] ...';
 
 function parse(args) {
-  let suite, list=false, help=false, json=false;
+  let suite, check=null, list=false, help=false, json=false;
   const engines=[];
   for(let i=0;i<args.length;i++){
     const flag=args[i];
@@ -29,6 +38,10 @@ function parse(args) {
       if(suite) throw Error('--suite can only be supplied once');
       suite=args[++i];
       if(!SUITES.includes(suite)) throw Error('Unknown or missing suite: '+(suite||'(missing)'));
+    } else if(flag==='--check'){
+      if(check) throw Error('--check can only be supplied once');
+      check=args[++i];
+      if(!CHECKS.some(c=>c.id===check)) throw Error('Unknown or missing check: '+(check||'(missing)'));
     } else if(flag==='--engine'){
       const engine=args[++i];
       if(!ENGINES.includes(engine)) throw Error('Unknown or missing engine: '+(engine||'(missing)'));
@@ -36,7 +49,8 @@ function parse(args) {
     } else throw Error('Unknown argument: '+flag);
   }
   if(list&&json) throw Error('cannot combine --list and --json');
-  return {suite:suite || (list?'all':'quick'),engines:engines.length?engines:['chromium'],list,help,json};
+  if(check&&suite) throw Error('cannot combine --suite and --check');
+  return {suite:check?'single':suite || (list?'all':'quick'),check,engines:engines.length?engines:['chromium'],list,help,json};
 }
 
 function select(suite) {
@@ -45,15 +59,15 @@ function select(suite) {
 }
 
 function run(opts,{invoke=spawnSync,write=console.log}={}) {
-  const checks=select(opts.suite);
+  const checks=opts.check?CHECKS.filter(c=>c.id===opts.check):select(opts.suite);
   if(opts.help) {write(usage);return {exitCode:0};}
   if(opts.list) {
-    for(const c of checks)write(c.group+' / '+c.id+'  '+c.file);
+    for(const c of checks)write(c.group+' / '+c.id+'  '+c.file+'  rule: '+c.rule);
     return {exitCode:0};
   }
   const stdio=opts.json ? ['ignore',2,2] : 'inherit';
   const child=(file,engine,timeout)=>invoke(process.execPath,[file,engine],{cwd:ROOT,stdio,shell:false,timeout});
-  const report={schemaVersion:1,suite:opts.suite,engines:opts.engines,
+  const report={schemaVersion:1,suite:opts.suite,check:opts.check??null,engines:opts.engines,
     preflight:[],checks:[],summary:{passed:0,failed:0,blocked:0},exitCode:0};
   for(const engine of opts.engines){
     const probe=child(join(__dirname,'ui-browser-probe.cjs'),engine,30000);
@@ -63,9 +77,14 @@ function run(opts,{invoke=spawnSync,write=console.log}={}) {
     write((ready?'READY ':'BLOCKED ')+engine+(probeReason?' ('+probeReason+')':''));
     for(const c of checks){
       const label=engine+' / '+c.group+' / '+c.id;
+      const rerun=['node','scripts/ui-check.cjs','--check',c.id,'--engine',engine];
+      const detail={engine,group:c.group,id:c.id,rule:c.rule,rerun};
+      const printGuide=prefix=>{write('  Rule: '+c.rule);write('  '+prefix+rerun.join(' '));};
       if(!ready){
         report.summary.blocked++;
-        report.checks.push({engine,group:c.group,id:c.id,status:'blocked',reason:probeReason});
+        report.checks.push({...detail,status:'blocked',reason:probeReason});
+        write('BLOCKED '+label+' ('+probeReason+')');
+        printGuide('Fix preflight first, then rerun: ');
         continue;
       }
       write('\nRUN '+label);
@@ -74,8 +93,9 @@ function run(opts,{invoke=spawnSync,write=console.log}={}) {
         result.signal?'test_signal':result.status!==0?'test_exit':null;
       const status=reason?'failed':'passed';
       report.summary[status]++;
-      report.checks.push({engine,group:c.group,id:c.id,status,reason});
+      report.checks.push({...detail,status,reason});
       write((reason?'FAIL ':'PASS ')+label+(reason?' ('+reason+')':''));
+      if(reason)printGuide('Rerun: ');
     }
   }
   const {passed,failed,blocked}=report.summary;

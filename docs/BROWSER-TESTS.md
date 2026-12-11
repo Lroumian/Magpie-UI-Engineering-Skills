@@ -8,10 +8,12 @@
 node scripts/ui-check.cjs --list
 node scripts/ui-check.cjs
 node scripts/ui-check.cjs --suite interaction --engine webkit
+node scripts/ui-check.cjs --check layered-menu --engine webkit
 node scripts/ui-check.cjs --suite all --engine chromium --engine webkit
 ```
 
 - 默认 `quick` 用 Chromium 检查宿主关闭、菜单返焦和工具栏收纳。范围可选 `motion`、`interaction`、`layout`、`components`、`design-system`；`all` 跑当前清单的 23 个入口，不扫描执行目录里任意脚本。
+- `--check <id>` 只跑该项；不能与 `--suite` 同时使用。可用 `--list --check <id>` 查脚本和规则，不启动浏览器。
 - 可重复传 `--engine`，每个脚本和引擎单独记结果。缺浏览器、脚本超时和断言失败都会返回 1，参数错误返回 2；没有静默跳过。汇总单位是「脚本 × 引擎」，不是逐条断言。Firefox、性能压测、基准评测和旧的单引擎排序脚本不在统一清单内。
 - 下方命令仍可单独调用历史用例。无浏览器时，可运行 `node --test tests/ui-check.test.cjs` 测入口本身。已在 Linux 验证入口，未在原生 Windows 复跑。
 
@@ -23,6 +25,7 @@ node scripts/ui-check.cjs --engine chromium --engine webkit --json > report.json
 
 - stdout 只有 JSON（`schemaVersion: 1`）；探测提示和测试原始日志走 stderr。报告对每个「脚本 × 引擎」记录 `passed`（实际跑通）、`failed`（测试进程异常）或 `blocked`（引擎预检失败，脚本没有运行）。一个引擎被阻断不会妨碍另一个跑完。
 - 按 `preflight` / `checks` 的 `reason` 判断：`playwright_load` 要检查依赖，`browser_launch` 要检查浏览器或其系统依赖；`test_exit` 要看原始测试日志，不能自动等同于产品缺陷。另有超时、信号和进程启动失败。报告没有本机路径、原始日志或凭据字段；分享 stderr 前自行检查。
+- 每个结果包含 `rule`（仓库内最相关的 Skill 规则路径）和 `rerun`（可执行文件及参数数组）。从仓库根目录用同一引擎复跑，不必重跑全组。程序应分别传递参数，不要把数组拼成 shell 字符串执行。单项报告的 `suite` 是 `single`，`check` 是 ID；原有范围报告的 `check` 为 null。报告不保存自定义夹具和环境变量，复现时需自行恢复原条件。
 - 退出码 0 表示所请求项目全通过，1 表示有失败或阻断，2 表示命令参数不合法（无测试报告）。不要吞掉退出码，也不要把 blocked 当成跳过后通过。Windows PowerShell 旧版重定向可能生成 UTF-16 文件；交给程序时使用 UTF-8。实测在 Linux。
 
 ## 动效矩阵

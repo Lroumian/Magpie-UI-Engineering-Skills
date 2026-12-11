@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.41
+# 覆盖状态 / v0.2.42
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -94,3 +94,5 @@ v0.2.39 复核上游 [8edad44](https://github.com/yetone/magpie/commit/8edad44a8
 v0.2.40 复核上游 [e8b70f9](https://github.com/yetone/magpie/commit/e8b70f935b49cccf205520afedbb8349ad2f0582)（五个新提交，GUI 涉及插件选项拉取等），fork 仍为 `7a22122`。本版本集中已有验证工具，不新增 Magpie 实现结论。下一批为验收命令补机器可读汇总，让下游 AI 和 CI 能区分缺浏览器与断言失败。
 
 v0.2.41 复核上游 [36452ae](https://github.com/yetone/magpie/commit/36452ae8ccefd9befb3b46e3a11c044bd8447e7e)（三个新提交，GUI 涉及 Claude 独立运行及测试），fork 仍为 `7a22122`。本轮新增机器可读验收结果，不给上游新增实现归因。下一批让失败结果能直接定位到一条复跑命令和对应 Skill 规则。
+
+v0.2.42 为 23 个回归入口关联仓库内规则与单项复跑命令，不添加 Magpie 动效或 UI 实现归因。上游前进四个提交至 [65148a2](https://github.com/yetone/magpie/commit/65148a224ccd055f2e7f4f5aefe41ab0f1096db8)，fork 仍为 `7a22122`。[offfor.js:32–39](https://github.com/yetone/magpie/blob/65148a224ccd055f2e7f4f5aefe41ab0f1096db8/internal/gui/assets/offfor.js#L32-L39) 在提交临时停用后读取服务商的 `offUntil` 并展示恢复时间。下一轮可用独立夹具验证临时停用、永久停用与自动恢复的用户反馈；不把夹具计时当成真实后端验证。

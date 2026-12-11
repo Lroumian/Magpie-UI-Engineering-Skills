@@ -20,6 +20,8 @@ description: Use when auditing rendered UI or reviewing a frontend diff for visu
 
 需要对比多轮产物时，按 [多产物评审表](references/manual-review.md)分开记录阻断项、质量问题与未测项，不能用主观总分覆盖问题。
 
+**使用本套浏览器夹具时：** 报告标 `blocked` 就先修环境，不算产品失败；标 `failed` 时读出错日志，按报告的 `rerun` 用同一引擎复跑，并对照 `rule`。复跑前保留原夹具、视口和偏好。项目自己的测试同样应给出单项命令与预期行为。
+
 ## 放行条件
 
 - 一切阻断及高风险项关闭或明确豁免；键盘核心路径不依赖 Hover、无焦点陷阱（预期模态内约束除外）、无不可达按钮。
