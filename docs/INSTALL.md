@@ -72,6 +72,22 @@ v0.2.2 在 Linux 隔离配置实测 Magpie 0.1.6110 导入并分发全部 7 个�
 
 **新 GUI 的安装位置。** [上游 GUI 回归](https://github.com/yetone/magpie/blob/77d425a03249e20c85d7b432c28c201b4d1071f0/internal/gui/tests/project-skills-install.test.cjs#L116-L135) 验证可在 Library → Skills 安装原生技能时改选已登记的项目，再选择该项目支持的 Agent；[后端用例](https://github.com/yetone/magpie/blob/77d425a03249e20c85d7b432c28c201b4d1071f0/internal/library/project_install_test.go#L13-L38) 验证不给用户级安装，并保留项目原有 Agent 选项。这是源码复核，不是实测 GUI 或 Windows；整套安装优先用上面的已复验命令。
 
+### Magpie Skill Router：先区分全局与项目
+
+[Magpie 上游实现 @ 3e5d6c0](https://github.com/yetone/magpie/blob/3e5d6c017baca9132da41f349a7cca3a47e0c835/docs/subsystems/skill-router.md) 默认关闭 Skill Router。它面向 Library 给 Agent 的技能；不是本仓库 `magpie-ui-engineering` 统一入口，也不等于让模型自动选对技能。
+
+在 Linux 临时配置中，使用 [Magpie CLI 0.1.6343](https://github.com/yetone/magpie/releases/tag/v0.1.6343) 与 Codex CLI 0.172.0-alpha.2 实测：
+
+- **全局分发给 Codex**：不开 Router 时是七个直接入口。打开后 Codex 的目录仍列七个同名手动入口，另有一个 `magpie-skills`。七个手动入口都指向原正文，Magpie 生成的配置将它们标成不允许隐式调用；这不是七个技能被删掉。可以单独把 Motion 设为直连，其余六个继续走 Router。关闭 Router 后七个恢复成原入口，原有无关技能不变。
+- **只分发给一个项目**：即使打开 Router，目标项目仍被 Codex 发现七个直接入口，相邻项目发现零个。要控范围，仍优先用上面的项目安装；不要刻意做全局安装只为打开 Router。
+- **上下文成本**：七项直接入口的描述总长度是 1097 UTF-16 单位，路由器主描述 825。未捕获模型实际请求，没有据此估算 token、费用、自动选用或手动选择后是否成功加载；其他宿主和 Windows GUI 也未在本轮验证。
+
+验证脚本 [`tests/magpie_router_probe.py`](../tests/magpie_router_probe.py) 使用新建的两个临时配置，不读现有登录态，只向 Codex App Server 请求目录，不发送模型任务。需要已验证会阻断 IPv4/IPv6 socket 的 Python 执行包装器：
+
+```sh
+python tests/magpie_router_probe.py --magpie /path/to/magpie --codex /path/to/codex --offline-wrapper /path/to/no-net.py
+```
+
 ## Magpie：给另一个项目套用同一配置
 
 仓库提供 [仅包含本套技能的项目模板](../examples/magpie-project-codex.json)。在 **Skills 仓库根目录**运行，替换目标路径。如果同一 Magpie Library 已导入这个包，跳过第一条。引号不可省，路径可以有空格。
