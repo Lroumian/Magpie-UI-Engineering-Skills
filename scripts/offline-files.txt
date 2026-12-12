@@ -10,6 +10,7 @@ benchmarks/SCREENSHOTS.md
 benchmarks/archive.test.cjs
 benchmarks/capture.cjs
 benchmarks/disclosure-perf.cjs
+benchmarks/nexus-flow-capture.cjs
 benchmarks/nexus-flow-check.cjs
 benchmarks/nexus-motion.cjs
 benchmarks/nexus-motion.test.cjs

@@ -147,7 +147,9 @@ async function main() {
   } finally { await browser.close(); }
 }
 
-main().catch(e => {
+module.exports = { serveDist, routePage, modes };
+
+if (require.main === module) main().catch(e => {
   console.log(JSON.stringify({ schemaVersion: 1, status: 'blocked', reason: e.name }, null, 2));
   console.error(e.message);
   process.exitCode = 2;

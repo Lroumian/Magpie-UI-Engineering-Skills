@@ -66,3 +66,27 @@ node benchmarks/nexus-flow-check.cjs PATH_TO_REVIEWED_DIST webkit > keyboard-web
 | 旧状态短暂闪回 | 24 通过、4 失败 | 24 通过、4 失败 |
 
 误播只在两个减动效视口失败；短暂闪回在四种条件都被识别，原来的 24 条检查仍通过。真实模型执行仍为 0/6。
+
+## 视觉静态帧与窄屏裁切（v0.2.88）
+
+```sh
+node benchmarks/nexus-flow-capture.cjs PATH_TO_REVIEWED_DIST NEW_OUTPUT_DIR chromium
+node benchmarks/nexus-flow-capture.cjs PATH_TO_REVIEWED_DIST ANOTHER_NEW_OUTPUT_DIR webkit
+```
+
+每组留存 320 / 960 CSS px × 浅 / 暗 × 两种策略，共 8 张组件全高证据及 SHA-256 清单。以键盘 Enter 激活并保留焦点，强制减动以拍静态帧，不用它判断动画质量；用上文动效评分与录像补充。比较多个候选时用相同字体配置，按盲样随机别名交给人审。截图程序不自动打美观分；`focusVisible` 是浏览器的状态，不证明轮廓对比度。出界像素取滚动宽差及步骤文本边界超出组件边框的最大值，向上取整，不含全站其它区域。这一窄切片沿用目标项目的 `.nx-play` 容器和步骤按钮；若候选更换这些结构，人工复核，不把定位失败算作产物有缺陷。
+
+**可复现的原版缺陷。** 固定源码的[步骤按钮网格](https://github.com/Lroumian/nexus-docs/blob/8aec47e90dbff1415eb9526b015a0e914057a291/docs/.vitepress/theme/styles/widgets.css#L277-L286) 把正文放在第二列。中文叙述能自然换行，但长 API 路径宽度使正文越过组件。Linux 使用 Noto Sans CJK SC 字体回退；同一宽度浅暗结果一致。
+
+| 320 CSS px | Chromium 140 原版 | WebKit 26.5 原版 | 临时校准两引擎 |
+|---|---:|---:|---:|
+| NODE_LOCKED（节点锁定） | 102 px | 107 px | 0 px |
+| FLOATING（浮动许可） | 25 px | 28 px | 0 px |
+
+校准只在隔离构建里允许正文网格轨收缩并允许长词换行，保留字体、文案和焦点行为；960 px 原版及校准都无同类越界。两引擎一共 32 张（原版与校准），已校验清单哈希、完整高度和每张可见的五步。截图未发布，未修改 Nexus 仓库。发现的是具体版面问题，不是模型 A/B 效果。
+
+### 零模型 API 费用的执行预检
+
+已在 Linux CPU 运行 [llama.cpp b6500](https://github.com/ggml-org/llama.cpp/releases/tag/b6500) 与 [Qwen2.5-Coder-1.5B-Instruct Q4_K_M 固定权重](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/tree/f86cb2c1fa58255f8052cc32aeede1b7482d4361)。对照发布方的 runtime 和权重 SHA-256；验证进程继承 IPv4/IPv6 socket 创建禁用，随后只用本地权重完成 12-token 烟测。没有调用付费 API，也没拿任务源码做生成。
+
+这条路线只适合另开「固定参考上下文有无」的小模型推理试验；不能写成 Codex 自动发现或选用 Skills 的效果。正式 Codex 试点仍保持上述冻结条件与 **0/6** 样本。下一轮把本地模型实验的输入、抽样种子、额度及评分冻结在独立队列。

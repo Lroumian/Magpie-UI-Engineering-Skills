@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.87
+# 覆盖状态 / v0.2.88
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -234,3 +234,6 @@ v0.2.86 核对上游 main [4058f1c](https://github.com/yetone/magpie/commit/4058
 
 
 v0.2.87 观察上游 main [da7f2be](https://github.com/yetone/magpie/commit/da7f2bea13355399d2b7994a751ed150f3791304)，fork main 仍为 `7a22122`。动效评分明确标注原生动画观察范围；真实源码 [侧栏高亮](https://github.com/yetone/magpie/blob/7a221222aba91424976620debf5dfd2fc5acce59/internal/gui/assets/navlamp.js#L24-L67) 通过 RAF 改样式变量，不能由原生轨迹观测推断有无动效。下一轮检查装饰轨迹之外的可见反馈及零付费模型运行条件。
+
+
+v0.2.88 观察上游 main [3fb7d9b](https://github.com/yetone/magpie/commit/3fb7d9b743b50d481d900b7afd9a1ba9c2f9d7e2)，fork main 仍为 `7a22122`。用两引擎实测 [Nexus 正文溢出](../benchmarks/NEXUS-FLOW-AB.md)，与 Magpie 研究中的[长文本约束](../skills/magpie-layout/references/policy-preview.md)分别记录，不把 Nexus 缺陷说成 Magpie 行为。下一步在可验证零付费条件下试跑真实模型样本，并保持不同宿主的数据分开。
