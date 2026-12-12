@@ -39,3 +39,5 @@ python benchmarks/nexus-local-ab.py PINNED_NEXUS_SOURCE NEW_OUTPUT_DIR --prepare
 - 这个单对信号说明**切换选中项不等于键盘导航已完成**，不证明 Skills 的总体效果。下一轮把选中项、可见面板与实际焦点写成三个独立验收点，用坏例验证不会把只会切换的实现评为合格。
 
 [7B 运行摘要](results/nexus-local-qwen7b-linux.json) 保留并行超时、串行退出和诊断分开；正式 Codex 样本仍为 0/6。
+
+另见[仅修 CSS 的本地配对](NEXUS-LAYOUT-PAIR.md)。它降低了交付格式负担，仍独立于此完整组件试验及正式 Codex 试点。

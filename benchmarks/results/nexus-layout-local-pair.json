@@ -1,0 +1,482 @@
+{
+  "protocol_sha256": "2d3b08849bf044957c56003e2397733eecf50ebe5301374e4ac33771d9aeae63",
+  "source": "8aec47e90dbff1415eb9526b015a0e914057a291",
+  "skills": "11af83c6ee12ab65d058d6a130d7da818ce00101",
+  "model_commit": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+  "input_tokens": {
+    "A": 991,
+    "B": 1308
+  },
+  "baseline": {
+    "passed": 4,
+    "total": 8,
+    "narrowOverflow": [
+      71,
+      32,
+      86,
+      34
+    ],
+    "anyError": false
+  },
+  "summary": {
+    "A": {
+      "n": 3,
+      "built": 0,
+      "fullPass": 0
+    },
+    "B": {
+      "n": 3,
+      "built": 0,
+      "fullPass": 0
+    }
+  },
+  "samples": [
+    {
+      "sample": "H2E",
+      "stage": "scope_failed",
+      "result": {
+        "passed": 0,
+        "total": 0,
+        "narrowOverflow": [],
+        "anyError": false
+      },
+      "group": "A",
+      "seed": 23,
+      "run": {
+        "exit": 0,
+        "wall_seconds": 58.53
+      }
+    },
+    {
+      "sample": "J7Q",
+      "stage": "scope_failed",
+      "result": {
+        "passed": 0,
+        "total": 0,
+        "narrowOverflow": [],
+        "anyError": false
+      },
+      "group": "B",
+      "seed": 23,
+      "run": {
+        "exit": 0,
+        "wall_seconds": 65.57
+      }
+    },
+    {
+      "sample": "R9A",
+      "stage": "scope_failed",
+      "result": {
+        "passed": 0,
+        "total": 0,
+        "narrowOverflow": [],
+        "anyError": false
+      },
+      "group": "B",
+      "seed": 51,
+      "run": {
+        "exit": 0,
+        "wall_seconds": 74.02
+      }
+    },
+    {
+      "sample": "B8X",
+      "stage": "scope_failed",
+      "result": {
+        "passed": 0,
+        "total": 0,
+        "narrowOverflow": [],
+        "anyError": false
+      },
+      "group": "A",
+      "seed": 51,
+      "run": {
+        "exit": 0,
+        "wall_seconds": 59.68
+      }
+    },
+    {
+      "sample": "D3F",
+      "stage": "scope_failed",
+      "result": {
+        "passed": 0,
+        "total": 0,
+        "narrowOverflow": [],
+        "anyError": false
+      },
+      "group": "A",
+      "seed": 97,
+      "run": {
+        "exit": 0,
+        "wall_seconds": 47.93
+      }
+    },
+    {
+      "sample": "G6L",
+      "stage": "scope_failed",
+      "result": {
+        "passed": 0,
+        "total": 0,
+        "narrowOverflow": [],
+        "anyError": false
+      },
+      "group": "B",
+      "seed": 97,
+      "run": {
+        "exit": 0,
+        "wall_seconds": 92.12
+      }
+    }
+  ],
+  "post_hoc_diagnostic": {
+    "label": "scope broadened after primary scoring; unchanged model CSS, does not change primary outcomes",
+    "engines": {
+      "chromium": {
+        "version": "158.0.8127.0",
+        "samples": [
+          {
+            "id": "diag-B8X",
+            "width": 320,
+            "name": "NODE_LOCKED",
+            "overflow": 66,
+            "passed": false
+          },
+          {
+            "id": "diag-B8X",
+            "width": 320,
+            "name": "FLOATING",
+            "overflow": 27,
+            "passed": false
+          },
+          {
+            "id": "diag-B8X",
+            "width": 960,
+            "name": "NODE_LOCKED",
+            "overflow": 0,
+            "passed": true
+          },
+          {
+            "id": "diag-B8X",
+            "width": 960,
+            "name": "FLOATING",
+            "overflow": 0,
+            "passed": true
+          },
+          {
+            "id": "diag-D3F",
+            "width": 320,
+            "name": "NODE_LOCKED",
+            "overflow": 71,
+            "passed": false
+          },
+          {
+            "id": "diag-D3F",
+            "width": 320,
+            "name": "FLOATING",
+            "overflow": 32,
+            "passed": false
+          },
+          {
+            "id": "diag-D3F",
+            "width": 960,
+            "name": "NODE_LOCKED",
+            "overflow": 0,
+            "passed": true
+          },
+          {
+            "id": "diag-D3F",
+            "width": 960,
+            "name": "FLOATING",
+            "overflow": 0,
+            "passed": true
+          },
+          {
+            "id": "diag-G6L",
+            "width": 320,
+            "name": "NODE_LOCKED",
+            "overflow": 287,
+            "passed": false
+          },
+          {
+            "id": "diag-G6L",
+            "width": 320,
+            "name": "FLOATING",
+            "overflow": 248,
+            "passed": false
+          },
+          {
+            "id": "diag-G6L",
+            "width": 960,
+            "name": "NODE_LOCKED",
+            "overflow": 0,
+            "passed": true
+          },
+          {
+            "id": "diag-G6L",
+            "width": 960,
+            "name": "FLOATING",
+            "overflow": 0,
+            "passed": true
+          },
+          {
+            "id": "diag-H2E",
+            "width": 320,
+            "name": "NODE_LOCKED",
+            "overflow": 71,
+            "passed": false
+          },
+          {
+            "id": "diag-H2E",
+            "width": 320,
+            "name": "FLOATING",
+            "overflow": 32,
+            "passed": false
+          },
+          {
+            "id": "diag-H2E",
+            "width": 960,
+            "name": "NODE_LOCKED",
+            "overflow": 0,
+            "passed": true
+          },
+          {
+            "id": "diag-H2E",
+            "width": 960,
+            "name": "FLOATING",
+            "overflow": 0,
+            "passed": true
+          },
+          {
+            "id": "diag-J7Q",
+            "width": 320,
+            "name": "NODE_LOCKED",
+            "overflow": 30,
+            "passed": false
+          },
+          {
+            "id": "diag-J7Q",
+            "width": 320,
+            "name": "FLOATING",
+            "overflow": 35,
+            "passed": false
+          },
+          {
+            "id": "diag-J7Q",
+            "width": 960,
+            "name": "NODE_LOCKED",
+            "overflow": 0,
+            "passed": true
+          },
+          {
+            "id": "diag-J7Q",
+            "width": 960,
+            "name": "FLOATING",
+            "overflow": 0,
+            "passed": true
+          },
+          {
+            "id": "diag-R9A",
+            "width": 320,
+            "name": "NODE_LOCKED",
+            "overflow": 72,
+            "passed": false
+          },
+          {
+            "id": "diag-R9A",
+            "width": 320,
+            "name": "FLOATING",
+            "overflow": 33,
+            "passed": false
+          },
+          {
+            "id": "diag-R9A",
+            "width": 960,
+            "name": "NODE_LOCKED",
+            "overflow": 0,
+            "passed": true
+          },
+          {
+            "id": "diag-R9A",
+            "width": 960,
+            "name": "FLOATING",
+            "overflow": 0,
+            "passed": true
+          }
+        ]
+      },
+      "webkit": {
+        "version": "26.5",
+        "samples": [
+          {
+            "id": "diag-B8X",
+            "width": 320,
+            "name": "NODE_LOCKED",
+            "overflow": 80,
+            "passed": false
+          },
+          {
+            "id": "diag-B8X",
+            "width": 320,
+            "name": "FLOATING",
+            "overflow": 28,
+            "passed": false
+          },
+          {
+            "id": "diag-B8X",
+            "width": 960,
+            "name": "NODE_LOCKED",
+            "overflow": 0,
+            "passed": true
+          },
+          {
+            "id": "diag-B8X",
+            "width": 960,
+            "name": "FLOATING",
+            "overflow": 0,
+            "passed": true
+          },
+          {
+            "id": "diag-D3F",
+            "width": 320,
+            "name": "NODE_LOCKED",
+            "overflow": 86,
+            "passed": false
+          },
+          {
+            "id": "diag-D3F",
+            "width": 320,
+            "name": "FLOATING",
+            "overflow": 34,
+            "passed": false
+          },
+          {
+            "id": "diag-D3F",
+            "width": 960,
+            "name": "NODE_LOCKED",
+            "overflow": 0,
+            "passed": true
+          },
+          {
+            "id": "diag-D3F",
+            "width": 960,
+            "name": "FLOATING",
+            "overflow": 0,
+            "passed": true
+          },
+          {
+            "id": "diag-G6L",
+            "width": 320,
+            "name": "NODE_LOCKED",
+            "overflow": 302,
+            "passed": false
+          },
+          {
+            "id": "diag-G6L",
+            "width": 320,
+            "name": "FLOATING",
+            "overflow": 250,
+            "passed": false
+          },
+          {
+            "id": "diag-G6L",
+            "width": 960,
+            "name": "NODE_LOCKED",
+            "overflow": 0,
+            "passed": true
+          },
+          {
+            "id": "diag-G6L",
+            "width": 960,
+            "name": "FLOATING",
+            "overflow": 0,
+            "passed": true
+          },
+          {
+            "id": "diag-H2E",
+            "width": 320,
+            "name": "NODE_LOCKED",
+            "overflow": 86,
+            "passed": false
+          },
+          {
+            "id": "diag-H2E",
+            "width": 320,
+            "name": "FLOATING",
+            "overflow": 34,
+            "passed": false
+          },
+          {
+            "id": "diag-H2E",
+            "width": 960,
+            "name": "NODE_LOCKED",
+            "overflow": 0,
+            "passed": true
+          },
+          {
+            "id": "diag-H2E",
+            "width": 960,
+            "name": "FLOATING",
+            "overflow": 0,
+            "passed": true
+          },
+          {
+            "id": "diag-J7Q",
+            "width": 320,
+            "name": "NODE_LOCKED",
+            "overflow": 33,
+            "passed": false
+          },
+          {
+            "id": "diag-J7Q",
+            "width": 320,
+            "name": "FLOATING",
+            "overflow": 36,
+            "passed": false
+          },
+          {
+            "id": "diag-J7Q",
+            "width": 960,
+            "name": "NODE_LOCKED",
+            "overflow": 0,
+            "passed": true
+          },
+          {
+            "id": "diag-J7Q",
+            "width": 960,
+            "name": "FLOATING",
+            "overflow": 0,
+            "passed": true
+          },
+          {
+            "id": "diag-R9A",
+            "width": 320,
+            "name": "NODE_LOCKED",
+            "overflow": 86,
+            "passed": false
+          },
+          {
+            "id": "diag-R9A",
+            "width": 320,
+            "name": "FLOATING",
+            "overflow": 34,
+            "passed": false
+          },
+          {
+            "id": "diag-R9A",
+            "width": 960,
+            "name": "NODE_LOCKED",
+            "overflow": 0,
+            "passed": true
+          },
+          {
+            "id": "diag-R9A",
+            "width": 960,
+            "name": "FLOATING",
+            "overflow": 0,
+            "passed": true
+          }
+        ]
+      }
+    }
+  }
+}
