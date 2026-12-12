@@ -1,8 +1,9 @@
-// Score the keyboard/ARIA slice of a reviewed, pre-built Nexus candidate.
+// Score the keyboard/ARIA slice (and optionally native motion) of a reviewed, pre-built Nexus candidate.
 // Does not start a model, run project build scripts, or read a group mapping.
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const { scoreMotion } = require('./nexus-motion.cjs');
 
 const origin = 'http://nexus-flow.test';
 const prefix = '/nexus-docs/';
@@ -25,7 +26,7 @@ async function serveDist(page, root) {
   });
 }
 
-async function runCase(browser, dist, width, reducedMotion) {
+async function runCase(browser, dist, width, reducedMotion, motion) {
   const page = await browser.newPage({ viewport: { width, height: 720 }, reducedMotion, serviceWorkers: 'block' });
   page.setDefaultTimeout(3500);
   const pageErrors = [];
@@ -107,6 +108,11 @@ async function runCase(browser, dist, width, reducedMotion) {
       await focused(1);
       await semanticPanel(1);
     });
+    if (motion) {
+      results['native-motion'] = results['latest-selection'].status !== 'pass'
+        ? { status: 'blocked', detail: 'keyboard and panel state must pass first' }
+        : await scoreMotion(page, list, reducedMotion === 'reduce');
+    }
     await gate('no-page-error', () => assert.deepEqual(pageErrors, [], 'page script raised an exception'));
     return { width, reducedMotion, results };
   } finally {
@@ -115,9 +121,9 @@ async function runCase(browser, dist, width, reducedMotion) {
 }
 
 async function main() {
-  const [directory, engine = 'chromium'] = process.argv.slice(2);
-  if (!directory || !['chromium', 'webkit'].includes(engine)) {
-    throw new Error('Usage: node benchmarks/nexus-flow-check.cjs <dist> [chromium|webkit]');
+  const [directory, engine = 'chromium', option, ...rest] = process.argv.slice(2);
+  if (!directory || !['chromium', 'webkit'].includes(engine) || (option && option !== '--motion') || rest.length) {
+    throw new Error('Usage: node benchmarks/nexus-flow-check.cjs <dist> [chromium|webkit] [--motion]');
   }
   const dist = await fs.realpath(directory);
   const built = await fs.realpath(path.join(dist, 'guide/flows.html'));
@@ -128,12 +134,16 @@ async function main() {
   try {
     const cases = [];
     for (const width of [320, 960]) for (const reducedMotion of ['no-preference', 'reduce']) {
-      cases.push(await runCase(browser, dist, width, reducedMotion));
+      cases.push(await runCase(browser, dist, width, reducedMotion, option === '--motion'));
     }
     const checks = cases.flatMap(c => Object.values(c.results));
     const failed = checks.filter(c => c.status === 'fail').length;
-    console.log(JSON.stringify({ schemaVersion: 1, engine, version: browser.version(), passed: checks.length - failed, failed, cases }, null, 2));
+    const passed = checks.filter(c => c.status === 'pass').length;
+    const unresolved = checks.length - passed - failed;
+    console.log(JSON.stringify({ schemaVersion: 1, engine, version: browser.version(), passed, failed,
+      ...(option ? { unresolved } : {}), cases }, null, 2));
     if (failed) process.exitCode = 1;
+    else if (unresolved) process.exitCode = 2;
   } finally { await browser.close(); }
 }
 

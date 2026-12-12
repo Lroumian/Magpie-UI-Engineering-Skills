@@ -11,6 +11,8 @@ benchmarks/archive.test.cjs
 benchmarks/capture.cjs
 benchmarks/disclosure-perf.cjs
 benchmarks/nexus-flow-check.cjs
+benchmarks/nexus-motion.cjs
+benchmarks/nexus-motion.test.cjs
 benchmarks/replay.py
 benchmarks/results/disclosure-light-linux-chromium140.json
 benchmarks/results/disclosure-linux-chromium140.json
