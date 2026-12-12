@@ -33,3 +33,15 @@ WAIT_CUE_DEFECT=stale WAIT_CUE_CASE=supersede node --test benchmarks/wait-cue/ch
 `shell` 只凭占位是否存在判断；`stale` 让先前任务越过操作隔离。将 `WAIT_CUE_ENGINE` 设为 `webkit` 可复跑坏例。`WAIT_CUE_CHROMIUM` 可指定本机 Chromium 路径。状态区验的是 DOM 与文字，不是读屏实际播报；虚拟时钟也不测真实帧率、浏览器后台节流、框架的调度细节或模型收益。
 
 Linux 实测：Chromium 158 与 Playwright WebKit 26.5，在 320 / 900 CSS px 分别通过 12 个子用例（不计父测试）；每引擎的两个坏例均在两种宽度被检出。
+
+## Chromium 无障碍树检查
+
+```sh
+node --test benchmarks/wait-cue/ax-check.cjs
+WAIT_CUE_AX_DEFECT=urgency node --test benchmarks/wait-cue/ax-check.cjs
+WAIT_CUE_AX_DEFECT=duplicate node --test benchmarks/wait-cue/ax-check.cjs
+```
+
+这是 Chromium 专项检查，不归到双引擎的 DOM 回归。通过 DevTools 读取浏览器实际无障碍树，核对加载区保持为同一个 `status`（polite）、错误区为 `alert`（assertive），且正确清掉上一种反馈。快速完成无加载文本；真慢时只有一个加载文本，即使启用减少动态效果也不消失；失败只留下错误文本，重试后清除。用 Enter 激活，测 320 / 900 CSS px × 常态 / 减动效共四组，Chromium 158 全过。把普通提示改成抢占式，或把同一条文本从装饰层再次暴露，两种坏例都在四组被检出。
+
+此检查验证浏览器向辅助技术暴露的内容和优先级，**不等于 NVDA、VoiceOver 或 Orca 的实际播报**。Firefox 153 在本轮 Linux 环境未能启动，未取得该引擎的 UI 结果，不能根据启动失败判断示例不兼容。
