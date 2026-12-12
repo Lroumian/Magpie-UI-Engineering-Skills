@@ -123,6 +123,7 @@ skills/magpie-interaction/examples/sync-handoff.html
 skills/magpie-interaction/examples/sync-preview.html
 skills/magpie-interaction/examples/sync-undo.html
 skills/magpie-interaction/examples/sync-workspace.html
+skills/magpie-interaction/examples/tab-states.html
 skills/magpie-interaction/examples/update-stages.html
 skills/magpie-interaction/references/copy-recovery.md
 skills/magpie-interaction/references/evidence.md
@@ -136,6 +137,7 @@ skills/magpie-interaction/references/sync-handoff.md
 skills/magpie-interaction/references/sync-preview.md
 skills/magpie-interaction/references/sync-undo.md
 skills/magpie-interaction/references/sync-workspace.md
+skills/magpie-interaction/references/tab-states.md
 skills/magpie-interaction/references/update-stages.md
 skills/magpie-interaction/tests/chromium.cjs
 skills/magpie-interaction/tests/copy-recovery.cjs
@@ -150,6 +152,7 @@ skills/magpie-interaction/tests/sync-handoff.cjs
 skills/magpie-interaction/tests/sync-preview.cjs
 skills/magpie-interaction/tests/sync-undo.cjs
 skills/magpie-interaction/tests/sync-workspace.cjs
+skills/magpie-interaction/tests/tab-states.cjs
 skills/magpie-interaction/tests/update-stages.cjs
 skills/magpie-layout/SKILL.md
 skills/magpie-layout/examples/check.py

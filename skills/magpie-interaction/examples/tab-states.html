@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editorial workspace</title>
+<style>
+  :root { color-scheme: light dark; --page: #eff3f9; --card: #fff; --text: #18263d;
+    --muted: #42556e; --line: #bfccdc; --accent: #255eb2; --soft: #eaf2ff; --focus: #174a90; }
+  @media (prefers-color-scheme: dark) {
+    :root { --page: #131b29; --card: #1b273b; --text: #e9f2ff; --muted: #b2c2da; --line: #566987;
+      --accent: #9dc6ff; --soft: #233853; --focus: #acd2ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 39rem; margin: 0 auto; padding: clamp(1rem, 5vw, 3rem); }
+  .shell { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1rem; }
+  h1 { font-size: clamp(1.35rem, 4vw, 2rem); margin: .25rem 0 .4rem; line-height: 1.15; }
+  h2 { font-size: 1.05rem; margin: 0 0 .25rem; }
+  p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+  .eyebrow { font-size: .7rem; letter-spacing: .16em; font-weight: 750; color: var(--accent); text-transform: uppercase; }
+  .tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1.4rem 0 .8rem; }
+  button { font: inherit; cursor: pointer; }
+  [role=tab] { color: var(--text); background: var(--card); border: 1px solid var(--line);
+    border-bottom: 3px solid var(--line); border-radius: .6rem; padding: .45rem .65rem; }
+  [aria-selected=true] { border-bottom-color: var(--accent); background: var(--soft); font-weight: 720; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  [role=tabpanel] { border: 1px solid var(--line); border-radius: .8rem; padding: 1rem; }
+  [hidden] { display: none !important; }
+</style>
+<main>
+  <div class="shell">
+    <p class="eyebrow">Desk 03 · Editorial</p>
+    <h1>Release decisions</h1>
+    <p>Three views of the same workspace. Use Left or Right to switch.</p>
+    <div class="tabs" role="tablist" aria-label="Release status">
+      <button id="tab-draft" type="button" role="tab" data-view="draft" aria-controls="pane-draft" aria-selected="true" tabindex="0">Draft</button>
+      <button id="tab-review" type="button" role="tab" data-view="review" aria-controls="pane-review" aria-selected="false" tabindex="-1">Review</button>
+      <button id="tab-archive" type="button" role="tab" data-view="archive" aria-controls="pane-archive" aria-selected="false" tabindex="-1">Archive</button>
+    </div>
+    <section role="tabpanel" id="pane-draft" aria-labelledby="tab-draft" tabindex="0">
+      <h2>Preparing the announcement</h2><p>Confirm the migration notes before requesting review.</p>
+    </section>
+    <section role="tabpanel" id="pane-review" aria-labelledby="tab-review" tabindex="0" hidden>
+      <h2>Waiting on two reviewers</h2><p>Accessibility is checked. Documentation is still pending.</p>
+    </section>
+    <section role="tabpanel" id="pane-archive" aria-labelledby="tab-archive" tabindex="0" hidden>
+      <h2>Last release</h2><p>Published after the previous maintenance window.</p>
+    </section>
+  </div>
+</main>
+<script>
+  const list = document.querySelector('[role=tablist]');
+  const tabs = Array.from(list.querySelectorAll('[role=tab]'));
+  const panels = Array.from(document.querySelectorAll('[role=tabpanel]'));
+  function paintSelection(id) {
+    for (const tab of tabs) {
+      const current = tab.dataset.view === id;
+      tab.setAttribute('aria-selected', String(current));
+      tab.tabIndex = current ? 0 : -1;
+    }
+  }
+  function paintPanel(id) {
+    for (const panel of panels) panel.hidden = panel.id !== 'pane-' + id;
+  }
+  function activate(tab, moveFocus) {
+    const id = tab.dataset.view;
+    paintSelection(id);
+    paintPanel(id);
+    if (moveFocus) tab.focus();
+  }
+  for (const tab of tabs) tab.addEventListener('click', () => activate(tab, false));
+  list.addEventListener('keydown', event => {
+    const index = tabs.indexOf(document.activeElement);
+    if (index < 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const keys = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: tabs.length - 1 };
+    if (!Object.hasOwn(keys, event.key)) return;
+    event.preventDefault();
+    activate(tabs[(keys[event.key] + tabs.length) % tabs.length], true);
+  });
+</script>
+</html>

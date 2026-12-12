@@ -42,3 +42,6 @@ Escape 优先交给最上层；关一层就返回本层触发器，宿主关闭�
 **折叠与具名详情：** 两个动作使用两个独立控件；开关详情不得改折叠、草稿和原列表阅读位置；目标晚到且用户已经在该区域自行滚动时，只提示就绪，等再次显式定位。见[源码与双滚动回归](references/split-detail.md)。
 
 **外部验证：** [取消与保存分开](references/sync-handoff.md)，旧回执不能解锁已更改的草稿；[只提交所审差异](references/sync-preview.md)，[撤回默认保留后续编辑](references/sync-undo.md)。
+
+
+**自动激活标签页：** 用同一目标分别验收 DOM 焦点、`aria-selected` 与面板可见性；手动激活允许焦点先行。见[标签页三项验收](references/tab-states.md)。

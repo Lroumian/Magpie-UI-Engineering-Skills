@@ -12,7 +12,7 @@ node scripts/ui-check.cjs --check layered-menu --engine webkit
 node scripts/ui-check.cjs --suite all --engine chromium --engine webkit
 ```
 
-- 默认 `quick` 用 Chromium 检查宿主关闭、菜单返焦和工具栏收纳。范围可选跨技能 `sync-workflow`，或 `motion`、`interaction`、`layout`、`components`、`design-system`、`ui-review`；`all` 跑当前清单的 47 个入口，不扫描执行目录里任意脚本。
+- 默认 `quick` 用 Chromium 检查宿主关闭、菜单返焦和工具栏收纳。范围可选跨技能 `sync-workflow`，或 `motion`、`interaction`、`layout`、`components`、`design-system`、`ui-review`；`all` 跑当前清单的 48 个入口，不扫描执行目录里任意脚本。
 - `--check <id>` 只跑该项；不能与 `--suite` 同时使用。可用 `--list --check <id>` 查脚本和规则，不启动浏览器。
 - 可重复传 `--engine`，每个脚本和引擎单独记结果。缺浏览器、脚本超时和断言失败都会返回 1，参数错误返回 2；没有静默跳过。汇总单位是「脚本 × 引擎」，不是逐条断言。Firefox、性能压测、基准评测和旧的单引擎排序脚本不在统一清单内。
 - 下方命令仍可单独调用历史用例。无浏览器时，可运行 `node --test tests/ui-check.test.cjs` 测入口本身。已在 Linux 验证入口，未在原生 Windows 复跑。
@@ -294,3 +294,8 @@ v0.2.83 的六个独立入口：验证回执交接、同步预览、撤回同步
 
 
 v0.2.84 新增第七项 `sync-workspace`：[单页验收](../skills/magpie-interaction/references/sync-workspace.md)在同一会话里跑连续操作，重点看 320×420 短窗的错误和焦点。新版组合共 14 项通过、0 失败、0 阻断；单页过期写入负例被拦截。仅前端模拟，无真实云端或模型。
+
+
+### 标签页三态（v0.2.91）
+
+`node scripts/ui-check.cjs --check tab-states --engine chromium --engine webkit`。自动激活的正例覆盖 320/960 CSS px 和浅暗两色；每引擎另用三个负例只打坏焦点、选中或面板之一。未验证原生宿主、读屏或手动激活路径。

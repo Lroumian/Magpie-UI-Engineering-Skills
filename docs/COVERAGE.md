@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.90
+# 覆盖状态 / v0.2.91
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -243,3 +243,6 @@ v0.2.89 观察上游 main [720ef5a](https://github.com/yetone/magpie/commit/720e
 
 
 v0.2.90 观察上游 main [ba7358c](https://github.com/yetone/magpie/commit/ba7358c3853514afc6f649ca913066d39b6d7696)，fork main 仍是 `7a22122`；相对上轮的一个提交未包含 GUI 路径。[本地 7B 单对诊断](../benchmarks/NEXUS-LOCAL-CONTEXT.md) 实测焦点与选中项分离的失败。下一轮将两者拆成可单独复核的规范验收点，不据单对推断总体收益。
+
+
+v0.2.91 核对上游 [47b14cc](https://github.com/yetone/magpie/commit/47b14ccb35d2bc91afae4532be212b2216d706ae) 的导入来源与纵向子导航代码，fork main 仍在 `7a22122`。[三态验收](../skills/magpie-interaction/references/tab-states.md) 将实际 7B 坏例转成自动激活的独立检查，留出手动激活、读屏、原生宿主验证边界。下一轮优先验证延迟加载下的手动激活与返回焦点，或在零付费条件满足时复测新规则。
