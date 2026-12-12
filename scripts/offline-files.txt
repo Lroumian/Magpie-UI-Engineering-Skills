@@ -205,5 +205,6 @@ tests/context_test.py
 tests/install_test.py
 tests/magpie_bridge.py
 tests/offline_pack_test.py
+tests/opencode_upgrade_discovery.py
 tests/skill_trace_test.py
 tests/ui-check.test.cjs

@@ -66,7 +66,7 @@ magpie library project apply "examples/magpie-project-codex.json" "D:\Work\MyApp
 
 第一条把本地文件导入 Library，第二条按模板在项目内启用。只有 JSON、没有先导入技能文件时不能安装。更多宿主和路径说明见 [安装与验证](INSTALL.md)。
 
-升级备份放在项目的加载目录之外。已用 [Codex 实际发现回归](INSTALL.md#实测升级备份不重复加载) 确认它不会出现为第二份同名技能；其他宿主暂不外推。
+升级备份放在项目的加载目录之外。已用 [Codex 和 OpenCode 实际发现回归](INSTALL.md#实测升级备份不重复加载) 确认各自的默认项目目录不会把备份列为第二份同名技能；其他宿主和自定义扫描目录不外推。
 
 ## 重建和验收
 

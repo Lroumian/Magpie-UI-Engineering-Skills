@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.73
+# 覆盖状态 / v0.2.74
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -180,3 +180,8 @@ v0.2.62 上游前进四个提交至 [81e3f13](https://github.com/yetone/magpie/c
 ### v0.2.73：备份的实际宿主发现
 
 在隔离 Linux 配置用 Codex CLI 0.172.0-alpha.2 和 [v0.2.68](https://github.com/Lroumian/Magpie-UI-Engineering-Skills/commit/9d2c57d7c11483c65b91f53cce6b7d71a678ff2a) 旧包验证实际升级：前后都只列目标项目的七个活动路径，邻近项目无同套技能；暂时移走本次升级的活动项仅剩六项，证明同名备份未被发现。把备份的副本放到活动目录后重新可见。下一轮复核 OpenCode 项目目录的相同场景；不把 Codex 观测外推给其他宿主，不调用模型。
+
+
+### v0.2.74：OpenCode 升级后的目录发现
+
+来源边界：按 [OpenCode 官方技能目录](https://opencode.ai/docs/skills/)配置活动路径，以真实 OpenCode 1.19.6 的 `debug skill` 输出为验收依据。用 [v0.2.68 旧包的技能目录](https://github.com/Lroumian/Magpie-UI-Engineering-Skills/tree/9d2c57d7c11483c65b91f53cce6b7d71a678ff2a/skills)升级一项，实测目标项目包内条目 7 → 7 → 6 → 7，隔壁项目始终 0；没有模型调用。此轮记录源仓 `80728fa`、fork `7a22122`，未从本测试推导任何 Magpie 源码行为。下一轮优先确认 Claude Code 项目目录的同类行为；Windows 原生和模型 A/B 不在本轮测试范围。

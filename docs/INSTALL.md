@@ -113,6 +113,13 @@ python tests/codex_upgrade_discovery.py --codex codex
 
 v0.2.73 在 Linux 隔离用户配置中用 Codex CLI 0.172.0-alpha.2 的 `skills/list` 检查升级前后：目标项目精确列出 7 个活动路径，隔壁项目 0 个。临时移开已升级技能会少 1 个，把旧版副本放回正常位置又会被发现。对照能区分「备份没有被扫描」和「同名条目可能被合并」。默认围绕临时测试包运行；也可用 `--baseline` 指向更旧解压包并通过 `--skill` 选一个有内容差异的技能。它不占用用户项目、不会执行旧包脚本、不调用模型，仅验证 Codex 发现。
 
+```sh
+python tests/opencode_upgrade_discovery.py --opencode opencode
+```
+
+v0.2.74 用 OpenCode 1.19.6 的 `debug skill` 复跑相同场景。正常升级后，七个活动路径仍在 `.opencode/skills`；保存在同级备份目录的旧版不会加入列表，即使当前版被移开也不会自动接替。对照组把备份副本放回活动路径才恢复七项，相邻项目始终没有本套技能。参数同样支持 `--baseline` 和 `--skill`。文档中的[项目技能路径](https://opencode.ai/docs/skills/)是入口；实测范围仅为这个版本的 Linux 本地发现，不代表 Agent 已调用、Windows 实测或 Claude Code/Magpie 的升级行为。
+
+
 ### v0.2 验证边界
 
 - Codex CLI 0.172.0-alpha.2：用干净项目和临时配置，通过 App Server 的 `skills/list` 确认 7 个技能均被发现，未调用模型。
