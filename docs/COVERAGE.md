@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.85
+# 覆盖状态 / v0.2.86
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -228,3 +228,6 @@ v0.2.62 上游前进四个提交至 [81e3f13](https://github.com/yetone/magpie/c
 
 
 v0.2.85 查到上游 main [1e13ff1](https://github.com/yetone/magpie/commit/1e13ff131eee3ca1e1f9a14ec763314dca9e4a57)，fork main 仍是 `7a22122`。继续用已核对的 `ededd3b` 策略图更新入口，不外推到新提交。[Nexus 真实项目试点](../benchmarks/NEXUS-FLOW-AB.md) 已冻结条件并复现基线；下一步验证等预算模型环境和评分矩阵，再生成 A/B 样本。
+
+
+v0.2.86 核对上游 main [4058f1c](https://github.com/yetone/magpie/commit/4058f1c1d3bdb6a0d23ad810cc5f639736e16a49)，fork main 仍是 `7a22122`；对上轮多出的四个提交只看了文件清单，不加入行为结论。[真实项目评分器](../benchmarks/NEXUS-FLOW-AB.md) 在 Chromium / WebKit 用原版、校准版和断开面板命名的坏例核对键盘与语义。仍缺实际动效评分和六份模型样本。
