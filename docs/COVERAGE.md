@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.82
+# 覆盖状态 / v0.2.83
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -217,3 +217,7 @@ v0.2.62 上游前进四个提交至 [81e3f13](https://github.com/yetone/magpie/c
 ### v0.2.82：整组动效回归与字体预检
 
 以 [前一版 `7c5bf4e`](https://github.com/Lroumian/Magpie-UI-Engineering-Skills/commit/7c5bf4e7065f9f56cbdb214d705d6aaf3ef66b07) 为回归基线，[统一入口](BROWSER-TESTS.md#v0282-动效整组复跑)补齐字体渲染阻断诊断。上游 main 观测 `3dd0425`，fork `7a22122`，动效矩阵 16 个入口与引擎组合全部通过；本轮是测试工程，不新增上游实现结论。未运行原生宿主、真实读屏或模型。下一轮扩大到最近新增的同步交互组与布局联用检查。
+
+### v0.2.83：同步、布局和动效组合回归
+
+[组合入口](BROWSER-TESTS.md#同步流程组合验收)以六个已有夹具跨三个 Skills 复用，避免只测同步状态、漏掉窄屏操作区或焦点。来源依据保留在[验证交接](../skills/magpie-interaction/references/sync-handoff.md)、[预览](../skills/magpie-interaction/references/sync-preview.md)和[撤回](../skills/magpie-interaction/references/sync-undo.md)。观测上游 main `3c3b345`，fork `7a22122`；不新增上游实现结论。下一轮优先验证将这些规则同时放入一个独立页面时，窄屏连续交互是否仍保持焦点和编辑范围。

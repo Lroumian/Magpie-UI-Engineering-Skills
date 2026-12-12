@@ -12,7 +12,8 @@ const GROUPS = {
   'design-system': ['client-alias','client-identity','quota-reasons','series-gaps','series-forecast','series-inspect'],
   'ui-review': ['ops-composition'],
 };
-const SUITES=['quick','all',...Object.keys(GROUPS)];
+const SUITES=['quick','all','sync-workflow',...Object.keys(GROUPS)];
+const SYNC_WORKFLOW=new Set(['sync-handoff','sync-preview','sync-undo','protected-form','action-bar-budget','status-retarget']);
 const QUICK=new Set(['host-layer-lifecycle','layered-menu','priority-toolbar']);
 // Most cases have a same-named reference. These cover shared and cross-skill rules.
 const RULE_OVERRIDES={
@@ -59,7 +60,9 @@ function parse(args) {
 
 function select(suite) {
   if(!SUITES.includes(suite))throw Error('Unknown suite: '+suite);
-  return CHECKS.filter(check=>suite==='all'||suite===check.group||(suite==='quick'&&QUICK.has(check.id)));
+  if(suite==='quick')return CHECKS.filter(check=>QUICK.has(check.id));
+  if(suite==='sync-workflow')return CHECKS.filter(check=>SYNC_WORKFLOW.has(check.id));
+  return CHECKS.filter(check=>suite==='all'||suite===check.group);
 }
 
 function run(opts,{invoke=spawnSync,write=console.log}={}) {
