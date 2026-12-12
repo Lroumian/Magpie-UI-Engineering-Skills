@@ -251,3 +251,5 @@ v0.2.91 核对上游 [47b14cc](https://github.com/yetone/magpie/commit/47b14ccb3
 v0.2.92 观测 [上游 main `13b5dac`](https://github.com/yetone/magpie/commit/13b5dac2bc40ea8933cd04711247de796ffd7bc4) 与 fork `7a22122`；重新核对固定 `47b14cc` 的子导航路径，不从新提交推断异步状态。[慢面板验收](../skills/magpie-interaction/references/manual-tab-load.md)覆盖旧回执、重试、取消与焦点修复；真实网络和辅助技术不在本轮。下一轮做多条交互规则联用的回归审查，再推进第二个独立应用验证。
 
 v0.2.93 观测 [上游 main `3435edf`](https://github.com/yetone/magpie/commit/3435edf0c2806828b80ed401fcbe618be27c3295)，fork 仍在 `7a22122`。本轮是[慢面板与草稿联用](../skills/magpie-interaction/references/manual-tab-load.md#与编辑联用)的独立扩展，仍以已核对的子导航和编辑证据为边界，不推断新提交的 GUI 实现。未验证 IME、持久化及读屏；下一轮优先选择并锁定第二个可转移的完整应用场景。
+
+v0.2.94 观测 [上游 main `d08c390`](https://github.com/yetone/magpie/commit/d08c390986e9f724f791f790b8102838af7be4c9)，fork 仍在 `7a22122`。锁定[第二个应用 TodoMVC](../benchmarks/TODOMVC-TRANSFER.md)，双引擎在未经修改的同版产物测首轮基线。不从此推断 Magpie 新提交行为，也不把应用基线计为模型结果；下轮验证原创隔离校准与对应坏例。
