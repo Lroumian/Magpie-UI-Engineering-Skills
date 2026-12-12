@@ -17,9 +17,10 @@
   .status-window{overflow:clip;background:var(--well)}
   .status-window p{padding:.7rem 1rem;color:var(--ink);overflow-wrap:anywhere}
   label{display:grid;gap:.3rem;font-weight:600}
-  input,button{font:inherit;padding:.45rem .65rem;min-block-size:2.5rem;border:1px solid var(--line);border-radius:.55rem;background:var(--card);color:var(--ink);max-inline-size:100%}
+  input,button,select{font:inherit;padding:.45rem .65rem;min-block-size:2.5rem;border:1px solid var(--line);border-radius:.55rem;background:var(--card);color:var(--ink);max-inline-size:100%}
   button{cursor:pointer} :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  footer{display:flex;flex-wrap:wrap;gap:.5rem}
+  footer{display:flex;flex-wrap:wrap;gap:.5rem;align-items:end}
+  footer label{font-size:.78rem}
 </style>
 <main>
   <p class="eyebrow">Studio console / Backup</p>
@@ -32,6 +33,7 @@
     <footer aria-label="Simulated provider replies">
       <button id="warning">Simulate warning</button>
       <button id="verified">Simulate verification</button>
+      <label>Reply language<select id="locale"><option value="en">English</option><option value="de">Deutsch</option></select></label>
     </footer>
   </article>
 </main>
@@ -39,14 +41,25 @@
 'use strict';
 const shell=document.getElementById('shell'),status=document.getElementById('status');
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
-let track=null;
+const messages={
+  en:{ready:'Ready.',warning:'The backup destination changed while this note was open. No settings were saved. Review the destination before applying changes to devices that share this workspace.',verified:'Verified. Not saved.'},
+  de:{ready:'Bereit.',warning:'Das Sicherungsziel wurde geändert, während diese Notiz geöffnet war. Keine Einstellungen wurden gespeichert. Prüfen Sie das Ziel, bevor Sie Änderungen auf anderen Geräten anwenden.',verified:'Geprüft. Nicht gespeichert.'}
+};
+let kind='ready', locale='en', track=null;
+function remaining(){
+  const time=track?.animation.currentTime;
+  return track ? track.duration-Math.max(0,typeof time==='number'?time:0) : 0;
+}
+function snapshotLimit(){
+  const style=getComputedStyle(status);
+  return 6*parseFloat(style.lineHeight)+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom);
+}
 const observer=typeof ResizeObserver==='function' ? new ResizeObserver(()=>{
   if(!track)return;
   const newTarget=status.getBoundingClientRect().height;
   if(Math.abs(newTarget-track.target)<1)return;
   const shown=shell.getBoundingClientRect().height;
-  const elapsed=typeof track.animation.currentTime==='number' ? track.animation.currentTime : 0;
-  play(shown,newTarget,track.duration-Math.max(0,elapsed));
+  play(shown,newTarget,remaining());
 }) : null;
 function settle(){
   const previous=track;
@@ -57,22 +70,29 @@ function settle(){
 function play(shown,target,duration){
   settle();
   if(reduce.matches||!observer||typeof shell.animate!=='function'||duration<=1||Math.abs(target-shown)<1)return;
+  if(Math.max(shown,target)>snapshotLimit()+1)return;
   const animation=shell.animate([{height:shown+'px'},{height:target+'px'}],
     {duration,easing:'cubic-bezier(.2,.75,.25,1)'});
   track={animation,target,duration};
   animation.onfinish=()=>{if(track?.animation===animation)settle()};
   observer.observe(status); // Intrinsic content only, not the height animated by WAAPI.
 }
-function setStatus(text){
-  if(status.textContent===text)return;
+function showStatus(nextKind, nextLocale=locale){
+  const languageOnly=nextKind===kind;
+  const text=messages[nextLocale][nextKind];
+  if(languageOnly&&locale===nextLocale)return;
+  const duration=languageOnly?remaining():230;
   const visibleHeight=shell.getBoundingClientRect().height;
   settle();
+  kind=nextKind;
+  locale=nextLocale;
+  status.lang=locale;
   status.textContent=text;
-  play(visibleHeight,status.getBoundingClientRect().height,230);
+  play(visibleHeight,status.getBoundingClientRect().height,duration);
 }
 reduce.addEventListener('change',()=>{if(reduce.matches)settle()});
-document.getElementById('warning').onclick=()=>setStatus(
-  'The backup destination changed while this note was open. No settings were saved. Review the destination before applying changes to devices that share this workspace.');
-document.getElementById('verified').onclick=()=>setStatus('Verified. Not saved.');
+document.getElementById('warning').onclick=()=>showStatus('warning');
+document.getElementById('verified').onclick=()=>showStatus('verified');
+document.getElementById('locale').onchange=e=>showStatus(kind,e.target.value);
 </script>
 </html>

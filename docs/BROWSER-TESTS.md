@@ -274,3 +274,7 @@ v0.2.69 同一入口追加部分失败：同批出现成功、保留与本地写
 ### 动画中途改宽度
 
 `node scripts/ui-check.cjs --check status-resize --engine chromium --engine webkit`：900 → 320 → 480 CSS px；真实换行配合固定动画采样点，核对首尾帧、剩余播放时长、选区与无观察器回退。
+
+### 译文与字号变动
+
+`node scripts/ui-check.cjs --check status-locale --engine chromium --engine webkit`：420 CSS px 英德切换与 CSS 大字模拟，检查高度、播放预算、语言标签和焦点。未模拟网络字体请求。

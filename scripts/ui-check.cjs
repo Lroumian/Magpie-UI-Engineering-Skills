@@ -5,7 +5,7 @@ const { join, resolve } = require('node:path');
 const ROOT = resolve(__dirname,'..');
 const ENGINES = ['chromium','webkit'];
 const GROUPS = {
-  motion: ['matrix','host-layer-lifecycle','policy-cues','reveal-handoff','reveal-retarget','status-retarget','status-resize'],
+  motion: ['matrix','host-layer-lifecycle','policy-cues','reveal-handoff','reveal-retarget','status-retarget','status-resize','status-locale'],
   interaction: ['copy-recovery','intentional-reveal','layered-menu','live-hover','parallel-cancel','parallel-checks','refresh-in-place','split-detail','sync-handoff','sync-preview','sync-undo','update-stages'],
   layout: ['action-bar-budget','nested-scroll','parallel-panes','policy-preview','priority-toolbar','protected-form','resizable-workspace','toolbar-localization'],
   components: ['advanced-disclosure','capability-setting','draft-probe','external-approval','refresh-anchor','save-verify','scoped-search','source-choice','timed-pause','tooltip','touch-help'],
@@ -18,6 +18,7 @@ const QUICK=new Set(['host-layer-lifecycle','layered-menu','priority-toolbar']);
 const RULE_OVERRIDES={
   matrix:'motion/SKILL.md',
   'status-resize':'motion/references/status-retarget.md',
+  'status-locale':'motion/references/status-retarget.md',
   'parallel-cancel':'interaction/references/parallel-checks.md',
   'action-bar-budget':'layout/references/protected-form.md',
   'toolbar-localization':'layout/references/priority-toolbar.md',

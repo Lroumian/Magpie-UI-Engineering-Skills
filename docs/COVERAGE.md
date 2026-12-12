@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.80
+# 覆盖状态 / v0.2.81
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -209,3 +209,7 @@ v0.2.62 上游前进四个提交至 [81e3f13](https://github.com/yetone/magpie/c
 ### v0.2.80：状态换行后的高度目标更新
 
 [主弹层尺寸变化时修正关键帧](https://github.com/yetone/magpie/blob/7a221222aba91424976620debf5dfd2fc5acce59/internal/gui/assets/app.js#L9349-L9363)为机制对照。[原创状态区](../skills/magpie-motion/references/status-retarget.md#运行中改变宽度)用内层自然高度更新目标，只花剩余播放时长。上游 main 观测 `37adb8c`，fork `7a22122`；事实绑定所引快照。下一轮验证字体或语言切换导致的延迟换行，以及状态区何时应放弃高度动画。
+
+### v0.2.81：译文与大字反馈
+
+依据是[五种语言的窄版上游测试 @ 37adb8c](https://github.com/yetone/magpie/blob/37adb8cf4b7a5ff6e0e18cd0d6f5edc670fecdf9/internal/gui/tests/provider-advanced-fold.test.cjs#L54-L96)；[原创状态区](../skills/magpie-motion/references/status-retarget.md#翻译与字号变化)在同状态译文变化时接续，超出预算直接到位。上游 main 观测为 `272f7d9`，fork 为 `7a22122`。下一轮优先验证整组动效回归，区分失效用例和环境阻断。

@@ -28,3 +28,12 @@
 原创示例只在有动画时观察**内层文字**的自然高度，不观察被动画撑高缩矮的外壳。宽度变化让自然高度变动时，从已绘制高度接上新目标，只用上一段的剩余播放时长；缩放本身不更新 live region，也不移动焦点。无可用观察器时直接展示新高度。剩余时长是动画时间轴的预算，不是设备刷新或墙钟保证；剩余不足时直接结算。
 
 `node scripts/ui-check.cjs --check status-resize --engine chromium --engine webkit`：使用真实浏览器调整 900 → 320 → 480 CSS px，定点暂停在 85ms、再播放 50ms，核对接续预算 230 → 145 → 95ms。首帧和结束时的高度偏差均不得超过 1 CSS px；选区保留，结束后没有额外轨道。负例把 resize 改成每次重启完整时长，应该被预算断言拦截。
+
+
+## 翻译与字号变化
+
+[上游五种语言、420 px 的高级区回归 @ 37adb8c:54–96](https://github.com/yetone/magpie/blob/37adb8cf4b7a5ff6e0e18cd0d6f5edc670fecdf9/internal/gui/tests/provider-advanced-fold.test.cjs#L54-L96) 核对各语言下高级区的开合状态与窄屏布局。它不是这里的文案过渡逻辑。
+
+示例把「不同状态」与「同状态的译文变化」分开；译文先更新并标记语言，同一状态只沿用剩余播放时间。超过示例六行高度预算时，状态区不再追逐尺寸，直接展开；阈值是本例取舍，不是通用标准或上游参数。真实字体异步下载、操作系统字号、真实读屏及持续高频更新仍未验证。
+
+`node scripts/ui-check.cjs --check status-locale --engine chromium --engine webkit`：420 CSS px，动画中从英文切德文并对照首帧与剩余 145ms，再用 CSS 将状态字号放大至 34px，核对超限时不启动新轨道、文案不裁切、焦点和选区不变。
