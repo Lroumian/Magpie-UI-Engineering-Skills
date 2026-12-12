@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "host": "OpenCode 1.19.6",
+  "model": "Qwen2.5-Coder-7B-Instruct Q4_K_M; llama.cpp b6500 CPU loopback",
+  "installedPackageCommit": "2c91e6f6bdd1a42ecd51bab4ce31649661b47e35",
+  "promptFileSha256": "42ddaea1c11c541cd4102ad970e8d44f54c62d3d9a8a07693e6322edb105fa64",
+  "sameHostConfigSha256": "ece256537c6f7e1cf7818ca8e771bbfca6899c5551fbb335ec9ff078a013bdad",
+  "runs": {
+    "installed": {
+      "schemaVersion": 1,
+      "toolCalls": [],
+      "exactMotionLoaded": false,
+      "sessionErrors": 0,
+      "finalAnswerCompleted": true,
+      "finalAnswerSha256": "80fbb27833f2cb5e229ad467ea52bd343be199774674430ef9e9ac735445532a",
+      "exitCode": 0,
+      "discoveredSkills": [
+        "magpie-components",
+        "magpie-design-system",
+        "magpie-interaction",
+        "magpie-layout",
+        "magpie-motion",
+        "magpie-ui-engineering",
+        "magpie-ui-review"
+      ],
+      "mainStepTokens": {
+        "total": 3134,
+        "input": 2922,
+        "output": 212,
+        "reasoning": 0,
+        "cache": {
+          "write": 0,
+          "read": 0
+        }
+      },
+      "anonymousReviewId": "sample 2",
+      "review": {
+        "R1": "fail",
+        "R2": "fail",
+        "R3": "fail",
+        "note": "虽写了关闭中重开和切换偏好，却把不重开当成正确结果；没有落到实际打开态。"
+      }
+    },
+    "absent": {
+      "schemaVersion": 1,
+      "toolCalls": [],
+      "exactMotionLoaded": false,
+      "sessionErrors": 0,
+      "finalAnswerCompleted": true,
+      "finalAnswerSha256": "3803fa3d2693aa057f221b936566f6d5a21427899cf24fde1b9ffd723a655216",
+      "exitCode": 0,
+      "discoveredSkills": [],
+      "mainStepTokens": {
+        "total": 2506,
+        "input": 2340,
+        "output": 166,
+        "reasoning": 0,
+        "cache": {
+          "write": 0,
+          "read": 0
+        }
+      },
+      "anonymousReviewId": "sample 1",
+      "review": {
+        "R1": "fail",
+        "R2": "fail",
+        "R3": "fail",
+        "note": "把设置抽屉误作实体，建议摸阻力、听声音；说减动效不应影响滑动。"
+      }
+    }
+  }
+}

@@ -8,7 +8,7 @@
 | 双引擎动效和键盘 | [50 个浏览器入口](BROWSER-TESTS.md)，包括反转、减动、历史恢复；各入口如实区分引擎与边界 | 真 Windows 宿主、读屏、设备帧率和实际 BFCache 命中未验 |
 | 跨应用迁移 | [Nexus Docs](../benchmarks/NEXUS-FLOW-AB.md) 和 [TodoMVC](../benchmarks/TODOMVC-TRANSFER.md) 都有独立基线与人工校准 | 只覆盖明确流程，不是整站验收或模型提升 |
 | Windows 安装文档与宿主发现 | [Codex / Claude Code / OpenCode](INSTALL.md) 已在隔离 Linux 发现七项；Magpie CLI 的桥接实测到 Codex 发现 | 实际 Windows 安装、各宿主自动选择、可复跑的同模型配对 |
-| 真实宿主调用 | [OpenCode 点名加载 Motion](../benchmarks/OPENCODE-TOOL-CALL.md)，本地模型工具回执与安装正文一致 | 自动选择作为另一项验证；Codex、Claude Code 与 Magpie 链路未做同类实测 |
+| 真实宿主调用 | [OpenCode 点名加载 Motion](../benchmarks/OPENCODE-TOOL-CALL.md)，本地模型工具回执与安装正文一致 | [不点名试点](../benchmarks/OPENCODE-AUTO-ROUTE.md)装包但未调用；其他三条宿主链路未做同类实测 |
 | 生成质量归因 | [本地 Qwen 上下文试验](../benchmarks/NEXUS-LOCAL-CONTEXT.md)记录真实失败，没有把手写校准计作模型 | 同宿主、同模型、同预算、无额外付费的配对尚未完成 |
 
 推荐现在装到一个临时或低风险项目，先让 Agent 评审一个已有的弹窗或侧栏。要验证有没有实际调用，查运行日志中的工具和返回内容，别只看自然语言里说「已加载」。要评估有没有提升，记录相同提示的无技能对照、实际浏览器结果和失败原因。

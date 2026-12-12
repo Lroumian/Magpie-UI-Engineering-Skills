@@ -5,6 +5,7 @@ README.md
 benchmarks/DISCLOSURE-PERF.md
 benchmarks/NEXUS-FLOW-AB.md
 benchmarks/NEXUS-LOCAL-CONTEXT.md
+benchmarks/OPENCODE-AUTO-ROUTE.md
 benchmarks/OPENCODE-TOOL-CALL.md
 benchmarks/PROTOCOL.md
 benchmarks/REVIEW.md
@@ -18,12 +19,14 @@ benchmarks/nexus-flow-check.cjs
 benchmarks/nexus-local-ab.py
 benchmarks/nexus-motion.cjs
 benchmarks/nexus-motion.test.cjs
+benchmarks/opencode-route-audit.cjs
 benchmarks/opencode-skill-receipt.cjs
 benchmarks/replay.py
 benchmarks/results/disclosure-light-linux-chromium140.json
 benchmarks/results/disclosure-linux-chromium140.json
 benchmarks/results/nexus-local-qwen15b-linux.json
 benchmarks/results/nexus-local-qwen7b-linux.json
+benchmarks/results/opencode-auto-route-pair.json
 benchmarks/results/opencode-motion-load.json
 benchmarks/results/todomvc-baseline-chromium.json
 benchmarks/results/todomvc-baseline-webkit.json
@@ -32,11 +35,13 @@ benchmarks/review.py
 benchmarks/smoke.py
 benchmarks/tasks/archive.md
 benchmarks/tasks/nexus-flow-tabs.md
+benchmarks/tasks/opencode-drawer-route.txt
 benchmarks/tasks/overlay.md
 benchmarks/tasks/queue.md
 benchmarks/tasks/todomvc-edit.md
 benchmarks/test-capture.cjs
 benchmarks/test-disclosure-perf.cjs
+benchmarks/test-opencode-route-audit.cjs
 benchmarks/test-opencode-skill-receipt.cjs
 benchmarks/test_replay.py
 benchmarks/test_review.py
