@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.79
+# 覆盖状态 / v0.2.80
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -205,3 +205,7 @@ v0.2.62 上游前进四个提交至 [81e3f13](https://github.com/yetone/magpie/c
 ### v0.2.79：异步状态改变时保留焦点与几何连续性
 
 上游 [同步预览重绘及重新聚焦](https://github.com/yetone/magpie/blob/2c08911a526c15aa143b95e63954e2a09900c4d8/internal/gui/assets/syncfiles.js#L673-L697)为交互对照。上游 main 本轮仍为 `2c08911`，fork `7a22122`。[原创策略](../skills/magpie-motion/references/status-retarget.md)不重建编辑节点、文案先于动画稳定、减少动效时立即收敛。下一轮检查动画运行中容器变窄导致的重换行，及旧目标是否在结束时产生跳变。
+
+### v0.2.80：状态换行后的高度目标更新
+
+[主弹层尺寸变化时修正关键帧](https://github.com/yetone/magpie/blob/7a221222aba91424976620debf5dfd2fc5acce59/internal/gui/assets/app.js#L9349-L9363)为机制对照。[原创状态区](../skills/magpie-motion/references/status-retarget.md#运行中改变宽度)用内层自然高度更新目标，只花剩余播放时长。上游 main 观测 `37adb8c`，fork `7a22122`；事实绑定所引快照。下一轮验证字体或语言切换导致的延迟换行，以及状态区何时应放弃高度动画。

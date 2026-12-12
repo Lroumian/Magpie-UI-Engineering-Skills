@@ -270,3 +270,7 @@ v0.2.69 同一入口追加部分失败：同批出现成功、保留与本地写
 ### 异步状态换行与高度反转
 
 `node scripts/ui-check.cjs --check status-retarget --engine chromium --engine webkit`：320/900 CSS px 量首帧、核对单轨道、选区、焦点和运行中减动效。验收需安装可用字体；不等于真实性能压测。
+
+### 动画中途改宽度
+
+`node scripts/ui-check.cjs --check status-resize --engine chromium --engine webkit`：900 → 320 → 480 CSS px；真实换行配合固定动画采样点，核对首尾帧、剩余播放时长、选区与无观察器回退。

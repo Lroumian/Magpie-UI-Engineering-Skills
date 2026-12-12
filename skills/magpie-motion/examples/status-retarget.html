@@ -40,22 +40,35 @@
 const shell=document.getElementById('shell'),status=document.getElementById('status');
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
 let track=null;
+const observer=typeof ResizeObserver==='function' ? new ResizeObserver(()=>{
+  if(!track)return;
+  const newTarget=status.getBoundingClientRect().height;
+  if(Math.abs(newTarget-track.target)<1)return;
+  const shown=shell.getBoundingClientRect().height;
+  const elapsed=typeof track.animation.currentTime==='number' ? track.animation.currentTime : 0;
+  play(shown,newTarget,track.duration-Math.max(0,elapsed));
+}) : null;
 function settle(){
   const previous=track;
   track=null;
-  if(previous)previous.cancel();
+  if(observer)observer.disconnect();
+  if(previous)previous.animation.cancel();
+}
+function play(shown,target,duration){
+  settle();
+  if(reduce.matches||!observer||typeof shell.animate!=='function'||duration<=1||Math.abs(target-shown)<1)return;
+  const animation=shell.animate([{height:shown+'px'},{height:target+'px'}],
+    {duration,easing:'cubic-bezier(.2,.75,.25,1)'});
+  track={animation,target,duration};
+  animation.onfinish=()=>{if(track?.animation===animation)settle()};
+  observer.observe(status); // Intrinsic content only, not the height animated by WAAPI.
 }
 function setStatus(text){
   if(status.textContent===text)return;
   const visibleHeight=shell.getBoundingClientRect().height;
   settle();
   status.textContent=text;
-  const targetHeight=shell.getBoundingClientRect().height;
-  if(reduce.matches||typeof shell.animate!=='function'||Math.abs(targetHeight-visibleHeight)<1)return;
-  const next=shell.animate([{height:visibleHeight+'px'},{height:targetHeight+'px'}],
-    {duration:230,easing:'cubic-bezier(.2,.75,.25,1)'});
-  track=next;
-  next.onfinish=()=>{if(track===next)settle()};
+  play(visibleHeight,status.getBoundingClientRect().height,230);
 }
 reduce.addEventListener('change',()=>{if(reduce.matches)settle()});
 document.getElementById('warning').onclick=()=>setStatus(

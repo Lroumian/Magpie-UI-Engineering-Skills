@@ -195,6 +195,7 @@ skills/magpie-motion/tests/reveal-handoff.cjs
 skills/magpie-motion/tests/reveal-retarget.cjs
 skills/magpie-motion/tests/scroll-handoff.cjs
 skills/magpie-motion/tests/state-model.cjs
+skills/magpie-motion/tests/status-resize.cjs
 skills/magpie-motion/tests/status-retarget.cjs
 skills/magpie-ui-engineering/SKILL.md
 skills/magpie-ui-engineering/references/dispatch.md
