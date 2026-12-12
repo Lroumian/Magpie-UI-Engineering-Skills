@@ -38,6 +38,7 @@ Start-Process (Resolve-Path 'skills/magpie-layout/examples/policy-preview.html')
 | [路由台账](../skills/magpie-interaction/examples/split-detail.html) | 分别操作「Dispatch notes」和「Edit North Relay」，确认关窗还焦且草稿不丢；点「Locate backup policy」后立刻在字段区手动滚动，等结果出现时不会跳转。 |
 | [备份目标验证](../skills/magpie-interaction/examples/sync-handoff.html) | 键盘验证、取消并重试；确认结果不会自动改已保存目标，关闭后晚到结果也不会影响新编辑。 |
 | [同步差异预览](../skills/magpie-interaction/examples/sync-preview.html) | 查看写入方向；把模拟状态切到新版后再提交，应拒绝旧计划。刷新后仍要手动确认。 |
+| [撤回本机同步](../skills/magpie-interaction/examples/sync-undo.html) | 先恢复未编辑项；再选一项有编辑的内容并模拟另一笔改动，确认必须重审。 |
 | [发布台](../skills/magpie-interaction/examples/update-stages.html) | 检测新版、下载、模拟验证失败后重试，再手动模拟重启；可勾选模拟任务忙，试等待、取消和重新安排。 |
 | [并行连接检查](../skills/magpie-interaction/examples/parallel-checks.html) | 运行模拟检查；可取消再开，或单独重试失败项。 |
 | [显式定位](../skills/magpie-interaction/examples/intentional-reveal.html) | 模拟后台标记时列表不动，再按 Locate current item，只有列表滚到高亮行。可勾 Smooth locate，再用滚轮或 PageUp 中途接管。 |

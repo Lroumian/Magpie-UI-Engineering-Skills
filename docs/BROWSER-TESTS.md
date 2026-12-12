@@ -262,3 +262,7 @@ v0.2.69 同一入口追加部分失败：同批出现成功、保留与本地写
 ### 同步差异预览
 
 `node scripts/ui-check.cjs --check sync-preview --engine chromium --engine webkit`：320/900 CSS px 分别检查双向差异、过期拦截、键盘还焦、拒绝后重试与无差异。只模拟确定未写入的错误；不验证真实同步。
+
+### 撤回同步保留后续编辑
+
+`node scripts/ui-check.cjs --check sync-undo --engine chromium --engine webkit`：320/900 CSS px 检查默认安全子集、旧确认失效、重新勾选、内存快照和键盘还焦。模拟数据，不写真实文件或远端。
