@@ -51,7 +51,7 @@ def run(executable, baseline, skill, host="codex", catalog=discover_codex):
             marker.write_bytes(marker.read_bytes() + b"\nOlder test fixture.\n")
         require(versioned_names(baseline) == names, "Baseline must contain the same set of package skills.")
         installer = ROOT / "scripts/install.py"
-        host_root = project / (".agents" if host == "codex" else ".opencode")
+        host_root = project / {"codex": ".agents", "opencode": ".opencode", "claude": ".claude"}[host]
 
         def invoke(script, *args):
             r = subprocess.run([sys.executable, str(script), host, "--project", str(project), *map(str, args)],

@@ -117,8 +117,13 @@ v0.2.73 在 Linux 隔离用户配置中用 Codex CLI 0.172.0-alpha.2 的 `skills
 python tests/opencode_upgrade_discovery.py --opencode opencode
 ```
 
-v0.2.74 用 OpenCode 1.19.6 的 `debug skill` 复跑相同场景。正常升级后，七个活动路径仍在 `.opencode/skills`；保存在同级备份目录的旧版不会加入列表，即使当前版被移开也不会自动接替。对照组把备份副本放回活动路径才恢复七项，相邻项目始终没有本套技能。参数同样支持 `--baseline` 和 `--skill`。文档中的[项目技能路径](https://opencode.ai/docs/skills/)是入口；实测范围仅为这个版本的 Linux 本地发现，不代表 Agent 已调用、Windows 实测或 Claude Code/Magpie 的升级行为。
+v0.2.74 用 OpenCode 1.19.6 的 `debug skill` 复跑相同场景。正常升级后，七个活动路径仍在 `.opencode/skills`；保存在同级备份目录的旧版不会加入列表，即使当前版被移开也不会自动接替。对照组把备份副本放回活动路径才恢复七项，相邻项目始终没有本套技能。参数同样支持 `--baseline` 和 `--skill`。文档中的[项目技能路径](https://opencode.ai/docs/skills/)是入口；实测范围仅为这个版本的 Linux 本地发现，不代表 Agent 已调用、Windows 实测或其他宿主的升级行为。
 
+```sh
+python tests/claude_upgrade_discovery.py --claude claude
+```
+
+v0.2.75 用 Claude Code 2.1.337 的本地初始化输出检查 [`.claude/skills` 项目技能](https://code.claude.com/docs/en/skills)。升级后仍显示七个项目条目；临时移走活动版后只剩六个，复制备份到活动路径才恢复七个。相邻项目始终没有本套技能。该诊断检查命令名称和项目来源，不检查绝对路径，不发送提示词或登录，测试的是项目目录安装，不是插件市场升级。
 
 ### v0.2 验证边界
 
