@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>加载提示时序试验</title>
+<style>
+  :root { color-scheme: light dark; font: 1rem/1.55 system-ui, sans-serif; }
+  body { margin: 0; padding: 1rem; }
+  main { max-width: 38rem; margin: 2rem auto; }
+  button { font: inherit; padding: .4rem .7rem; margin: .15rem; }
+  #cue { block-size: .3rem; position: relative; overflow: hidden; border-radius: 1rem;
+    margin: .55rem 0; background: color-mix(in srgb, CanvasText 25%, Canvas); }
+  #cue span { display: block; inline-size: 34%; block-size: 100%; background: #805435;
+    transform: translateX(0); animation: sweep 830ms ease-in-out infinite alternate; }
+  @media (prefers-color-scheme: dark) { #cue span { background: #ffbf8b; } }
+  @keyframes sweep { to { transform: translateX(194%); } }
+  @media (prefers-reduced-motion: reduce) { #cue span { animation: none; } }
+  .sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+<main>
+  <h1>加载提示时序试验</h1>
+  <p>快速、慢速和失败都使用模拟任务。任务已完成时，页面仍可能暂时停在过渡占位。</p>
+  <button type="button" data-action="quick">快速打开</button>
+  <button type="button" data-action="slow">慢速打开</button>
+  <button type="button" data-action="error">模拟失败</button>
+  <button type="button" data-action="back">返回</button>
+  <div id="cue" hidden aria-hidden="true"><span></span></div>
+  <div class="sr-only" role="status" id="status"></div>
+  <p id="content">初始内容</p>
+  <p id="problem" role="alert"></p>
+</main>
+<script>
+'use strict';
+const cue = document.querySelector('#cue');
+const status = document.querySelector('#status');
+const content = document.querySelector('#content');
+const problem = document.querySelector('#problem');
+const defect = new URLSearchParams(location.search).get('defect');
+const jobs = {
+  quick: { workMs: 55, shellMs: 340, content: '快速内容已打开' },
+  slow: { workMs: 600, shellMs: 0, content: '慢速内容已打开' },
+  error: { workMs: 420, shellMs: 0 },
+};
+let active = null;
+function showCue(show) {
+  cue.hidden = !show;
+  status.textContent = show ? '仍在加载' : '';
+}
+function replaceView() {
+  if (active) clearTimeout(active.timer);
+  active = null;
+  showCue(false);
+  problem.textContent = '';
+}
+function open(job) {
+  replaceView();
+  content.textContent = '准备画面中';
+  const attempt = { pending: true, timer: 0 };
+  active = attempt;
+  attempt.timer = setTimeout(() => {
+    if (active === attempt && (attempt.pending || defect === 'shell')) showCue(true);
+  }, 160);
+  const stillOwnsView = () => active === attempt || defect === 'stale';
+  setTimeout(() => {
+    if (!stillOwnsView()) return;
+    attempt.pending = false;
+    if (defect !== 'shell') {
+      clearTimeout(attempt.timer);
+      showCue(false);
+    }
+    if (!job.content) {
+      replaceView();
+      content.textContent = '未打开内容';
+      problem.textContent = '未能打开，可以重试';
+      return;
+    }
+    setTimeout(() => {
+      if (!stillOwnsView()) return;
+      replaceView();
+      content.textContent = job.content;
+    }, Math.max(0, job.shellMs - job.workMs));
+  }, job.workMs);
+}
+document.querySelectorAll('button[data-action]').forEach(button => button.addEventListener('click', () => {
+  const action = button.dataset.action;
+  if (action === 'back') {
+    replaceView();
+    content.textContent = '初始内容';
+  } else {
+    open(jobs[action]);
+  }
+}));
+</script>
+</html>

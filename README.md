@@ -61,6 +61,7 @@ npx skills add Lroumian/Magpie-UI-Engineering-Skills
 - [研究覆盖](docs/COVERAGE.md) · [浏览器回归](docs/BROWSER-TESTS.md)：准备好 Playwright 后，`node scripts/ui-check.cjs` 快测动效、菜单和工具栏；用 `--list` 选范围，或加 `--json` 将结果交给 AI 或 CI；失败报告附对应 Skill 规则和单项复跑命令。
 - [长表单动效实测](benchmarks/DISCLOSURE-PERF.md)：同一浮层对照高度动画与即时展开，附命令和原始数据。
 - [有 / 无 Skills 对照协议](benchmarks/PROTOCOL.md)含固定题面、[关键状态截图](benchmarks/SCREENSHOTS.md)与盲测复跑命令；`python benchmarks/smoke.py` 可在已安装 Node.js Playwright 的环境验证评测能否抓住已知缺陷。
+- [加载提示时序夹具](benchmarks/WAIT-CUE.md)：快任务已完成但占位仍在时，不误报「仍在加载」。
 - 应用验证：[Nexus 文档策略页](benchmarks/NEXUS-FLOW-AB.md) 与 [TodoMVC 待办列表](benchmarks/TODOMVC-TRANSFER.md)。已做浏览器基线，不等于模型对照。
 
 - 每个专项技能将 **源码事实 / 可迁移推论 / 独立改进** 分开，引用固定 Git 提交与行号。
