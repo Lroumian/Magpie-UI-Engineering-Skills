@@ -123,16 +123,16 @@ test('unusable text layout is an environment blocker, not an assertion failure',
   assert.equal(result.exitCode,1);
 });
 
-test('sync workflow reuses six existing checks across three skills without duplicating all',()=>{
+test('sync workflow runs seven checks across three skills without duplicating all',()=>{
   const opts=parse(['--suite','sync-workflow','--engine','chromium','--engine','webkit','--json']);
   const selected=select(opts.suite);
   assert.deepEqual(selected.map(c=>c.id).sort(),[
-    'action-bar-budget','protected-form','status-retarget','sync-handoff','sync-preview','sync-undo',
+    'action-bar-budget','protected-form','status-retarget','sync-handoff','sync-preview','sync-undo','sync-workspace',
   ]);
   assert.deepEqual([...new Set(selected.map(c=>c.group))].sort(),['interaction','layout','motion']);
   assert.ok(selected.every(c=>select('all').filter(all=>all.id===c.id).length===1));
   const result=run(opts,{invoke:()=>({status:0}),write:()=>{}});
-  assert.deepEqual(result.summary,{passed:12,failed:0,blocked:0});
+  assert.deepEqual(result.summary,{passed:14,failed:0,blocked:0});
   assert.equal(result.suite,'sync-workflow');
   assert.equal(result.check,null);
   assert.ok(result.checks.every(c=>parse(c.rerun.slice(2)).check===c.id));

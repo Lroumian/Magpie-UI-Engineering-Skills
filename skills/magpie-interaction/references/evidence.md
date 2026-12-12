@@ -32,3 +32,5 @@
 见 [已配置同步的方向、预览令牌及过期重审](sync-preview.md)。
 
 见 [本机撤回范围与冲突二次确认](sync-undo.md)。
+
+见 [单页组合的依据和验收](sync-workspace.md)。

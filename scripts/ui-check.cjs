@@ -6,14 +6,14 @@ const ROOT = resolve(__dirname,'..');
 const ENGINES = ['chromium','webkit'];
 const GROUPS = {
   motion: ['matrix','host-layer-lifecycle','policy-cues','reveal-handoff','reveal-retarget','status-retarget','status-resize','status-locale'],
-  interaction: ['copy-recovery','intentional-reveal','layered-menu','live-hover','parallel-cancel','parallel-checks','refresh-in-place','split-detail','sync-handoff','sync-preview','sync-undo','update-stages'],
+  interaction: ['copy-recovery','intentional-reveal','layered-menu','live-hover','parallel-cancel','parallel-checks','refresh-in-place','split-detail','sync-handoff','sync-preview','sync-undo','sync-workspace','update-stages'],
   layout: ['action-bar-budget','nested-scroll','parallel-panes','policy-preview','priority-toolbar','protected-form','resizable-workspace','toolbar-localization'],
   components: ['advanced-disclosure','capability-setting','draft-probe','external-approval','refresh-anchor','save-verify','scoped-search','source-choice','timed-pause','tooltip','touch-help'],
   'design-system': ['client-alias','client-identity','quota-reasons','series-gaps','series-forecast','series-inspect'],
   'ui-review': ['ops-composition'],
 };
 const SUITES=['quick','all','sync-workflow',...Object.keys(GROUPS)];
-const SYNC_WORKFLOW=new Set(['sync-handoff','sync-preview','sync-undo','protected-form','action-bar-budget','status-retarget']);
+const SYNC_WORKFLOW=new Set(['sync-handoff','sync-preview','sync-undo','sync-workspace','protected-form','action-bar-budget','status-retarget']);
 const QUICK=new Set(['host-layer-lifecycle','layered-menu','priority-toolbar']);
 // Most cases have a same-named reference. These cover shared and cross-skill rules.
 const RULE_OVERRIDES={

@@ -12,7 +12,7 @@ node scripts/ui-check.cjs --check layered-menu --engine webkit
 node scripts/ui-check.cjs --suite all --engine chromium --engine webkit
 ```
 
-- 默认 `quick` 用 Chromium 检查宿主关闭、菜单返焦和工具栏收纳。范围可选跨技能 `sync-workflow`，或 `motion`、`interaction`、`layout`、`components`、`design-system`、`ui-review`；`all` 跑当前清单的 46 个入口，不扫描执行目录里任意脚本。
+- 默认 `quick` 用 Chromium 检查宿主关闭、菜单返焦和工具栏收纳。范围可选跨技能 `sync-workflow`，或 `motion`、`interaction`、`layout`、`components`、`design-system`、`ui-review`；`all` 跑当前清单的 47 个入口，不扫描执行目录里任意脚本。
 - `--check <id>` 只跑该项；不能与 `--suite` 同时使用。可用 `--list --check <id>` 查脚本和规则，不启动浏览器。
 - 可重复传 `--engine`，每个脚本和引擎单独记结果。缺浏览器、脚本超时和断言失败都会返回 1，参数错误返回 2；没有静默跳过。汇总单位是「脚本 × 引擎」，不是逐条断言。Firefox、性能压测、基准评测和旧的单引擎排序脚本不在统一清单内。
 - 下方命令仍可单独调用历史用例。无浏览器时，可运行 `node --test tests/ui-check.test.cjs` 测入口本身。已在 Linux 验证入口，未在原生 Windows 复跑。
@@ -290,4 +290,7 @@ v0.2.69 同一入口追加部分失败：同批出现成功、保留与本地写
 node scripts/ui-check.cjs --suite sync-workflow --engine chromium --engine webkit --json
 ```
 
-组合六个已有入口：验证回执交接、同步预览、撤回同步、状态区动效、表单避遮挡、底部操作区释放空间。[交互证据](../skills/magpie-interaction/references/evidence.md)与各 Skill 的验收规则仍单独归属；`all` 不重复统计。每项的失效原因和单项回放命令保留在 JSON。Linux Chromium 140.0.7339.0 与 Playwright WebKit 26.5 实测 12 通过、0 失败、0 阻断；故意允许过期预览写入后，Chromium 仅标记对应预览用例失败，并返回该规则和同引擎复跑命令。独立布局组另跑 16 个组合全部通过，其中 4 个与此组合重叠，不叠加计数。这里只是独立示例联用验收，不是同一应用的实际云同步。
+v0.2.83 的六个独立入口：验证回执交接、同步预览、撤回同步、状态区动效、表单避遮挡、底部操作区释放空间。[交互证据](../skills/magpie-interaction/references/evidence.md)与各 Skill 的验收规则仍单独归属；`all` 不重复统计。每项的失效原因和单项回放命令保留在 JSON。Linux Chromium 140.0.7339.0 与 Playwright WebKit 26.5 实测 12 通过、0 失败、0 阻断；故意允许过期预览写入后，Chromium 仅标记对应预览用例失败，并返回该规则和同引擎复跑命令。独立布局组另跑 16 个组合全部通过，其中 4 个与此组合重叠，不叠加计数。这里只是独立示例联用验收，不是同一应用的实际云同步。
+
+
+v0.2.84 新增第七项 `sync-workspace`：[单页验收](../skills/magpie-interaction/references/sync-workspace.md)在同一会话里跑连续操作，重点看 320×420 短窗的错误和焦点。新版组合共 14 项通过、0 失败、0 阻断；单页过期写入负例被拦截。仅前端模拟，无真实云端或模型。

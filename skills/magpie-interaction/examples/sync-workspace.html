@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backup workspace · Studio Console</title>
+<style>
+:root{color-scheme:light dark;--bg:#eaf0ed;--card:#fcfffd;--well:#edf4ef;--ink:#192920;--muted:#4d6457;--line:#bed1c4;--accent:#16533a;--on:#fff;--err:#922f3d}
+@media(prefers-color-scheme:dark){:root{--bg:#111b17;--card:#19281f;--well:#22362a;--ink:#edf7ef;--muted:#b4c9bb;--line:#435c4b;--accent:#a8dfbc;--on:#15251c;--err:#ffbac2}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-inline-size:48rem;padding:1rem;margin:clamp(.8rem,7vw,4rem) auto}
+h1,h2,h3,p,dl,dd{margin:0}h1{font-size:clamp(1.8rem,4vw,2.55rem);letter-spacing:-.04em;line-height:1.12}
+h2{font-size:1.15rem}small,.muted,dt{color:var(--muted)}
+.eyebrow{text-transform:uppercase;color:var(--muted);font-size:.7rem;font-weight:760;letter-spacing:.12em;margin-block-end:.35rem}
+.grid{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));margin-block:1rem}
+.card,dialog{background:var(--card);border:1px solid var(--line);border-radius:1rem}
+.card{padding:1rem;display:grid;gap:.55rem;align-content:start;min-inline-size:0}
+button,input{font:inherit;border:1px solid var(--line);border-radius:.55rem;background:var(--card);color:var(--ink);min-block-size:2.55rem;padding:.45rem .65rem;max-inline-size:100%}
+button:not([aria-disabled=true]):not(:disabled){cursor:pointer}
+button[aria-disabled=true],button:disabled{opacity:.52}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{color:var(--on);background:var(--accent);border-color:var(--accent);font-weight:650}
+dialog{inline-size:min(37rem,calc(100% - 1.2rem));max-block-size:calc(100% - 1.2rem);padding:0;color:var(--ink);overflow:hidden;box-shadow:0 1rem 3rem #0004}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#0b1812a6}
+dialog header,footer{padding:.75rem 1rem;flex:none}
+dialog header{border-block-end:1px solid var(--line)}
+footer{border-block-start:1px solid var(--line)}
+@media(max-width:400px){
+  #edit-actions,#preview-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #edit-actions .primary,#preview-actions .primary{grid-column:1/-1}
+  footer{padding-block:.5rem}
+  footer button{font-size:.875rem;line-height:1.25}
+}
+.body{padding:1rem;min-block-size:0;overflow:auto;overscroll-behavior:contain}
+.actions{display:flex;justify-content:flex-end;gap:.45rem;flex-wrap:wrap}
+.field{display:grid;gap:.35rem;font-weight:620}
+.field input{inline-size:100%}.field input[type=checkbox]{inline-size:1.1rem;min-block-size:auto;vertical-align:middle;margin-inline-end:.4rem}
+#verification,.diff{margin-block:.6rem;padding:.65rem .75rem;border-radius:.6rem;background:var(--well)}
+#verification{min-block-size:3rem}#verification[data-busy=true]::before{content:'';display:inline-block;inline-size:.55rem;block-size:.55rem;border-radius:50%;background:var(--accent);margin-inline-end:.4rem;animation:pulse .8s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.45}}
+@media(prefers-reduced-motion:reduce){#verification[data-busy=true]::before{animation:none}}
+.diff{display:grid;gap:.3rem}
+.diff dd,.value{overflow-wrap:anywhere}
+#preview-error{color:var(--err);font-weight:620;margin-block:.4rem}
+</style>
+<main>
+  <p class="eyebrow">Studio console / Data</p>
+  <h1>Backup workspace</h1>
+  <p class="muted">Verify a destination, review the changes, then apply them. Offline demo.</p>
+  <div class="grid">
+    <article class="card">
+      <small>Saved destination</small><h2 class="value" id="saved">Team archive</h2>
+      <button id="open-edit" class="primary">Edit backup destination</button>
+    </article>
+    <article class="card">
+      <small>Local view</small><h2 id="local">Relaxed</h2>
+      <button id="edit-local">Simulate local edit</button>
+      <button id="open-undo" disabled>Review local undo</button>
+    </article>
+  </div>
+  <p id="receipt" role="status"></p>
+</main>
+<dialog id="workspace" aria-labelledby="title">
+  <header><p class="eyebrow">Backup workspace</p><h2 id="title" tabindex="-1"></h2></header>
+  <div class="body" id="body">
+    <section id="edit" hidden aria-label="Destination draft">
+      <label class="field">Destination draft<input id="draft" maxlength="60" autocomplete="off"></label>
+      <p id="verification" role="status"></p>
+      <p class="muted">Verification does not change the saved destination. Editing the draft makes an earlier check invalid.</p>
+    </section>
+    <section id="preview" hidden aria-label="Review changes">
+      <p>Nothing has changed yet. Apply only if this plan matches your intent.</p>
+      <dl class="diff">
+        <dt>Saved destination</dt><dd id="from"></dd>
+        <dt>Proposed destination</dt><dd id="to"></dd>
+        <dt>Incoming local view</dt><dd id="incoming"></dd>
+        <dt>Review revision</dt><dd id="revision"></dd>
+      </dl>
+      <p id="preview-error" role="alert"></p>
+      <button id="bump">Simulate new backup revision</button>
+    </section>
+    <section id="undo" hidden aria-label="Local restoration">
+      <p id="undo-scope"></p>
+      <label class="field"><span><input id="replace" type="checkbox">Replace the edited local view</span></label>
+      <p class="muted">The saved backup destination will not change.</p>
+    </section>
+  </div>
+  <footer>
+    <div class="actions" id="edit-actions" hidden>
+      <button id="cancel-edit">Close</button>
+      <button id="verify">Verify draft</button>
+      <button id="review" class="primary">Review changes</button>
+    </div>
+    <div class="actions" id="preview-actions" hidden>
+      <button id="back">Back to draft</button>
+      <button id="refresh">Refresh preview</button>
+      <button id="apply" class="primary">Apply reviewed plan</button>
+    </div>
+    <div class="actions" id="undo-actions" hidden>
+      <button id="cancel-undo">Cancel</button>
+      <button id="restore" class="primary">Restore local view</button>
+    </div>
+  </footer>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const workspace=$('workspace'),draft=$('draft'),status=$('verification'),replace=$('replace');
+let saved='Team archive',local='Relaxed',wantedView='Compact',remoteVersion=4,writes=0;
+let stage='',opener=null,ticket=0,verified=null,busy=false,plan=null,lastLocal=null;
+function setDisabled(id,value){$(id).setAttribute('aria-disabled',String(value))}
+function verification(message){
+  status.textContent=message;
+  status.dataset.busy=String(busy);
+  setDisabled('verify',busy);
+  setDisabled('review',!verified);
+}
+function step(name,focus){
+  stage=name;
+  for(const value of ['edit','preview','undo']){
+    $(value).hidden=value!==name;
+    $(value+'-actions').hidden=value!==name;
+  }
+  $('title').textContent={edit:'Edit destination',preview:'Review backup changes',undo:'Undo on this device'}[name];
+  if(!workspace.open)workspace.showModal();
+  $('body').scrollTop=0;
+  $(focus).focus();
+}
+function close(){
+  ticket++;busy=false;verified=null;plan=null;stage='';
+  workspace.close();
+  opener.focus();
+}
+function setLocal(value){local=value;$('local').textContent=value}
+$('open-edit').onclick=()=>{
+  opener=$('open-edit');draft.value=saved;busy=false;verified=null;
+  verification('This draft has not been verified.');
+  step('edit','draft');
+};
+$('cancel-edit').onclick=close;
+$('cancel-undo').onclick=close;
+workspace.oncancel=e=>{e.preventDefault();if(stage==='preview')step('edit','draft');else close()};
+draft.oninput=()=>{
+  ticket++;busy=false;verified=null;
+  verification('Draft changed. Verify it again.');
+};
+$('verify').onclick=()=>{
+  if(busy)return;
+  const value=draft.value.trim();
+  if(!value){verification('Enter a destination first.');draft.focus();return}
+  const thisTicket=++ticket;
+  busy=true;verified=null;verification('Waiting for verification…');
+  setTimeout(()=>{
+    if(thisTicket!==ticket||stage!=='edit')return;
+    busy=false;verified=value;
+    verification('Verified, not saved.');
+  },450);
+};
+function preparePreview(){
+  plan={from:saved,destination:verified,remoteVersion,incoming:wantedView};
+  $('from').textContent=plan.from;$('to').textContent=plan.destination;
+  $('incoming').textContent=plan.incoming;$('revision').textContent=String(plan.remoteVersion);
+  $('preview-error').textContent='';setDisabled('apply',false);
+}
+$('review').onclick=()=>{if(verified){preparePreview();step('preview','title')}};
+$('back').onclick=()=>{plan=null;step('edit','draft')};
+$('bump').onclick=()=>{remoteVersion++;wantedView='Focused'};
+$('refresh').onclick=preparePreview;
+$('apply').onclick=()=>{
+  if(!plan||$('apply').getAttribute('aria-disabled')==='true')return;
+  if(plan.remoteVersion!==remoteVersion){
+    $('preview-error').textContent='Preview expired. Refresh and review the current changes.';
+    setDisabled('apply',true);$('refresh').focus();$('preview-error').scrollIntoView({block:'nearest'});return;
+  }
+  const target=plan;
+  lastLocal={before:local,applied:target.incoming};
+  saved=target.destination;$('saved').textContent=saved;
+  setLocal(target.incoming);
+  $('open-undo').disabled=false;
+  $('receipt').textContent='Applied '+(++writes)+' reviewed plan.';
+  close();
+};
+$('edit-local').onclick=()=>setLocal('My local view');
+$('open-undo').onclick=()=>{
+  if(!lastLocal)return;
+  opener=$('open-undo');
+  const changed=local!==lastLocal.applied;
+  replace.checked=!changed;
+  $('undo-scope').textContent=changed?'This view was edited after syncing. Keep it unless you explicitly replace it.':'Restore the view that was here before syncing.';
+  setDisabled('restore',!replace.checked);
+  step('undo','cancel-undo');
+};
+replace.onchange=()=>setDisabled('restore',!replace.checked);
+$('restore').onclick=()=>{
+  if(!lastLocal||!replace.checked)return;
+  setLocal(lastLocal.before);lastLocal=null;
+  $('receipt').textContent='Restored the view on this device only.';
+  opener=$('open-edit');
+  close();
+  $('open-undo').disabled=true;
+};
+</script>
+</html>
