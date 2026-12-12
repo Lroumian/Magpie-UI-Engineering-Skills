@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.78
+# 覆盖状态 / v0.2.79
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -201,3 +201,7 @@ v0.2.62 上游前进四个提交至 [81e3f13](https://github.com/yetone/magpie/c
 ### v0.2.78：撤回同步与后续本地修改
 
 [上游撤回确认及冲突反馈](https://github.com/yetone/magpie/blob/331d091c528219f4093484511416185ec605a5c2/internal/gui/assets/syncfiles.js#L700-L744)是证据；[独立逐项方案](../skills/magpie-interaction/references/sync-undo.md)要求默认保留已编辑项，以及版本变化后显式重审。上游 main 本轮观测为 `2c08911`，fork `7a22122`；不主张上游有逐项控制。下一轮回到优先动效范围，核对状态更新期间面板高度、焦点与减动效的联动。
+
+### v0.2.79：异步状态改变时保留焦点与几何连续性
+
+上游 [同步预览重绘及重新聚焦](https://github.com/yetone/magpie/blob/2c08911a526c15aa143b95e63954e2a09900c4d8/internal/gui/assets/syncfiles.js#L673-L697)为交互对照。上游 main 本轮仍为 `2c08911`，fork `7a22122`。[原创策略](../skills/magpie-motion/references/status-retarget.md)不重建编辑节点、文案先于动画稳定、减少动效时立即收敛。下一轮检查动画运行中容器变窄导致的重换行，及旧目标是否在结束时产生跳变。

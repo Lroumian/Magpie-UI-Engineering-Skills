@@ -27,3 +27,7 @@
 ### M07 · 滚动由谁控制
 
 [最新 routing/client.js L7792–L7815](https://github.com/yetone/magpie/blob/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0/internal/gui/assets/plugins/routing/client.js#L7792-L7815) 通过临时禁用滚动锚定化解程序滚动与展开内容的冲突，到顶或用户输入后恢复。见 [事实、推论和独立回归](scroll-handoff.md)。
+
+## 异步状态变更与高度
+
+见 [同步预览重绘证据与独立保持焦点方案](status-retarget.md)。

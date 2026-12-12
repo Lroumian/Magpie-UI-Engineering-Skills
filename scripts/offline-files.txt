@@ -168,6 +168,7 @@ skills/magpie-motion/examples/disclosure-shell.html
 skills/magpie-motion/examples/host-layer-lifecycle.html
 skills/magpie-motion/examples/reversible-panel.html
 skills/magpie-motion/examples/scroll-handoff.html
+skills/magpie-motion/examples/status-retarget.html
 skills/magpie-motion/references/disclosure-shell.md
 skills/magpie-motion/references/eased-reversal.md
 skills/magpie-motion/references/evidence.md
@@ -178,6 +179,7 @@ skills/magpie-motion/references/live-reduced-motion.md
 skills/magpie-motion/references/policy-cues.md
 skills/magpie-motion/references/reveal-handoff.md
 skills/magpie-motion/references/scroll-handoff.md
+skills/magpie-motion/references/status-retarget.md
 skills/magpie-motion/tests/anchored-resize.cjs
 skills/magpie-motion/tests/chromium.cjs
 skills/magpie-motion/tests/dialog-fallback.cjs
@@ -193,6 +195,7 @@ skills/magpie-motion/tests/reveal-handoff.cjs
 skills/magpie-motion/tests/reveal-retarget.cjs
 skills/magpie-motion/tests/scroll-handoff.cjs
 skills/magpie-motion/tests/state-model.cjs
+skills/magpie-motion/tests/status-retarget.cjs
 skills/magpie-ui-engineering/SKILL.md
 skills/magpie-ui-engineering/references/dispatch.md
 skills/magpie-ui-engineering/references/evidence.md
