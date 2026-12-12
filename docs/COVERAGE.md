@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.84
+# 覆盖状态 / v0.2.85
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -225,3 +225,6 @@ v0.2.62 上游前进四个提交至 [81e3f13](https://github.com/yetone/magpie/c
 ### v0.2.84：同页联用
 
 [备份工作台](../skills/magpie-interaction/references/sync-workspace.md)将验证、预览过期、应用、撤回和不遮挡错误放进同一次前端会话。证据从既有三个 Magpie 源码专题链接递进；同轮观察 upstream main `a4080bf`、fork `7a22122`，本轮不新推断其行为。此轮达到页面联用一关，不是模型 A/B 或生产同步验收；下一轮冻结真实项目的首个同模型对照任务、评分与零付费运行条件。
+
+
+v0.2.85 查到上游 main [1e13ff1](https://github.com/yetone/magpie/commit/1e13ff131eee3ca1e1f9a14ec763314dca9e4a57)，fork main 仍是 `7a22122`。继续用已核对的 `ededd3b` 策略图更新入口，不外推到新提交。[Nexus 真实项目试点](../benchmarks/NEXUS-FLOW-AB.md) 已冻结条件并复现基线；下一步验证等预算模型环境和评分矩阵，再生成 A/B 样本。

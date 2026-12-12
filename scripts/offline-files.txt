@@ -3,6 +3,7 @@
 CHANGELOG.md
 README.md
 benchmarks/DISCLOSURE-PERF.md
+benchmarks/NEXUS-FLOW-AB.md
 benchmarks/PROTOCOL.md
 benchmarks/REVIEW.md
 benchmarks/SCREENSHOTS.md
@@ -15,6 +16,7 @@ benchmarks/results/disclosure-linux-chromium140.json
 benchmarks/review.py
 benchmarks/smoke.py
 benchmarks/tasks/archive.md
+benchmarks/tasks/nexus-flow-tabs.md
 benchmarks/tasks/overlay.md
 benchmarks/tasks/queue.md
 benchmarks/test-capture.cjs
