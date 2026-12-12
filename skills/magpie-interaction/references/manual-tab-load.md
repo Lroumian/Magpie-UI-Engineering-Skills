@@ -34,3 +34,13 @@ node scripts/ui-check.cjs --check manual-tab-load --engine chromium --engine web
 - 新意图清除旧的就绪动作。返回旧面板时保留本地草稿。本例的草稿仅驻留当前页面，不代表持久化或处理输入法组合事件。
 
 回归另外覆盖：请求时还在标签条，响应时已经选中文字；完成后再按 Tab 进入就绪动作；取消不用依赖网络；返回时草稿原样。第四种坏例绕过编辑保护，应被测试捕获。
+
+### 正在组词时验证，而不只填入中文成品
+
+```sh
+node --test skills/magpie-interaction/tests/manual-tab-ime.cjs
+```
+
+用 [Chromium DevTools 的输入接口](https://chromedevtools.github.io/devtools-protocol/tot/Input/#method-imeSetComposition) 让浏览器进入真正的文字组合状态，等可控的模拟请求返回时触发面板就绪。测试确认浏览器报告了组合开始和组合中的 `input`；不靠脚本向页面派发自造事件。就绪时当前编辑框、选区、草稿和已组合到一半的字符串都不变。选定中文后提交，应插在原处且只有一份；取消组合则删除未提交候选。用户明确打开下一页再返回，草稿仍一致。
+
+Chromium 158 在 320/960 CSS px、浅暗主题、提交和取消共 **8 组通过**。故意在就绪时切面板，或只偷偷移动编辑选区，两种坏例均被检出。这里用浏览器输入协议模拟预编辑、提交和取消；**未运行 Windows 或 macOS 原生输入法、候选窗或物理按键**，也未测 WebKit 的输入法路径、真实读屏和刷新后的持久化。
