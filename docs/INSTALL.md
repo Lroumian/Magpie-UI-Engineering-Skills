@@ -88,6 +88,23 @@ v0.2.2 在 Linux 隔离配置实测 Magpie 0.1.6110 导入并分发全部 7 个�
 python tests/magpie_router_probe.py --magpie /path/to/magpie --codex /path/to/codex --offline-wrapper /path/to/no-net.py
 ```
 
+#### OpenCode 与 Codex 不一样
+
+同一 Magpie 版本配 [OpenCode 1.19.6](https://github.com/anomalyco/opencode/releases/tag/v1.19.6) 断网复验，以实际 `opencode debug skill` 为准：
+
+| 配置 | OpenCode 发现的本包入口 |
+|---|---|
+| 全局直连，Router 关 | 七项 |
+| 全局 Router 开 | 只有 `magpie-skills`；七份正文仍在其索引指向的目录 |
+| Router 开，只把 Motion 设为直连 | `magpie-skills` + `magpie-motion`；其余六份仍走 Router |
+| 关闭 Router | 恢复七项，无关 Skill 不变 |
+
+OpenCode 的[技能工具按目录中的名字解析](https://github.com/anomalyco/opencode/blob/f4e363c8295fa90a03dddc451882fffe8fbce357/packages/opencode/src/tool/skill.ts#L19-L31)。如果想让 OpenCode 直接按名加载 Motion，可在已做全局分发的前提下，用 `magpie library skill router magpie-motion direct`；它不改变其他六项。仅有 Router 总入口时，模型仍可先读索引再读正文，但不是按原名直接走原生 Skill 入口。本轮没调用模型。
+
+**只给 OpenCode 一个项目用**，直接用本仓的 `python scripts/install.py opencode --project <项目路径> --apply`：目标目录发现七项，相邻目录零项。Magpie 0.1.6343 的 `library project plugin on … agents=opencode` 在实测中拒绝该 Agent；别因这个报错改成全局。
+
+**Codex 和 OpenCode 共用一个项目**，可以沿用本节开头的 Magpie `agents=codex` 装进共享的 `.agents/skills`。OpenCode 1.19.6 也发现了同一份七项；用 Magpie 停用后归零。这是共享路径，不是 OpenCode 专属目录，不要再用 OpenCode 安装器写第二份。复跑上方脚本时加 `--opencode /path/to/opencode`。
+
 ## Magpie：给另一个项目套用同一配置
 
 仓库提供 [仅包含本套技能的项目模板](../examples/magpie-project-codex.json)。在 **Skills 仓库根目录**运行，替换目标路径。如果同一 Magpie Library 已导入这个包，跳过第一条。引号不可省，路径可以有空格。

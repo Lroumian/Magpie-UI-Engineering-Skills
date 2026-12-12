@@ -75,10 +75,97 @@ def utf16_units(text):
     return len(text.encode("utf-16-le")) // 2
 
 
+def opencode_probe(command, magpie, base, run):
+    user, project_home = (env_for(base / name) for name in ("opencode-disposable", "oc-project-disposable"))
+    for env in (user, project_home):
+        env.update({"OPENCODE_DISABLE_AUTOUPDATE": "1", "OPENCODE_DISABLE_LSP_DOWNLOAD": "1",
+                    "OPENCODE_DISABLE_MODELS_FETCH": "1", "OPENCODE_DISABLE_DEFAULT_PLUGINS": "1"})
+    work, neighbor = base / "opencode-target", base / "opencode-other"
+    for p in (work, neighbor):
+        p.mkdir()
+        run(["git"], "init", "-q", env=user, cwd=p)
+
+    def listing(env=user, cwd=work):
+        items = json.loads(run(command, "debug", "skill", env=env, cwd=cwd))
+        return {i["name"]: i for i in items if i["name"] in NAMES | {ROUTER, MARKER}}
+
+    def op_run(*params, env=user):
+        return run(magpie, *params, env=env, cwd=work)
+
+    skroot = Path(user["XDG_CONFIG_HOME"]) / "opencode" / "skills"
+    own = skroot / MARKER / "SKILL.md"
+    own.parent.mkdir(parents=True)
+    own.write_text(f"---\nname: {MARKER}\ndescription: Fixture outside the Magpie library.\n---\n")
+    own_bytes = own.read_bytes()
+    assert set(listing()) == {MARKER}
+    op_run("library", "plugin", "import", ROOT, PLUGIN, "agents=opencode")
+    direct = listing()
+    assert set(direct) == NAMES | {MARKER}
+    assert all(Path(direct[n]["location"]).read_bytes() == (SOURCE / n / "SKILL.md").read_bytes()
+               for n in NAMES)
+
+    op_run("library", "skill", "router", "on")
+    routed = listing()
+    assert set(routed) == {ROUTER, MARKER}
+    assert not any((skroot / n / "SKILL.md").exists() for n in NAMES)
+    assert all((skroot / ROUTER / ".skills" / n / "SKILL.md").read_bytes() ==
+               (SOURCE / n / "SKILL.md").read_bytes() for n in NAMES)
+
+    op_run("library", "skill", "router", MOTION, "direct")
+    mixed = listing()
+    assert set(mixed) == {ROUTER, MOTION, MARKER}
+    assert Path(mixed[MOTION]["location"]).read_bytes() == (SOURCE / MOTION / "SKILL.md").read_bytes()
+    assert not (skroot / ROUTER / ".skills" / MOTION).exists()
+
+    op_run("library", "skill", "router", "off")
+    restored = listing()
+    assert set(restored) == NAMES | {MARKER}
+    assert own.read_bytes() == own_bytes
+    assert all(Path(restored[n]["location"]).read_bytes() == (SOURCE / n / "SKILL.md").read_bytes()
+               for n in NAMES)
+
+    op_run("library", "plugin", "import", ROOT, PLUGIN, "agents=none", env=project_home)
+    op_run("library", "project", "add", work, env=project_home)
+    failure = run(magpie, "library", "project", "plugin", "on", work, PLUGIN,
+                  "agents=opencode", env=project_home, cwd=work, want=1)
+    assert "magpie knows of nowhere opencode reads a project's skills" in failure, failure
+    assert not listing(env=project_home)
+    op_run("library", "skill", "router", "on", env=project_home)
+    run([sys.executable, str(ROOT / "scripts/install.py")], "opencode", "--project", work,
+        "--apply", env=project_home, cwd=work)
+    project = listing(env=project_home)
+    adjacent = listing(env=project_home, cwd=neighbor)
+    assert set(project) == NAMES and not adjacent
+
+    shared_home = env_for(base / "oc-shared-disposable")
+    shared_home.update({k: v for k, v in user.items() if k.startswith("OPENCODE_")})
+    shared_project = base / "oc-shared-project"
+    shared_project.mkdir()
+    run(["git"], "init", "-q", env=shared_home, cwd=shared_project)
+    def share(*params):
+        return run(magpie, *params, env=shared_home, cwd=shared_project)
+    share("library", "plugin", "import", ROOT, PLUGIN, "agents=none")
+    share("library", "project", "add", shared_project)
+    share("library", "project", "plugin", "on", shared_project, PLUGIN, "agents=codex")
+    shared = listing(env=shared_home, cwd=shared_project)
+    assert set(shared) == NAMES
+    assert all(Path(shared[n]["location"]) == shared_project / ".agents" / "skills" / n / "SKILL.md"
+               for n in NAMES)
+    share("library", "project", "plugin", "off", shared_project, PLUGIN)
+    assert not listing(env=shared_home, cwd=shared_project)
+    return {"version": run(command, "--version", env=user, cwd=work),
+            "directCatalog": len(direct.keys() & NAMES), "routedCatalog": sorted(routed.keys() - {MARKER}),
+            "motionDirectCatalog": sorted(mixed.keys() - {MARKER}), "restoredCatalog": len(restored.keys() & NAMES),
+            "magpieProjectAgentRejected": True, "localInstallerProjectCatalog": len(project),
+            "neighborProject": len(adjacent), "userMarkerPreserved": True,
+            "fromSharedProjectFolder": len(shared), "sharedProjectRemoval": 0}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--magpie", type=Path, required=True)
     parser.add_argument("--codex", type=Path, required=True)
+    parser.add_argument("--opencode", type=Path, help="Check OpenCode skill catalog too")
     parser.add_argument("--offline-wrapper", type=Path, required=True,
                         help="Python exec wrapper that denies IPv4 and IPv6 socket creation")
     args = parser.parse_args()
@@ -93,11 +180,11 @@ def main():
             path.mkdir()
         active = env_for(base / "global-disposable")
 
-        def run(command, *params, env=active, cwd=project):
+        def run(command, *params, env=active, cwd=project, want=0):
             p = subprocess.run([*command, *map(str, params)], env=env, cwd=cwd,
                                text=True, capture_output=True, timeout=20)
-            assert p.returncode == 0, (params, p.stdout, p.stderr)
-            return p.stdout.strip()
+            assert p.returncode == want, (params, p.stdout, p.stderr)
+            return (p.stdout if want == 0 else p.stdout + p.stderr).strip()
 
         for folder in (project, sibling):
             run(["git"], "init", "-q", cwd=folder)
@@ -156,13 +243,17 @@ def main():
         run(magpie, "library", "skill", "router", "on", env=scoped)
         pair = catalog(codex, (project, sibling), project, scoped)
         assert set(pair[project]) == NAMES and not pair[sibling]
-        print(json.dumps({"magpie": run(magpie, "--version"), "codex": run(codex, "--version"),
+        report = {"magpie": run(magpie, "--version"), "codex": run(codex, "--version"),
                           "directCatalog": len(NAMES), "routedCatalog": len(NAMES) + 1,
                           "generatedExplicitOnlyStubs": len(NAMES), "globalRestore": True,
                           "userMarkerPreserved": True, "projectOnlyWithRouterOn": len(NAMES),
                           "neighborProject": len(pair[sibling]),
                           "directDescriptionUtf16Sum": direct_chars,
-                          "routerDescriptionUtf16Only": router_chars}, indent=2))
+                          "routerDescriptionUtf16Only": router_chars}
+        if args.opencode:
+            report["opencode"] = opencode_probe(
+                prefix + [str(args.opencode.resolve(strict=True))], magpie, base, run)
+        print(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":
