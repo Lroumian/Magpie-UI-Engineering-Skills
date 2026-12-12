@@ -253,3 +253,5 @@ v0.2.92 观测 [上游 main `13b5dac`](https://github.com/yetone/magpie/commit/1
 v0.2.93 观测 [上游 main `3435edf`](https://github.com/yetone/magpie/commit/3435edf0c2806828b80ed401fcbe618be27c3295)，fork 仍在 `7a22122`。本轮是[慢面板与草稿联用](../skills/magpie-interaction/references/manual-tab-load.md#与编辑联用)的独立扩展，仍以已核对的子导航和编辑证据为边界，不推断新提交的 GUI 实现。未验证 IME、持久化及读屏；下一轮优先选择并锁定第二个可转移的完整应用场景。
 
 v0.2.94 观测 [上游 main `d08c390`](https://github.com/yetone/magpie/commit/d08c390986e9f724f791f790b8102838af7be4c9)，fork 仍在 `7a22122`。锁定[第二个应用 TodoMVC](../benchmarks/TODOMVC-TRANSFER.md)，双引擎在未经修改的同版产物测首轮基线。不从此推断 Magpie 新提交行为，也不把应用基线计为模型结果；下轮验证原创隔离校准与对应坏例。
+
+v0.2.95 观测 [上游 main `98aa7c5`](https://github.com/yetone/magpie/commit/98aa7c50329c9e9c329aaab504f799a1fd13f409)，fork 仍在 `7a22122`。[TodoMVC 隔离校准](../benchmarks/TODOMVC-TRANSFER.md#双引擎隔离校准v0295)把具名编辑、返焦与真实路由拆开验收，每引擎 26 项全过且检出三种坏例。这是人工迁移的单流程证据，不是 Agent 自动选用或有无技能对照；下一轮优先清点成熟度尚缺证据，补测一个与动效或真实宿主有关的关键缺口。

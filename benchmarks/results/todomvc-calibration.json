@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "targetCommit": "ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+  "kind": "human-authored isolated calibration, not model samples",
+  "runs": {
+    "positive": {
+      "chromium": {
+        "version": "140.0.7339.0",
+        "assets": {
+          "index.html": "3f5e2a1f370e7326c9523fdbaf07a3d98ab11e5fb0dd243ff83d276559f1d87a",
+          "app.css": "d3becfaeaf805ea9990f3e673f8eaf01d355e7862238e2400ecf60350f3e61c7",
+          "app.bundle.js": "dd374b6a9338e2294071967c933b38009fac1fcad0bb8716a95f09b9f609fae3",
+          "base.js": "12d217a42e7349e522ee100e833b734471aa2d14823defa5e1bd77802cf67a9d"
+        },
+        "passed": 26,
+        "failed": 0,
+        "failedByWidth": {
+          "320": [],
+          "960": []
+        }
+      },
+      "webkit": {
+        "version": "26.5",
+        "assets": {
+          "index.html": "3f5e2a1f370e7326c9523fdbaf07a3d98ab11e5fb0dd243ff83d276559f1d87a",
+          "app.css": "d3becfaeaf805ea9990f3e673f8eaf01d355e7862238e2400ecf60350f3e61c7",
+          "app.bundle.js": "dd374b6a9338e2294071967c933b38009fac1fcad0bb8716a95f09b9f609fae3",
+          "base.js": "12d217a42e7349e522ee100e833b734471aa2d14823defa5e1bd77802cf67a9d"
+        },
+        "passed": 26,
+        "failed": 0,
+        "failedByWidth": {
+          "320": [],
+          "960": []
+        }
+      }
+    },
+    "no-keyboard": {
+      "chromium": {
+        "version": "140.0.7339.0",
+        "assets": {
+          "index.html": "3f5e2a1f370e7326c9523fdbaf07a3d98ab11e5fb0dd243ff83d276559f1d87a",
+          "app.css": "d3becfaeaf805ea9990f3e673f8eaf01d355e7862238e2400ecf60350f3e61c7",
+          "app.bundle.js": "3d53be1448f978e965ac55bf5955efcc593a9c9273457818e2628cbb42cd3034",
+          "base.js": "12d217a42e7349e522ee100e833b734471aa2d14823defa5e1bd77802cf67a9d"
+        },
+        "passed": 24,
+        "failed": 2,
+        "failedByWidth": {
+          "320": [
+            "keyboard_can_enter_edit_via_tab"
+          ],
+          "960": [
+            "keyboard_can_enter_edit_via_tab"
+          ]
+        }
+      },
+      "webkit": {
+        "version": "26.5",
+        "assets": {
+          "index.html": "3f5e2a1f370e7326c9523fdbaf07a3d98ab11e5fb0dd243ff83d276559f1d87a",
+          "app.css": "d3becfaeaf805ea9990f3e673f8eaf01d355e7862238e2400ecf60350f3e61c7",
+          "app.bundle.js": "3d53be1448f978e965ac55bf5955efcc593a9c9273457818e2628cbb42cd3034",
+          "base.js": "12d217a42e7349e522ee100e833b734471aa2d14823defa5e1bd77802cf67a9d"
+        },
+        "passed": 24,
+        "failed": 2,
+        "failedByWidth": {
+          "320": [
+            "keyboard_can_enter_edit_via_tab"
+          ],
+          "960": [
+            "keyboard_can_enter_edit_via_tab"
+          ]
+        }
+      }
+    },
+    "no-return": {
+      "chromium": {
+        "version": "140.0.7339.0",
+        "assets": {
+          "index.html": "3f5e2a1f370e7326c9523fdbaf07a3d98ab11e5fb0dd243ff83d276559f1d87a",
+          "app.css": "d3becfaeaf805ea9990f3e673f8eaf01d355e7862238e2400ecf60350f3e61c7",
+          "app.bundle.js": "cfe83342e75424def1723b4afe564735b68bb4badbd95bee2366a122f214ca77",
+          "base.js": "12d217a42e7349e522ee100e833b734471aa2d14823defa5e1bd77802cf67a9d"
+        },
+        "passed": 24,
+        "failed": 2,
+        "failedByWidth": {
+          "320": [
+            "escape_focus_returns_to_row_edit_action"
+          ],
+          "960": [
+            "escape_focus_returns_to_row_edit_action"
+          ]
+        }
+      },
+      "webkit": {
+        "version": "26.5",
+        "assets": {
+          "index.html": "3f5e2a1f370e7326c9523fdbaf07a3d98ab11e5fb0dd243ff83d276559f1d87a",
+          "app.css": "d3becfaeaf805ea9990f3e673f8eaf01d355e7862238e2400ecf60350f3e61c7",
+          "app.bundle.js": "cfe83342e75424def1723b4afe564735b68bb4badbd95bee2366a122f214ca77",
+          "base.js": "12d217a42e7349e522ee100e833b734471aa2d14823defa5e1bd77802cf67a9d"
+        },
+        "passed": 24,
+        "failed": 2,
+        "failedByWidth": {
+          "320": [
+            "escape_focus_returns_to_row_edit_action"
+          ],
+          "960": [
+            "escape_focus_returns_to_row_edit_action"
+          ]
+        }
+      }
+    },
+    "no-current": {
+      "chromium": {
+        "version": "140.0.7339.0",
+        "assets": {
+          "index.html": "3f5e2a1f370e7326c9523fdbaf07a3d98ab11e5fb0dd243ff83d276559f1d87a",
+          "app.css": "d3becfaeaf805ea9990f3e673f8eaf01d355e7862238e2400ecf60350f3e61c7",
+          "app.bundle.js": "45702dc9d40b4ad76e995853aeacf7e91688b1c527c19e79512ae17876c664b8",
+          "base.js": "12d217a42e7349e522ee100e833b734471aa2d14823defa5e1bd77802cf67a9d"
+        },
+        "passed": 22,
+        "failed": 4,
+        "failedByWidth": {
+          "320": [
+            "active_current_route_exposed",
+            "completed_current_route_exposed"
+          ],
+          "960": [
+            "active_current_route_exposed",
+            "completed_current_route_exposed"
+          ]
+        }
+      },
+      "webkit": {
+        "version": "26.5",
+        "assets": {
+          "index.html": "3f5e2a1f370e7326c9523fdbaf07a3d98ab11e5fb0dd243ff83d276559f1d87a",
+          "app.css": "d3becfaeaf805ea9990f3e673f8eaf01d355e7862238e2400ecf60350f3e61c7",
+          "app.bundle.js": "45702dc9d40b4ad76e995853aeacf7e91688b1c527c19e79512ae17876c664b8",
+          "base.js": "12d217a42e7349e522ee100e833b734471aa2d14823defa5e1bd77802cf67a9d"
+        },
+        "passed": 22,
+        "failed": 4,
+        "failedByWidth": {
+          "320": [
+            "active_current_route_exposed",
+            "completed_current_route_exposed"
+          ],
+          "960": [
+            "active_current_route_exposed",
+            "completed_current_route_exposed"
+          ]
+        }
+      }
+    }
+  }
+}

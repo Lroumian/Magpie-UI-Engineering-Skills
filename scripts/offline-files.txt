@@ -24,6 +24,7 @@ benchmarks/results/nexus-local-qwen15b-linux.json
 benchmarks/results/nexus-local-qwen7b-linux.json
 benchmarks/results/todomvc-baseline-chromium.json
 benchmarks/results/todomvc-baseline-webkit.json
+benchmarks/results/todomvc-calibration.json
 benchmarks/review.py
 benchmarks/smoke.py
 benchmarks/tasks/archive.md
