@@ -1,5 +1,5 @@
 'use strict';
-// Probe only the local dependency and browser; never navigate or install.
+// Probe the local browser and rendered text; never navigate or install.
 (async()=>{
   let playwright;
   try { playwright=require('playwright'); }
@@ -17,6 +17,19 @@
       ...(name==='chromium'&&process.env.CHROMIUM_EXECUTABLE ? {executablePath:process.env.CHROMIUM_EXECUTABLE} : {}),
     });
     const page=await browser.newPage();
+    await page.setContent('<style>p{font:16px/20px sans-serif;margin:0}#wide{width:680px}#narrow{width:110px}</style>'+
+      '<p id="wide">Studio console motion checks need visible text.</p>'+
+      '<p id="narrow">Studio console motion checks need visible text.</p>',{timeout:4000});
+    const metrics=await page.evaluate(()=>{
+      const wide=document.getElementById('wide'), narrow=document.getElementById('narrow');
+      const range=document.createRange();
+      range.selectNodeContents(wide);
+      return {glyphWidth:range.getBoundingClientRect().width,wide:wide.offsetHeight,narrow:narrow.offsetHeight};
+    });
+    if(!(metrics.glyphWidth>5 && metrics.wide>=20 && metrics.narrow>metrics.wide)){
+      console.error('Browser preflight failed for '+name+': usable text fonts and wrapping are required.');
+      process.exitCode=13;
+    }
     await page.close();
     await browser.close();
   } catch(err) {

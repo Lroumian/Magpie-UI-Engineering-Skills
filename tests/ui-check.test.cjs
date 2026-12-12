@@ -109,3 +109,16 @@ test('every UI check links an existing relevant rule and blocked reruns are labe
   }
   assert.ok(lines.some(line=>line.includes('Fix preflight first')));
 });
+
+test('unusable text layout is an environment blocker, not an assertion failure',()=>{
+  const calls=[];
+  const result=run(parse(['--check','status-resize','--engine','chromium','--json']),{
+    invoke:(_executable,args)=>{calls.push(args);return {status:13};},
+    write:()=>{},
+  });
+  assert.equal(calls.length,1,'a blocked probe must not launch the test case');
+  assert.deepEqual(result.summary,{passed:0,failed:0,blocked:1});
+  assert.equal(result.preflight[0].reason,'font_layout');
+  assert.equal(result.checks[0].reason,'font_layout');
+  assert.equal(result.exitCode,1);
+});

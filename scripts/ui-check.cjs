@@ -76,7 +76,7 @@ function run(opts,{invoke=spawnSync,write=console.log}={}) {
   for(const engine of opts.engines){
     const probe=child(join(__dirname,'ui-browser-probe.cjs'),engine,30000);
     const ready=!probe.error&&probe.status===0;
-    const probeReason=ready?null:probe.status===10?'playwright_load':probe.status===11?'browser_launch':'probe_process';
+    const probeReason=ready?null:probe.status===10?'playwright_load':probe.status===11?'browser_launch':probe.status===13?'font_layout':'probe_process';
     report.preflight.push({engine,status:ready?'ready':'blocked',reason:probeReason});
     write((ready?'READY ':'BLOCKED ')+engine+(probeReason?' ('+probeReason+')':''));
     for(const c of checks){
