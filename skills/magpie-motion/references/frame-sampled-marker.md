@@ -22,3 +22,11 @@ node scripts/ui-check.cjs --check frame-sampled-marker --engine chromium --engin
 ```
 
 320/960 CSS px：以实际键盘事件触发原生 radio；受控时钟采样 DOMRect，确认 `getAnimations()` 始终没有本例的轨迹仍可观测中间位移、反向轨迹与稳定终点。反向前后立即比较位置误差 ≤1 CSS px；另查无待办 RAF、系统减动效切换与不重播。每引擎分别检出跳到终点、反向跳帧、空转、忽略减动效四个坏例。不是屏幕像素采样、原生设备录帧、真实 FPS 或 GPU 合成证据。
+
+## 回调稀疏时的时间与所有权
+
+[固定版本 Magpie 光效](https://github.com/yetone/magpie/blob/7a221222aba91424976620debf5dfd2fc5acce59/internal/gui/assets/navlamp.js#L24-L31)按每次回调缩小与指针的差值，不能据此推断其固定时长或不同刷新率下等速。**独立改进：** 如果效果承诺固定时长，用 RAF 时间戳计算经过时间；更换视觉目标前立即撤销旧回调，以仍可见的位置重建起点。跨度超过本段截止时间时，首个可执行回调直接提交最新终点，不补演错过的帧。几何变化和焦点语义仍分开判断。
+
+新增测试用 [Playwright 的 `clock.fastForward`](https://playwright.dev/docs/api/class-clock#clock-fast-forward) 人为跳过时钟区间。先前进 32 ms，再跨 130 ms 且验证只执行一次 RAF；一次回调就应追到本例首段距离的 75% 之后，而不是只前进一步。随后前往下一项、跨 48 ms、无中间绘制地连续切回两项；只允许一个待执行 RAF。再跨 330 ms，首帧距最新终点 ≤1 CSS px，焦点和选中跟随最新项，无旧帧重播。
+
+双引擎各新增两种坏例：以回调次数替代经过时间（只推进一点），以及不取消旧回调（多份轨迹同时排队）。同一命令即可复跑。130/330 ms 是虚拟时钟间隔，不是硬件丢帧率、CPU 性能、页面冻结或系统休眠的实测。

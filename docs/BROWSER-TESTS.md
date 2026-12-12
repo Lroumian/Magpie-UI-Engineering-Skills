@@ -309,3 +309,5 @@ v0.2.93 在同一入口追加编辑场景：响应到达前从标签条 Tab 到�
 ### 脚本逐帧装饰标记
 
 `node scripts/ui-check.cjs --check frame-sampled-marker --engine chromium --engine webkit`。受控时钟下采样真实 DOM 几何，即使 `getAnimations()` 为零也可验收移位、反向及减动。检查终点不留 RAF；320/960 CSS px 双引擎，各检出四种预设坏例。不能用此结果宣称设备帧率或 GPU 合成。
+
+v0.2.97 同一入口增加虚拟时钟跨帧：130 ms 仅一个回调、三次快速改选、330 ms 后首帧对准最新项；额外检出按帧计时和重复回调所有权两种坏例。未实测真实设备丢帧、后台冻结或休眠。

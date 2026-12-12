@@ -39,6 +39,7 @@ async function fixture(browser, text, scenario, width = 320, reducedMotion = 'no
       }),
       key: key => page.keyboard.press(key),
       advance: ms => page.clock.runFor(ms),
+      skip: ms => page.clock.fastForward(ms),
       reduce: async reducedMotion => {
         await page.evaluate(() => {
           window.preferenceEvent = new Promise(resolve =>
@@ -115,6 +116,42 @@ async function liveReduce({snapshot,key,advance,reduce}) {
   assert.equal(off.frames,changed.frames,'clearing reduce does not queue a loop');
 }
 
+async function droppedFrames({snapshot,key,advance,skip}) {
+  await key('Tab');
+  const initial = await snapshot();
+  await key('ArrowDown');
+  await advance(32);
+  const beforeGap = await snapshot();
+  await skip(130);
+  const afterGap = await snapshot();
+  assert.equal(afterGap.frames - beforeGap.frames, 1, 'gap must deliver only one RAF callback');
+  assert.ok(afterGap.y > initial.rows[0] + .75 * (initial.rows[1] - initial.rows[0]) &&
+    afterGap.y < initial.rows[1], 'a late frame uses elapsed time, not callback count');
+  await key('ArrowDown');
+  const newTarget = await snapshot();
+  near(newTarget.y,afterGap.y,'first retarget after gap starts where the marker is');
+  assert.equal(newTarget.checked,2);
+  await skip(48);
+  const again = await snapshot();
+  assert.ok(again.y > afterGap.y && again.y < initial.rows[2], 'new target is in flight');
+  await key('ArrowUp');
+  await key('ArrowUp');
+  const latest = await snapshot();
+  near(latest.y,again.y,'coalesced retarget must not reset position');
+  assert.equal(latest.checked,0);
+  assert.equal(latest.focused,0);
+  assert.equal(latest.pending,1,'only the newest intent owns RAF');
+  await skip(330);
+  const end = await snapshot();
+  near(end.y,initial.rows[0],'first callback past the deadline settles at newest target');
+  assert.equal(end.frames - latest.frames,1,'the resume got one callback, not replayed frames');
+  assert.equal(end.pending,0,'no pending motion after late settlement');
+  await advance(128);
+  const idle = await snapshot();
+  assert.equal(idle.frames,end.frames,'no older queued motion after late settlement');
+  near(idle.y,initial.rows[0],'late callbacks cannot move the settled marker');
+}
+
 async function main() {
   const name = process.argv[2] || 'chromium';
   const engine = {chromium,webkit}[name];
@@ -124,13 +161,16 @@ async function main() {
     { executablePath:process.env.CHROMIUM_EXECUTABLE } : {});
   try {
     for (const width of [320,960]) {
-      for (const scenario of [motion,liveReduce]) await fixture(browser,source,scenario,width);
-      console.log('PASS',name,width,'RAF geometry, reverse, idle and reduced motion');
+      for (const scenario of [motion,liveReduce,droppedFrames]) await fixture(browser,source,scenario,width);
+      console.log('PASS',name,width,'RAF geometry, reverse, frame gaps, idle and reduced motion');
     }
     for (const [label,anchor,replacement,scenario,pattern] of [
       ['snap','const from = position;','if (true) { paint(goal); return; } const from = position;',motion,/initial trigger does not snap/],
       ['jump on reversal','const from = position;','if (goal < position) paint(goal); const from = position;',motion,/retarget must continue/],
       ['idle loop','if (fraction < 1) frame =','if (true) frame =',motion,/no queued RAF/],
+      ['frame count instead of elapsed time','function animate(now) {\n      frame = 0;\n      const fraction = Math.max(0, Math.min(1, (now - started) / 220));',
+        'let frames = 0; function animate(now) {\n      frame = 0;\n      const fraction = Math.min(1, ++frames / 14);',droppedFrames,/a late frame uses elapsed time/],
+      ['duplicate owners','function move(goal) {\n    stop();','function move(goal) {\n    /* old callback not cancelled */',droppedFrames,/only the newest intent owns RAF/],
       ['ignores live reduce',"reduce.addEventListener('change', preferenceChanged);","/* disconnected preference listener */",liveReduce,/live reduced motion settles/],
     ]) {
       const altered = source.replace(anchor,replacement);

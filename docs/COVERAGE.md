@@ -257,3 +257,5 @@ v0.2.94 观测 [上游 main `d08c390`](https://github.com/yetone/magpie/commit/d
 v0.2.95 观测 [上游 main `98aa7c5`](https://github.com/yetone/magpie/commit/98aa7c50329c9e9c329aaab504f799a1fd13f409)，fork 仍在 `7a22122`。[TodoMVC 隔离校准](../benchmarks/TODOMVC-TRANSFER.md#双引擎隔离校准v0295)把具名编辑、返焦与真实路由拆开验收，每引擎 26 项全过且检出三种坏例。这是人工迁移的单流程证据，不是 Agent 自动选用或有无技能对照；下一轮优先清点成熟度尚缺证据，补测一个与动效或真实宿主有关的关键缺口。
 
 v0.2.96 观测 [上游 main `9341157`](https://github.com/yetone/magpie/commit/9341157ed3a216afb22ac30d00bae01c865e2233)，fork 仍在 `7a22122`。重新核对 [固定版本 navlamp](https://github.com/yetone/magpie/blob/7a221222aba91424976620debf5dfd2fc5acce59/internal/gui/assets/navlamp.js#L24-L67) 的 RAF 路径。[脚本逐帧验收](../skills/magpie-motion/references/frame-sampled-marker.md)拓宽独立示例的运动观察范围，不将此结果当作真实项目的合成/帧率。下一轮优先检查在低刷新或丢帧条件下，时间驱动的标记能否继续跟住最新意图。
+
+v0.2.97 观测 [上游 main `5dd91c8`](https://github.com/yetone/magpie/commit/5dd91c8b373c35d68f370cb1acb3b6fe976c9feb)，fork 仍在 `7a22122`。[跨帧验收](../skills/magpie-motion/references/frame-sampled-marker.md#回调稀疏时的时间与所有权)明确分开上游按回调追随与原创的定时轨迹，并覆盖旧回调竞争。未实测系统休眠或真实后台恢复；下一轮验证动效已中断时页面恢复是否重新对准，而不把模拟生命周期写成设备验证。
