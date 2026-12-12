@@ -33,6 +33,16 @@ class OfflinePackTest(unittest.TestCase):
                 self.assertIsNone(archive.testzip())
                 self.assertTrue(all(p.startswith(PREFIX + "/") for p in archive.namelist()))
                 self.assertFalse(any("__pycache__" in p or p.endswith(".pyc") for p in archive.namelist()))
+                # Some executable entry points are only shown in fenced commands,
+                # which the onboarding link checker intentionally does not parse.
+                required_probes = (
+                    "benchmarks/wait-cue/check.cjs",
+                    "benchmarks/wait-cue/ax-check.cjs",
+                    "skills/magpie-interaction/tests/manual-tab-ime.cjs",
+                    "tests/magpie_router_probe.py",
+                )
+                for name in required_probes:
+                    self.assertIn(f"{PREFIX}/{name}", archive.namelist())
                 archive.extractall(base)
             unpacked = base / PREFIX
             for test in ("tests/check_pack.py", "tests/check_quickstart.py"):

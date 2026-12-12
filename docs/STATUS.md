@@ -1,16 +1,16 @@
-# 当前完成度：可用于项目，调用效果尚未验收完
+# 当前完成度：可以在项目里试用，尚未证明模型会做得更好
 
-不要把「检索到目录」「真的调用」「生成结果更好」合并成一项。下面是可在仓库中复核的实测范围。
+先分开看三个问题：**装进去能不能发现、模型有没有读正文、读过以后成品有没有更好。**
 
-| 验收项 | 已有证据 | 仍缺什么 |
+| 验收项 | 已有证据 | 尚未证明 |
 |---|---|---|
-| 七个 Skills 与统一入口 | [源码覆盖](COVERAGE.md)、[安装与升级](INSTALL.md)、首读体积检查 | 不从文件数量推断覆盖所有界面 |
-| 双引擎动效和键盘 | [50 个浏览器入口](BROWSER-TESTS.md)，包括反转、减动、历史恢复；各入口如实区分引擎与边界 | 真 Windows 宿主、读屏、设备帧率和实际 BFCache 命中未验 |
-| 跨应用迁移 | [Nexus Docs](../benchmarks/NEXUS-FLOW-AB.md) 和 [TodoMVC](../benchmarks/TODOMVC-TRANSFER.md) 都有独立基线与人工校准 | 只覆盖明确流程，不是整站验收或模型提升 |
-| Windows 安装文档与宿主发现 | [Codex / Claude Code / OpenCode](INSTALL.md) 已在隔离 Linux 发现七项；Magpie CLI 的桥接实测到 Codex 发现 | 实际 Windows 安装、各宿主自动选择、可复跑的同模型配对 |
-| 真实宿主调用 | [OpenCode 点名加载 Motion](../benchmarks/OPENCODE-TOOL-CALL.md)，本地模型工具回执与安装正文一致 | [不点名试点](../benchmarks/OPENCODE-AUTO-ROUTE.md)装包但未调用；通用提醒触发 Interaction 三次，未选 Motion。其他三条宿主链路未做同类实测 |
-| 生成质量归因 | [本地 Qwen 上下文试验](../benchmarks/NEXUS-LOCAL-CONTEXT.md)记录真实失败，没有把手写校准计作模型 | 同宿主、同模型、同预算、无额外付费的配对尚未完成 |
+| 七个 Skills 与统一入口 | [源码证据](COVERAGE.md)、[安装与离线升级](INSTALL.md)、首读体积检查 | 不宣称覆盖所有界面 |
+| 浏览器中的 UI 行为 | [Chromium / WebKit 回归](BROWSER-TESTS.md)覆盖动效反转、减动、键盘、窄屏等；[等待提示](../benchmarks/WAIT-CUE.md)验了 Chromium 无障碍树；[编辑与组词](../skills/magpie-interaction/references/manual-tab-load.md)验了 Chromium 组合输入 | Firefox 153 在已记录的 Linux 环境启动被阻塞；Windows 原生宿主、操作系统输入法、实际读屏、设备帧率和 BFCache 命中未验 |
+| 跨应用迁移 | [Nexus Docs](../benchmarks/NEXUS-FLOW-AB.md)与 [TodoMVC](../benchmarks/TODOMVC-TRANSFER.md)都有独立基线和人工校准 | 不是整站验收，也不是模型提升 |
+| 宿主安装、实际发现 | [Codex、Claude Code、OpenCode](INSTALL.md)在隔离 Linux 发现七项；Magpie 项目分发与 Codex / OpenCode 的 Router 差异另有真实 CLI 复验 | Windows 原生安装、其他宿主的全分发矩阵 |
+| 模型确实读了 Skill | [OpenCode 点名 Motion](../benchmarks/OPENCODE-TOOL-CALL.md)核对返回正文和安装文件一致；[不点名试点](../benchmarks/OPENCODE-AUTO-ROUTE.md)发现七项却没调用；[只提供 Motion](../benchmarks/OPENCODE-MOTION-ONLY.md)读对一次但未答题 | 不默认认为装上就会自动选对，其他宿主没有同等级真实调用证据 |
+| 生成质量 | [本地 Qwen 窄屏对照](../benchmarks/NEXUS-LAYOUT-PAIR.md)有无 Layout 摘录均为 0/3；[完整 Vue 题](../benchmarks/NEXUS-LOCAL-CONTEXT.md)也记录了失败 | [强模型 Codex 正式对照](../benchmarks/NEXUS-FLOW-AB.md)仍为 0/6；隔离 CLI 没有可核实的无额外付费额度，不用小模型的失败替代该结论 |
 
-推荐现在装到一个临时或低风险项目，先让 Agent 评审一个已有的弹窗或侧栏。要验证有没有实际调用，查运行日志中的工具和返回内容，别只看自然语言里说「已加载」。要评估有没有提升，记录相同提示的无技能对照、实际浏览器结果和失败原因。
+**现在怎么用：** 先装到目标项目，而不是全局。给 Agent 一个具体 UI 任务，点名一个主 Skill，并给出你能复验的条件，例如「快速关开不会闪回、减少动态效果下仍可用、键盘关闭会回焦」。查实际 Skill 文件读取，再用浏览器检查产出；一句「已加载」不算证据。
 
-[调整两条描述](../benchmarks/OPENCODE-DESCRIPTION-SCOPE.md)仍未解决错选或重复加载，候选未发布。[只在项目提供 Motion](../benchmarks/OPENCODE-MOTION-ONLY.md)时，这组回放只调用一次且正常退出，但末条未回答任务。OpenCode 首次真实调用的正文核对通过，但答复没有遵守「开启减动效立即落定，解除不重播」。因此，真实工具调用只是通过了一层，不是「完全体」。
+保留后续验收：有可核实的无额外付费环境时，再做同模型、同题、同预算的实际改码对照；Windows 原生安装和真实辅助技术由可用宿主单独验证。例子可用不等于模型已经证明有效。

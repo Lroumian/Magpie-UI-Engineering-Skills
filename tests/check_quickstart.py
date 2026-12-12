@@ -8,7 +8,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def validate(root):
     checked = 0
-    for source in (root / "README.md", root / "docs/INSTALL.md", root / "docs/DEMO.md", root / "benchmarks/SCREENSHOTS.md"):
+    sources = (
+        "README.md", "docs/INSTALL.md", "docs/DEMO.md", "docs/STATUS.md",
+        "benchmarks/SCREENSHOTS.md", "benchmarks/WAIT-CUE.md",
+        "benchmarks/NEXUS-LOCAL-CONTEXT.md", "benchmarks/NEXUS-LAYOUT-PAIR.md",
+        "skills/magpie-interaction/references/manual-tab-load.md",
+    )
+    for name in sources:
+        source = root / name
         markdown = source.read_text(encoding="utf-8")
         body = re.sub(r"(?ms)^```[^\n]*\n.*?^```[^\n]*$", "", markdown)
         refs = re.findall(r"\[[^\]\n]*\]\(([^)\s]+)\)", body)

@@ -4,6 +4,7 @@ CHANGELOG.md
 README.md
 benchmarks/DISCLOSURE-PERF.md
 benchmarks/NEXUS-FLOW-AB.md
+benchmarks/NEXUS-LAYOUT-PAIR.md
 benchmarks/NEXUS-LOCAL-CONTEXT.md
 benchmarks/OPENCODE-AUTO-ROUTE.md
 benchmarks/OPENCODE-DESCRIPTION-SCOPE.md
@@ -13,6 +14,7 @@ benchmarks/PROTOCOL.md
 benchmarks/REVIEW.md
 benchmarks/SCREENSHOTS.md
 benchmarks/TODOMVC-TRANSFER.md
+benchmarks/WAIT-CUE.md
 benchmarks/archive.test.cjs
 benchmarks/capture.cjs
 benchmarks/disclosure-perf.cjs
@@ -27,6 +29,7 @@ benchmarks/opencode-skill-receipt.cjs
 benchmarks/replay.py
 benchmarks/results/disclosure-light-linux-chromium140.json
 benchmarks/results/disclosure-linux-chromium140.json
+benchmarks/results/nexus-layout-local-pair.json
 benchmarks/results/nexus-local-qwen15b-linux.json
 benchmarks/results/nexus-local-qwen7b-linux.json
 benchmarks/results/opencode-auto-route-pair.json
@@ -54,6 +57,9 @@ benchmarks/test_opencode_prepare_probe.py
 benchmarks/test_replay.py
 benchmarks/test_review.py
 benchmarks/todomvc-edit-check.cjs
+benchmarks/wait-cue/ax-check.cjs
+benchmarks/wait-cue/check.cjs
+benchmarks/wait-cue/index.html
 docs/BROWSER-TESTS.md
 docs/CONTEXT-BUDGET.md
 docs/COVERAGE.md
@@ -170,6 +176,7 @@ skills/magpie-interaction/tests/copy-recovery.cjs
 skills/magpie-interaction/tests/intentional-reveal.cjs
 skills/magpie-interaction/tests/layered-menu.cjs
 skills/magpie-interaction/tests/live-hover.cjs
+skills/magpie-interaction/tests/manual-tab-ime.cjs
 skills/magpie-interaction/tests/manual-tab-load.cjs
 skills/magpie-interaction/tests/parallel-cancel.cjs
 skills/magpie-interaction/tests/parallel-checks.cjs
@@ -266,6 +273,7 @@ tests/codex_upgrade_discovery.py
 tests/context_test.py
 tests/install_test.py
 tests/magpie_bridge.py
+tests/magpie_router_probe.py
 tests/offline_pack_test.py
 tests/opencode_upgrade_discovery.py
 tests/skill_trace_test.py
