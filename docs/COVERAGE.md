@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.75
+# 覆盖状态 / v0.2.76
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -189,3 +189,7 @@ v0.2.62 上游前进四个提交至 [81e3f13](https://github.com/yetone/magpie/c
 ### v0.2.75：Claude Code 升级后的项目发现
 
 [官方项目技能路径](https://code.claude.com/docs/en/skills)是来源范围；证据为 Linux 隔离配置下 Claude Code 2.1.337 的真实初始化命令目录。对 [v0.2.68 技能目录](https://github.com/Lroumian/Magpie-UI-Engineering-Skills/tree/9d2c57d7c11483c65b91f53cce6b7d71a678ff2a/skills)实测 7 → 7 → 6 → 7，邻近项目 0。仅核对项目来源标签，不主张绝对路径、插件市场升级或模型调用。读取 [上游 `b174e35` 的变更清单](https://github.com/yetone/magpie/compare/80728fafec8f6fa67e5efe6a8ef078d53f38bd07...b174e35f7752ea31533389230929f6441fdcfc82)，fork 仍在 `7a22122`。下一轮回到 GUI，优先检查备份同步界面的状态切换与反馈连续性；不从变更文件名推断交互行为。
+
+### v0.2.76：备份同步验证的状态与动效
+
+[上游浏览器交接与轮询](https://github.com/yetone/magpie/blob/b174e35f7752ea31533389230929f6441fdcfc82/internal/gui/assets/syncfiles.js#L69-L107)及[拒绝与关闭的测试](https://github.com/yetone/magpie/blob/b174e35f7752ea31533389230929f6441fdcfc82/internal/gui/tests/gdrive-sync.test.cjs#L199-L219)为源码依据；[独立规则与验证](../skills/magpie-interaction/references/sync-handoff.md)额外包含跨次晚到回执、稳定状态区域和减动效。上游 main 本轮观测为 `99be47a`，fork 仍为 `7a22122`；以上行为仅绑定已读快照。下一轮核对保存前预览与当前已保存目标并存时，怎样呈现差异和错误。

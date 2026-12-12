@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backup destination · Studio Console</title>
+<style>
+  :root{color-scheme:light dark;--bg:#eef2ef;--surface:#fff;--ink:#19251f;--muted:#526359;--line:#d0dcd4;--well:#edf3ef;--accent:#175a41;--accent-text:#fff;--focus:#23674c}
+  @media(prefers-color-scheme:dark){:root{--bg:#121b17;--surface:#1a2820;--ink:#edf4ef;--muted:#b0c6b8;--line:#42554a;--well:#21342a;--accent:#a6e0b9;--accent-text:#13291e;--focus:#a6e0b9}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+  main{max-inline-size:45rem;margin:clamp(1rem,8vw,5rem) auto;padding-inline:1rem}
+  h1,h2,p{margin:0} h1{font-size:clamp(1.65rem,5vw,2.4rem);line-height:1.15;letter-spacing:-.03em}
+  h2{font-size:1.2rem} .muted,small{color:var(--muted)}
+  .eyebrow{font-size:.73rem;font-weight:720;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-block-end:.65rem}
+  .summary,dialog{background:var(--surface);border:1px solid var(--line);border-radius:1rem}
+  .summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1.15rem;margin-block-start:1.5rem}
+  #saved-destination{overflow-wrap:anywhere}
+  dialog{inline-size:min(33rem,calc(100% - 1.5rem));max-block-size:calc(100% - 1.5rem);padding:0;color:var(--ink);box-shadow:0 1.25rem 4rem #0003}
+  dialog::backdrop{background:#08181088}
+  dialog header,dialog section,dialog footer{padding:1rem}
+  dialog header,dialog footer{border-block-end:1px solid var(--line)}
+  dialog footer{border-block-end:0;border-block-start:1px solid var(--line);justify-content:flex-end}
+  label{display:grid;gap:.25rem;margin-block-end:.75rem;font-weight:600}
+  button,input,select{font:inherit;border:1px solid var(--line);border-radius:.55rem;background:var(--surface);color:var(--ink);padding:.45rem .65rem;min-block-size:2.55rem;max-inline-size:100%}
+  button:not(:disabled){cursor:pointer} button:disabled{opacity:.52}
+  :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .primary{color:var(--accent-text);background:var(--accent);border-color:var(--accent);font-weight:650}
+  .actions,footer{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
+  .status{display:flex;align-items:flex-start;gap:.6rem;min-block-size:4.65rem;padding:.7rem;margin-block:.75rem;background:var(--well);border-radius:.65rem}
+  .activity-dot{flex:0 0 .55rem;block-size:.55rem;border-radius:50%;background:var(--focus);margin-block-start:.44rem}
+  [data-phase="pending"] .activity-dot{animation:breathe .95s ease-in-out infinite alternate}
+  @keyframes breathe{to{opacity:.42}}
+  @media(prefers-reduced-motion:reduce){[data-phase="pending"] .activity-dot{animation:none}}
+</style>
+<main>
+  <p class="eyebrow">Studio console / Data</p>
+  <h1>Backup destination</h1>
+  <p class="muted">Verify changes before saving a new destination.</p>
+  <article class="summary">
+    <div><small>Saved destination</small><h2 id="saved-destination">Team archive</h2></div>
+    <button id="open" class="primary">Edit backup destination</button>
+  </article>
+</main>
+<dialog id="editor" aria-labelledby="editor-title">
+  <header><p class="eyebrow">Backup settings</p><h2 id="editor-title">Edit destination</h2></header>
+  <section aria-label="Draft destination">
+    <label>Backup folder<input id="folder" autocomplete="off" maxlength="80" autofocus></label>
+    <label>Simulated provider reply<select id="reply"><option value="accept">Accept</option><option value="reject">Decline</option></select></label>
+    <div class="status" id="indicator" data-phase="idle"><span class="activity-dot" aria-hidden="true"></span><p id="status" role="status">Not verified.</p></div>
+    <div class="actions"><button id="verify">Verify destination</button><button id="cancel-test" disabled>Cancel verification</button></div>
+  </section>
+  <footer><button id="close">Discard and close</button><button id="save" class="primary" disabled>Save destination</button></footer>
+</dialog>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const editor = byId('editor'), open = byId('open'), folder = byId('folder'), reply = byId('reply');
+const verify = byId('verify'), cancel = byId('cancel-test'), save = byId('save');
+const status = byId('status'), indicator = byId('indicator'), saved = byId('saved-destination');
+let revision = 0, phase = 'idle', verified = null;
+
+function paint(next, message) {
+  phase = next;
+  indicator.dataset.phase = next;
+  status.textContent = message;
+  verify.setAttribute('aria-disabled', String(next === 'pending'));
+  cancel.disabled = next !== 'pending';
+  save.disabled = next !== 'verified';
+}
+function invalidate(message) {
+  revision++;
+  verified = null;
+  paint('idle', message);
+}
+function shut() {
+  invalidate('Not verified.');
+  editor.close();
+  open.focus();
+}
+open.addEventListener('click', () => {
+  folder.value = saved.textContent;
+  reply.value = 'accept';
+  invalidate('Not verified.');
+  editor.showModal();
+  folder.focus();
+});
+editor.addEventListener('cancel', event => { event.preventDefault(); shut(); });
+byId('close').addEventListener('click', shut);
+folder.addEventListener('input', () => {
+  if (phase !== 'idle') invalidate('Folder changed. Verify it again.');
+});
+cancel.addEventListener('click', () => {
+  invalidate('Verification cancelled. Draft kept.');
+  verify.focus();
+});
+verify.addEventListener('click', () => {
+  if (phase === 'pending') return;
+  const snapshot = folder.value.trim();
+  if (!snapshot) {
+    invalidate('Enter a backup folder first.');
+    folder.focus();
+    return;
+  }
+  verified = null;
+  const ticket = ++revision;
+  const accepted = reply.value === 'accept';
+  paint('pending', 'Waiting for the simulated provider…');
+  // The fixture intentionally delivers queued callbacks after cancellation.
+  setTimeout(() => {
+    if (ticket !== revision || !editor.open) return;
+    if (!accepted) {
+      paint('rejected', 'Provider declined. Draft kept.');
+      return;
+    }
+    verified = snapshot;
+    paint('verified', 'Destination verified, not saved.');
+  }, 600);
+});
+save.addEventListener('click', () => {
+  if (phase !== 'verified' || verified !== folder.value.trim()) return;
+  saved.textContent = verified;
+  shut();
+});
+</script>
+</html>
