@@ -213,6 +213,7 @@ skills/magpie-motion/tests/dialog-fallback.cjs
 skills/magpie-motion/tests/disclosure-light.cjs
 skills/magpie-motion/tests/disclosure-shell.cjs
 skills/magpie-motion/tests/eased-reversal.cjs
+skills/magpie-motion/tests/frame-history.cjs
 skills/magpie-motion/tests/frame-sampled-marker.cjs
 skills/magpie-motion/tests/host-layer-lifecycle.cjs
 skills/magpie-motion/tests/launch-browser.cjs

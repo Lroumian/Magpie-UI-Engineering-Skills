@@ -53,6 +53,7 @@
   const offset = label => label.offsetTop;
   let frame = 0;
   let position = 0;
+  let suspended = false;
   function paint(value) {
     position = value;
     marker.style.transform = 'translateY(' + value + 'px)';
@@ -63,6 +64,7 @@
   }
   function move(goal) {
     stop();
+    if (suspended) return;
     if (reduce.matches || Math.abs(goal - position) < 0.01) {
       paint(goal);
       return;
@@ -79,7 +81,7 @@
     frame = requestAnimationFrame(animate);
   }
   function preferenceChanged() {
-    if (!reduce.matches) return;
+    if (suspended || !reduce.matches) return;
     stop();
     paint(offset(current()));
   }
@@ -87,12 +89,23 @@
   reduce.addEventListener('change', preferenceChanged);
   let railWidth = rail.clientWidth;
   window.addEventListener('resize', () => {
-    if (railWidth === rail.clientWidth) return;
+    if (suspended || railWidth === rail.clientWidth) return;
     railWidth = rail.clientWidth;
     stop();
     paint(offset(current()));
   });
-  window.addEventListener('pagehide', stop);
+  function suspend() {
+    suspended = true;
+    stop();
+  }
+  function restore() {
+    suspended = false;
+    railWidth = rail.clientWidth;
+    stop();
+    paint(offset(current()));
+  }
+  window.addEventListener('pagehide', suspend);
+  window.addEventListener('pageshow', restore);
   paint(offset(current()));
   marker.hidden = false;
 </script>

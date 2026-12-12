@@ -40,6 +40,14 @@ async function fixture(browser, text, scenario, width = 320, reducedMotion = 'no
       key: key => page.keyboard.press(key),
       advance: ms => page.clock.runFor(ms),
       skip: ms => page.clock.fastForward(ms),
+      lifecycle: (name, persisted) => page.evaluate(({name,persisted}) => {
+        window.dispatchEvent(new PageTransitionEvent(name, { persisted }));
+      }, {name,persisted}),
+      setChoice: value => page.evaluate(value => {
+        const option = [...document.querySelectorAll('.rail input')][value];
+        option.checked = true;
+        option.dispatchEvent(new Event('change', { bubbles:true }));
+      }, value),
       reduce: async reducedMotion => {
         await page.evaluate(() => {
           window.preferenceEvent = new Promise(resolve =>
@@ -152,6 +160,39 @@ async function droppedFrames({snapshot,key,advance,skip}) {
   near(idle.y,initial.rows[0],'late callbacks cannot move the settled marker');
 }
 
+async function restore({snapshot,key,advance,skip,lifecycle,setChoice}) {
+  await key('Tab');
+  await key('ArrowDown');
+  await advance(64);
+  const beforeHide = await snapshot();
+  assert.ok(beforeHide.y > beforeHide.rows[0]+2 && beforeHide.y < beforeHide.rows[1]-2);
+  await lifecycle('pagehide',true);
+  const hidden = await snapshot();
+  assert.equal(hidden.pending,0,'leaving must cancel the pending callback');
+  await setChoice(2); // Simulate retained DOM state changing; not a real input while cached.
+  const hiddenUpdate = await snapshot();
+  assert.equal(hiddenUpdate.checked,2);
+  assert.equal(hiddenUpdate.pending,0,'suspended page must not schedule motion');
+  await skip(500);
+  const stillHidden = await snapshot();
+  assert.equal(stillHidden.frames,beforeHide.frames,'leaving disconnects the old frame work');
+  near(stillHidden.y,beforeHide.y,'do not paint while suspended');
+  await lifecycle('pageshow',true);
+  const restored = await snapshot();
+  near(restored.y,restored.rows[2],'restoring must align with the actual current selection');
+  assert.equal(restored.focused,beforeHide.focused,'restoring decoration must not steal focus');
+  assert.equal(restored.checked,2);
+  assert.equal(restored.pending,0,'restoring must not animate from the stale position');
+  await advance(160);
+  assert.equal((await snapshot()).frames,restored.frames,'restore has no frame replay');
+  await setChoice(0);
+  const newIntent = await snapshot();
+  assert.equal(newIntent.pending,1,'fresh input after restoring can animate');
+  near(newIntent.y,restored.y,'fresh input starts at the restored geometry');
+  await advance(250);
+  near((await snapshot()).y,restored.rows[0],'fresh input settles normally');
+}
+
 async function main() {
   const name = process.argv[2] || 'chromium';
   const engine = {chromium,webkit}[name];
@@ -161,8 +202,8 @@ async function main() {
     { executablePath:process.env.CHROMIUM_EXECUTABLE } : {});
   try {
     for (const width of [320,960]) {
-      for (const scenario of [motion,liveReduce,droppedFrames]) await fixture(browser,source,scenario,width);
-      console.log('PASS',name,width,'RAF geometry, reverse, frame gaps, idle and reduced motion');
+      for (const scenario of [motion,liveReduce,droppedFrames,restore]) await fixture(browser,source,scenario,width);
+      console.log('PASS',name,width,'RAF geometry, reverse, frame gaps, restore, idle and reduced motion');
     }
     for (const [label,anchor,replacement,scenario,pattern] of [
       ['snap','const from = position;','if (true) { paint(goal); return; } const from = position;',motion,/initial trigger does not snap/],
@@ -171,6 +212,9 @@ async function main() {
       ['frame count instead of elapsed time','function animate(now) {\n      frame = 0;\n      const fraction = Math.max(0, Math.min(1, (now - started) / 220));',
         'let frames = 0; function animate(now) {\n      frame = 0;\n      const fraction = Math.min(1, ++frames / 14);',droppedFrames,/a late frame uses elapsed time/],
       ['duplicate owners','function move(goal) {\n    stop();','function move(goal) {\n    /* old callback not cancelled */',droppedFrames,/only the newest intent owns RAF/],
+      ['keeps old frame when leaving','suspended = true;\n    stop();','suspended = true;',restore,/leaving must cancel/],
+      ['requeues while suspended','    if (suspended) return;','    /* suspension ignored */',restore,/suspended page must not schedule/],
+      ['leaves frozen position on return',"window.addEventListener('pageshow', restore);","/* restore listener disconnected */",restore,/restoring must align/],
       ['ignores live reduce',"reduce.addEventListener('change', preferenceChanged);","/* disconnected preference listener */",liveReduce,/live reduced motion settles/],
     ]) {
       const altered = source.replace(anchor,replacement);
