@@ -6,6 +6,7 @@ benchmarks/DISCLOSURE-PERF.md
 benchmarks/NEXUS-FLOW-AB.md
 benchmarks/NEXUS-LOCAL-CONTEXT.md
 benchmarks/OPENCODE-AUTO-ROUTE.md
+benchmarks/OPENCODE-DESCRIPTION-SCOPE.md
 benchmarks/OPENCODE-TOOL-CALL.md
 benchmarks/PROTOCOL.md
 benchmarks/REVIEW.md
@@ -30,6 +31,7 @@ benchmarks/results/nexus-local-qwen7b-linux.json
 benchmarks/results/opencode-auto-route-pair.json
 benchmarks/results/opencode-generic-hint.json
 benchmarks/results/opencode-motion-load.json
+benchmarks/results/opencode-scoped-descriptions.json
 benchmarks/results/todomvc-baseline-chromium.json
 benchmarks/results/todomvc-baseline-webkit.json
 benchmarks/results/todomvc-calibration.json
@@ -38,6 +40,7 @@ benchmarks/smoke.py
 benchmarks/tasks/archive.md
 benchmarks/tasks/nexus-flow-tabs.md
 benchmarks/tasks/opencode-drawer-route.txt
+benchmarks/tasks/opencode-route-descriptions.json
 benchmarks/tasks/overlay.md
 benchmarks/tasks/queue.md
 benchmarks/tasks/todomvc-edit.md

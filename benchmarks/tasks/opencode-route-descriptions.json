@@ -1,0 +1,4 @@
+{
+  "magpie-motion": "Use for UI motion behavior: switching reduced motion during playback, interrupting and reversing enter/exit transitions, timing, and motion performance. Includes keyboard-triggered motion.",
+  "magpie-interaction": "Use for keyboard controls, focus and restoration, menu or dialog semantics, drag reorder, and action feedback. For animation timing, reversal, or reduced motion, use magpie-motion instead."
+}

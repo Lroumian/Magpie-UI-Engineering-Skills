@@ -3,10 +3,12 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "benchmarks" / "tasks" / "opencode-drawer-route.txt"
+OVERLAY = BASE.with_name("opencode-route-descriptions.json")
 NAMES = (
     "magpie-ui-engineering", "magpie-motion", "magpie-interaction",
     "magpie-layout", "magpie-design-system", "magpie-components", "magpie-ui-review",
@@ -38,10 +40,22 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def prepare(out, variant, installed):
+def prepare(out, variant, installed, descriptions="stock"):
     base = BASE.read_bytes()
     if sha(base) != EXPECTED_BASE:
         raise ValueError("Unexpected base task bytes; do not change a frozen probe")
+    if descriptions not in ("stock", "scoped") or (descriptions == "scoped" and not installed):
+        raise ValueError("Scoped descriptions require the seven installed skills")
+    if variant not in ("plain", "generic-hint"):
+        raise ValueError("Unexpected prompt variant")
+    scope = {}
+    if descriptions == "scoped":
+        scope = json.loads(OVERLAY.read_text(encoding="utf-8"))
+        if not isinstance(scope, dict) or set(scope) != {"magpie-motion", "magpie-interaction"}:
+            raise ValueError("Unexpected scope experiment")
+        if any(not isinstance(value, str) or not value.strip() or len(value.splitlines()) != 1
+               for value in scope.values()):
+            raise ValueError("Each candidate description must be one non-empty line")
     prompt = base + (HINT if variant == "generic-hint" else b"")
     out.mkdir()
     work = out / "project"
@@ -55,9 +69,17 @@ def prepare(out, variant, installed):
         target.mkdir(parents=True)
         for name in NAMES:
             shutil.copytree(ROOT / "skills" / name, target / name)
-            skill_hashes[name] = sha((target / name / "SKILL.md").read_bytes())
+            skill = target / name / "SKILL.md"
+            original = skill.read_bytes()
+            if name in scope:
+                replacement = ("description: " + json.dumps(scope[name])).encode("utf-8")
+                changed, count = re.subn(rb"(?m)^description: [^\n]+$", lambda _: replacement, original)
+                if count != 1 or original == changed:
+                    raise ValueError(f"Unable to stage the scope experiment for {name}")
+                skill.write_bytes(changed)
+            skill_hashes[name] = sha(skill.read_bytes())
     return {
-        "variant": variant, "installed": installed, "promptSha256": sha(prompt),
+        "variant": variant, "installed": installed, "descriptions": descriptions, "promptSha256": sha(prompt),
         "hostConfigBeforeOpenCodeSha256": sha(CONFIG.encode("ascii")), "skillSha256": skill_hashes,
     }
 
@@ -67,9 +89,10 @@ def main():
     p.add_argument("output", type=Path, help="New directory whose parent already exists")
     p.add_argument("--variant", choices=["plain", "generic-hint"], required=True)
     p.add_argument("--installation", choices=["installed", "absent"], required=True)
+    p.add_argument("--descriptions", choices=["stock", "scoped"], default="stock")
     args = p.parse_args()
     try:
-        manifest = prepare(args.output, args.variant, args.installation == "installed")
+        manifest = prepare(args.output, args.variant, args.installation == "installed", args.descriptions)
     except (OSError, ValueError) as exc:
         p.error(str(exc))
     print(json.dumps(manifest, indent=2))

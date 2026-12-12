@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "toolCalls": [
+    {
+      "tool": "skill",
+      "name": "magpie-interaction",
+      "status": "completed",
+      "exactBody": true,
+      "installedSha256": "47f4b614da8d13ddae48304088c511fed0a909e90824f6a73dee8b39353e0ad9"
+    },
+    {
+      "tool": "skill",
+      "name": "magpie-interaction",
+      "status": "completed",
+      "exactBody": true,
+      "installedSha256": "47f4b614da8d13ddae48304088c511fed0a909e90824f6a73dee8b39353e0ad9"
+    },
+    {
+      "tool": "skill",
+      "name": "magpie-interaction",
+      "status": "completed",
+      "exactBody": true,
+      "installedSha256": "47f4b614da8d13ddae48304088c511fed0a909e90824f6a73dee8b39353e0ad9"
+    }
+  ],
+  "repeatedSuccessfulSkills": [
+    "magpie-interaction"
+  ],
+  "exactMotionLoaded": false,
+  "sessionErrors": 0,
+  "finalAnswerCompleted": false,
+  "finalAnswerSha256": null,
+  "host": "OpenCode 1.19.6",
+  "stockPackageCommit": "e2ceb689530fecb787eb553d9650c4cf3b184477",
+  "model": "Qwen2.5-Coder-7B-Instruct Q4_K_M; llama.cpp b6500 CPU loopback",
+  "kind": "same generic-hint prompt, two frontmatter-only changes",
+  "taskAndHost": {
+    "promptFileSha256": "e4eb8e8b1d08252c0088fe6af91b154c5517a2af6bd239b6b3b20513dbf08e13",
+    "sameHostConfigSha256": "ece256537c6f7e1cf7818ca8e771bbfca6899c5551fbb335ec9ff078a013bdad"
+  },
+  "descriptionOnlyChanges": {
+    "magpie-motion": {
+      "description": "Use for UI motion behavior: switching reduced motion during playback, interrupting and reversing enter/exit transitions, timing, and motion performance. Includes keyboard-triggered motion.",
+      "beforeSha256": "8d75c4bcb86c6bc3e5c7bc8448055d8f40c9aca137c975fda9da2c992bfbed6d",
+      "afterSha256": "75280520940119251efe5fe03694d2eea9e6ebc40de60e9c07738e624aba8bb3"
+    },
+    "magpie-interaction": {
+      "description": "Use for keyboard controls, focus and restoration, menu or dialog semantics, drag reorder, and action feedback. For animation timing, reversal, or reduced motion, use magpie-motion instead.",
+      "beforeSha256": "568289163b39d33c613935c5e613042530cb42eb9a9848df2241a215c990bb41",
+      "afterSha256": "47f4b614da8d13ddae48304088c511fed0a909e90824f6a73dee8b39353e0ad9"
+    }
+  },
+  "discoveredSkills": [
+    "magpie-components",
+    "magpie-design-system",
+    "magpie-interaction",
+    "magpie-layout",
+    "magpie-motion",
+    "magpie-ui-engineering",
+    "magpie-ui-review"
+  ],
+  "wallLimitSeconds": 420,
+  "exitCode": 124,
+  "mainStepTokens": [
+    {
+      "total": 2984,
+      "input": 2942,
+      "output": 42,
+      "reasoning": 0,
+      "cache": {
+        "write": 0,
+        "read": 0
+      }
+    },
+    {
+      "total": 4646,
+      "input": 4604,
+      "output": 42,
+      "reasoning": 0,
+      "cache": {
+        "write": 0,
+        "read": 0
+      }
+    },
+    {
+      "total": 6306,
+      "input": 6266,
+      "output": 40,
+      "reasoning": 0,
+      "cache": {
+        "write": 0,
+        "read": 0
+      }
+    }
+  ],
+  "review": {
+    "R1": "unscored",
+    "R2": "unscored",
+    "R3": "unscored",
+    "note": "No final answer before wall limit"
+  }
+}

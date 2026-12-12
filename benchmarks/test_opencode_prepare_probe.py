@@ -34,3 +34,29 @@ class ProbeTest(unittest.TestCase):
             self.assertEqual(config["permission"], {"*": "deny", "skill": "allow"})
             with self.assertRaises(FileExistsError):
                 probe.prepare(a, "plain", False)
+
+    def test_scoped_changes_only_two_descriptions(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            stock = root / "stock"
+            scoped = root / "scoped"
+            baseline = probe.prepare(stock, "generic-hint", True)
+            candidate = probe.prepare(scoped, "generic-hint", True, "scoped")
+            self.assertEqual(baseline["promptSha256"], candidate["promptSha256"])
+            self.assertEqual(baseline["hostConfigBeforeOpenCodeSha256"], candidate["hostConfigBeforeOpenCodeSha256"])
+            before = stock / "project/.opencode/skills"
+            after = scoped / "project/.opencode/skills"
+            changed = []
+            for p in sorted(before.rglob("*")):
+                if p.is_file():
+                    name = p.relative_to(before)
+                    left = p.read_bytes()
+                    right = (after / name).read_bytes()
+                    if left != right:
+                        changed.append(name.as_posix())
+                        strip = lambda data: [l for l in data.splitlines(keepends=True) if not l.startswith(b"description: ")]
+                        self.assertEqual(strip(left), strip(right))
+            self.assertEqual(changed, ["magpie-interaction/SKILL.md", "magpie-motion/SKILL.md"])
+            with self.assertRaises(ValueError):
+                probe.prepare(root / "invalid", "generic-hint", False, "scoped")
+            self.assertFalse((root / "invalid").exists())

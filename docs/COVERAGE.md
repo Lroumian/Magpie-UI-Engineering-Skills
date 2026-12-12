@@ -267,3 +267,5 @@ v0.2.99 观测 [上游 main `5b66763`](https://github.com/yetone/magpie/commit/5
 v0.2.100 观测 [上游 main `1099c5f`](https://github.com/yetone/magpie/commit/1099c5f58d97f75c47a04e9e760ae614eb89a4ce)，fork 仍在 `7a22122`。对新增六个提交检查路径，并核对 [MiniMax Code 的库目录断言](https://github.com/yetone/magpie/blob/1099c5f58d97f75c47a04e9e760ae614eb89a4ce/internal/library/minimax_skills_test.go#L8-L23)；它是 Magpie 分发映射证据，不代表工具实际加载或 UI 行为结论。[OpenCode 单对实测](../benchmarks/OPENCODE-AUTO-ROUTE.md) 两组均无调用，区分目录发现、正文与答题。下轮只加通用的技能查阅提示，不点名，检验选择行为。
 
 v0.2.101 观测 [上游 main `3e5d6c0`](https://github.com/yetone/magpie/commit/3e5d6c017baca9132da41f349a7cca3a47e0c835)，fork 仍在 `7a22122`。核对 [Library 分发文档](https://github.com/yetone/magpie/blob/3e5d6c017baca9132da41f349a7cca3a47e0c835/docs/subsystems/library.md#L122-L128)仍区分落盘与目标工具，[OpenCode 通用提示](../benchmarks/OPENCODE-AUTO-ROUTE.md#仅加一句通用提醒)实测调用相邻的 Interaction，但没有 Motion。下一轮只调整两个技能的任务描述，在隔离项目按同提示对照，未确认之前不改正式路由。
+
+v0.2.102 再查上游仍为 [`3e5d6c0`](https://github.com/yetone/magpie/commit/3e5d6c017baca9132da41f349a7cca3a47e0c835)，fork `7a22122`，没有新的上游行为结论。[两条技能描述的隔离实测](../benchmarks/OPENCODE-DESCRIPTION-SCOPE.md)同题同宿主重复了误选与超时；未推送候选描述到正式技能。下一轮测试只暴露 Motion 的显式限制，不将其记作自主选择。
