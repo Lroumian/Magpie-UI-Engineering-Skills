@@ -102,6 +102,62 @@ async function safety(page, key, status) {
   await state(page, 'archive', 'pane-archive');
 }
 
+async function editing(page, key, status) {
+  await key('Tab');
+  await key('End');
+  await key('Enter');
+  await key('Tab'); // still the selected Overview pane
+  await key('Tab'); // native textarea before the request resolves
+  await state(page, 'overview', 'draft-note');
+  await page.keyboard.insertText('Check rotation notes');
+  await key('Shift+ArrowLeft');
+  const editor = page.locator('#draft-note');
+  const selection = () => editor.evaluate(el => [el.selectionStart, el.selectionEnd]);
+  const before = await selection();
+  assert.ok(before[1] > before[0], 'test requires a live text selection');
+  const position = () => editor.evaluate(el => {
+    const {x, y, width, height} = el.getBoundingClientRect();
+    return [x, y, width, height];
+  });
+  const beforeRect = await position();
+  await page.clock.runFor(500);
+  await state(page, 'overview', 'draft-note');
+  assert.deepEqual(await position(), beforeRect, 'ready feedback must not push the active editor');
+  assert.deepEqual(await selection(), before, 'a ready panel must not move the text selection');
+  assert.equal(await status(), 'Archive ready. Open it when you finish editing.');
+  await key('Tab'); // the ready action follows the editor
+  const confirm = page.getByRole('button', { name: 'Open Archive' });
+  assert.equal(await confirm.evaluate(el => document.activeElement === el), true);
+  await key('Enter');
+  await state(page, 'archive', 'pane-archive');
+  assert.equal(await confirm.count(), 0);
+  await key('Shift+Tab');
+  await key('Home');
+  await key('Enter');
+  await page.clock.runFor(500);
+  await state(page, 'overview', 'tab-overview');
+  assert.equal(await editor.inputValue(), 'Check rotation notes');
+}
+
+async function clearReady(page, key, status) {
+  await key('Tab');
+  await key('End');
+  await key('Enter');
+  await key('Tab');
+  await key('Tab');
+  await page.keyboard.insertText('Draft survives cancellation');
+  await page.clock.runFor(500);
+  const confirm = page.getByRole('button', { name: 'Open Archive' });
+  assert.equal(await confirm.count(), 1);
+  await key('Shift+Tab');
+  await key('Shift+Tab');
+  await key('Enter');
+  assert.equal(await confirm.count(), 0, 'new intent must discard a ready handoff');
+  assert.equal(await status(), '');
+  await state(page, 'overview', 'tab-overview');
+  assert.equal(await page.locator('#draft-note').inputValue(), 'Draft survives cancellation');
+}
+
 async function main() {
   const name = process.argv[2] || 'chromium';
   const engine = { chromium, webkit }[name];
@@ -110,13 +166,14 @@ async function main() {
   const browser = await engine.launch({ executablePath: name === 'chromium' ? process.env.CHROMIUM_EXECUTABLE : undefined });
   try {
     for (const width of [320,960]) for (const color of ['light','dark']) {
-      for (const scenario of [latest,retry,lateSuccess,safety]) await fixture(browser,html,scenario,width,color);
-      console.log('PASS',name,width,color,'latest intent, retry, cancellation and focus');
+      for (const scenario of [latest,retry,lateSuccess,safety,editing,clearReady]) await fixture(browser,html,scenario,width,color);
+      console.log('PASS',name,width,color,'latest intent, retry, cancellation, caret and draft');
     }
     for (const [label, from, to, pattern, scenario] of [
       ['navigation fetches','target.focus();','target.focus(); activate(target);',/focus alone must not request content/,latest],
       ['stale status','if (ticket !== revision) return;', '/* stale completion now runs */',/stale completion must not overwrite current status/,latest],
       ['stale panel','if (ticket !== revision) return;', '/* stale completion now runs */',/selection must match latest committed panel/,lateSuccess],
+      ['unfinished editing ignored','ready && editorIsActive()', 'ready && false',/selection must match latest committed panel/,editing],
     ]) {
       const broken = html.replace(from,to);
       assert.notEqual(broken,html);
