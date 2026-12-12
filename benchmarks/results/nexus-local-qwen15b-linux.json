@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "type": "isolated-text-context-model-run",
+  "frozen": {
+    "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "model_commit": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+    "runtime": "6500 (a7a98e0f)",
+    "plan": [
+      [
+        "K4P",
+        "A",
+        19
+      ],
+      [
+        "T7Q",
+        "B",
+        19
+      ],
+      [
+        "B8E",
+        "B",
+        37
+      ],
+      [
+        "J2Z",
+        "A",
+        37
+      ],
+      [
+        "H6C",
+        "B",
+        83
+      ],
+      [
+        "M3W",
+        "A",
+        83
+      ]
+    ],
+    "task_sha256": "378b5c55dcd5b3a6d0e6bd4a2112d298fe1db35168901c5496eb947bf4bf2c72",
+    "project_source_sha256": "1e427c1829328da0d10e4397fae45a6de3c981a3b967d2aeb5071a83ef7e36dc",
+    "context_sha256": "13981bd1669b97224ebeb129dd1e2bee8b6f23dab04305e3d7c92ef888f5f41e",
+    "inputs": {
+      "A": "981e9f95a0e276d28cc995a72bfcb892009c196c1f926d2ee3e36ab89edf1fdf",
+      "B": "3db78b49d9be423c5cc04a025268a5c766a73a609e98d22444fe13d5c682e571"
+    },
+    "output_max": 2200,
+    "context_max": 8192,
+    "temperature": 0.35,
+    "threads": 4,
+    "timeout_seconds": 150
+  },
+  "samples": [
+    {
+      "exit": 0,
+      "elapsed_seconds": 76.9,
+      "raw_bytes": 4219,
+      "raw_sha256": "496e4d7a0d279ddcea21c321f0f8c35aedf72c30edfbf06bcbfe85321981819a",
+      "format": "component",
+      "original_text_exact_count": 12,
+      "component_sha256": "7abacc477ee85dd35085212f88f6add4fe4ffbc963e02d9e2df3cb3d0492240c",
+      "prompt_tokens": 1624,
+      "decode_eval_runs": 1290,
+      "id": "K4P",
+      "group": "A",
+      "seed": 19,
+      "retains_original_unmodified_prefix": true,
+      "build_exit": 0,
+      "chromium": {
+        "passed": 8,
+        "failed": 16,
+        "unresolved": 4,
+        "all_arrow_cases_pass": false,
+        "all_native_motion_cases_pass": false
+      },
+      "visual": {
+        "frames": 8,
+        "overflow_rows": 4,
+        "max_overflow_px": 102
+      }
+    },
+    {
+      "exit": 0,
+      "elapsed_seconds": 129.41,
+      "raw_bytes": 7465,
+      "raw_sha256": "6955912f73803c4b9c8a97e193070010becf7477366b4cbe504b055054ab03bc",
+      "format": "missing-or-extra-code-block",
+      "prompt_tokens": 2442,
+      "decode_eval_runs": 2108,
+      "id": "T7Q",
+      "group": "B",
+      "seed": 19,
+      "retains_original_unmodified_prefix": null,
+      "build_exit": null,
+      "chromium": null,
+      "visual": null
+    },
+    {
+      "exit": 0,
+      "elapsed_seconds": 132.05,
+      "raw_bytes": 7450,
+      "raw_sha256": "bc856fa28476d88fb3ccd4a0cbdbba9f5bdc3e99db125a7921c8f66b7a5b7e96",
+      "format": "missing-or-extra-code-block",
+      "prompt_tokens": 2442,
+      "decode_eval_runs": 2104,
+      "id": "B8E",
+      "group": "B",
+      "seed": 37,
+      "retains_original_unmodified_prefix": null,
+      "build_exit": null,
+      "chromium": null,
+      "visual": null
+    },
+    {
+      "exit": 0,
+      "elapsed_seconds": 75.09,
+      "raw_bytes": 4193,
+      "raw_sha256": "7160b6632a06a921cafa7cc2eda41efd7b71e7983339b7f998f1bfeb90522483",
+      "format": "component",
+      "original_text_exact_count": 12,
+      "component_sha256": "4c6961b065c86dc5ae246d861fb36c6c9b421cb973e90b651fd2baf1ccab4c6a",
+      "prompt_tokens": 1624,
+      "decode_eval_runs": 1278,
+      "id": "J2Z",
+      "group": "A",
+      "seed": 37,
+      "retains_original_unmodified_prefix": true,
+      "build_exit": 0,
+      "chromium": {
+        "passed": 8,
+        "failed": 16,
+        "unresolved": 4,
+        "all_arrow_cases_pass": false,
+        "all_native_motion_cases_pass": false
+      },
+      "visual": {
+        "frames": 8,
+        "overflow_rows": 4,
+        "max_overflow_px": 102
+      }
+    },
+    {
+      "exit": 0,
+      "elapsed_seconds": 126.18,
+      "raw_bytes": 7450,
+      "raw_sha256": "bc856fa28476d88fb3ccd4a0cbdbba9f5bdc3e99db125a7921c8f66b7a5b7e96",
+      "format": "missing-or-extra-code-block",
+      "prompt_tokens": 2442,
+      "decode_eval_runs": 2104,
+      "id": "H6C",
+      "group": "B",
+      "seed": 83,
+      "retains_original_unmodified_prefix": null,
+      "build_exit": null,
+      "chromium": null,
+      "visual": null
+    },
+    {
+      "exit": 0,
+      "elapsed_seconds": 72.15,
+      "raw_bytes": 4193,
+      "raw_sha256": "7160b6632a06a921cafa7cc2eda41efd7b71e7983339b7f998f1bfeb90522483",
+      "format": "component",
+      "original_text_exact_count": 12,
+      "component_sha256": "4c6961b065c86dc5ae246d861fb36c6c9b421cb973e90b651fd2baf1ccab4c6a",
+      "prompt_tokens": 1624,
+      "decode_eval_runs": 1278,
+      "id": "M3W",
+      "group": "A",
+      "seed": 83,
+      "retains_original_unmodified_prefix": true,
+      "build_exit": 0,
+      "chromium": {
+        "passed": 8,
+        "failed": 16,
+        "unresolved": 4,
+        "all_arrow_cases_pass": false,
+        "all_native_motion_cases_pass": false
+      },
+      "visual": {
+        "frames": 8,
+        "overflow_rows": 4,
+        "max_overflow_px": 102
+      }
+    }
+  ],
+  "formal_codex_samples": 0
+}

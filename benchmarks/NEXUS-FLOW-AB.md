@@ -89,4 +89,4 @@ node benchmarks/nexus-flow-capture.cjs PATH_TO_REVIEWED_DIST ANOTHER_NEW_OUTPUT_
 
 已在 Linux CPU 运行 [llama.cpp b6500](https://github.com/ggml-org/llama.cpp/releases/tag/b6500) 与 [Qwen2.5-Coder-1.5B-Instruct Q4_K_M 固定权重](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/tree/f86cb2c1fa58255f8052cc32aeede1b7482d4361)。对照发布方的 runtime 和权重 SHA-256；验证进程继承 IPv4/IPv6 socket 创建禁用，随后只用本地权重完成 12-token 烟测。没有调用付费 API，也没拿任务源码做生成。
 
-这条路线只适合另开「固定参考上下文有无」的小模型推理试验；不能写成 Codex 自动发现或选用 Skills 的效果。正式 Codex 试点仍保持上述冻结条件与 **0/6** 样本。下一轮把本地模型实验的输入、抽样种子、额度及评分冻结在独立队列。
+这条路线只适合另开「固定参考上下文有无」的小模型推理试验；不能写成 Codex 自动发现或选用 Skills 的效果。正式 Codex 试点仍保持上述冻结条件与 **0/6** 样本。独立队列及可复跑说明见[本地模型上下文试验](NEXUS-LOCAL-CONTEXT.md)。

@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.88
+# 覆盖状态 / v0.2.89
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -237,3 +237,6 @@ v0.2.87 观察上游 main [da7f2be](https://github.com/yetone/magpie/commit/da7f
 
 
 v0.2.88 观察上游 main [3fb7d9b](https://github.com/yetone/magpie/commit/3fb7d9b743b50d481d900b7afd9a1ba9c2f9d7e2)，fork main 仍为 `7a22122`。用两引擎实测 [Nexus 正文溢出](../benchmarks/NEXUS-FLOW-AB.md)，与 Magpie 研究中的[长文本约束](../skills/magpie-layout/references/policy-preview.md)分别记录，不把 Nexus 缺陷说成 Magpie 行为。下一步在可验证零付费条件下试跑真实模型样本，并保持不同宿主的数据分开。
+
+
+v0.2.89 观察上游 main [720ef5a](https://github.com/yetone/magpie/commit/720ef5a61fea286c2de6b6bda8d55e9dbbb96ac5)，fork main 仍是 `7a22122`；看了五个差异提交的文件清单，不增加 Magpie 行为推论。[首批实际本地模型试验](../benchmarks/NEXUS-LOCAL-CONTEXT.md) 仅比较有无固定参考上下文，不计入正式 Codex 样本。下一步换能力更强的离线模型，保持本轮任务与评分条件可对照。
