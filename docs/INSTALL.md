@@ -33,6 +33,8 @@ python scripts/install.py codex --project "D:\Work\MyApp" --apply
 
 默认只预览；`--apply` 也不会覆盖有变化的同名目录。重复安装相同内容会跳过。已有旧包时，用 [离线升级预览](OFFLINE.md#已经装过旧版先检查差异) 区分版本变化与本地修改；没有旧包或遇到冲突，保留原目录，另装副本再比较。只升级一项且预览为 `package-only` 时，可按[备份升级步骤](OFFLINE.md#只升级一项未修改的技能)执行，不与普通 `--apply` 混用。需要恢复旧版时先[检查当前改动和备份](OFFLINE.md#恢复前先检查备份)。脚本不执行技能示例，不改全局配置，不联网。
 
+OpenCode 另有[实际调用 Motion 的复跑记录](../benchmarks/OPENCODE-TOOL-CALL.md)。这与目录发现是两项测试；不代表没有点名时也会选择相同技能。
+
 ## Claude Code：仓库市场入口
 
 Claude Code 2.1.275+ 可用一条命令：

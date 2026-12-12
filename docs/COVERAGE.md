@@ -261,3 +261,5 @@ v0.2.96 观测 [上游 main `9341157`](https://github.com/yetone/magpie/commit/9
 v0.2.97 观测 [上游 main `5dd91c8`](https://github.com/yetone/magpie/commit/5dd91c8b373c35d68f370cb1acb3b6fe976c9feb)，fork 仍在 `7a22122`。[跨帧验收](../skills/magpie-motion/references/frame-sampled-marker.md#回调稀疏时的时间与所有权)明确分开上游按回调追随与原创的定时轨迹，并覆盖旧回调竞争。未实测系统休眠或真实后台恢复；下一轮验证动效已中断时页面恢复是否重新对准，而不把模拟生命周期写成设备验证。
 
 v0.2.98 观测 [上游 main `9880f90`](https://github.com/yetone/magpie/commit/9880f9015f13856340ca9bd51817ea461c5850b2)，fork 仍在 `7a22122`。按已核对的 [Magpie 窗口隐藏 CSS](https://github.com/yetone/magpie/blob/7a221222aba91424976620debf5dfd2fc5acce59/internal/gui/assets/app.css#L153-L163)区分宿主控制与浏览器事件。[恢复验收](../skills/magpie-motion/references/frame-sampled-marker.md#离开页面后回到当前位置)覆盖模拟事件和真实普通历史返回；未命中真实 BFCache。下一轮清点成熟度与运行宿主的实测证据，避免用附加微测试冒充模型验证。
+
+v0.2.99 观测 [上游 main `5b66763`](https://github.com/yetone/magpie/commit/5b66763c64d27894fb815416e58d0036621db628)，fork 仍在 `7a22122`。不从此次上游观察新增 UI 结论；用 [OpenCode 实际回执](../benchmarks/OPENCODE-TOOL-CALL.md)验证技能正文到达真实宿主的一层，[完成度](STATUS.md)保留发现、调用、自动选用和生成效果的差别。下一轮用不出现技能名的一道动效题测试单宿主自动选择。

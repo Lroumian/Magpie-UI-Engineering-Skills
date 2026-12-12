@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "skill": "magpie-motion",
+  "toolCalls": 1,
+  "completed": true,
+  "exactInstalledBody": true,
+  "installedSkillSha256": "8d75c4bcb86c6bc3e5c7bc8448055d8f40c9aca137c975fda9da2c992bfbed6d",
+  "finalTextAfterTool": true,
+  "host": "OpenCode 1.19.6",
+  "hostBinarySha256": "aab0a58cd7fc5a1f17495b76c08e79989d331653d8b63156aca2f6e9e36d1173",
+  "skillPackageCommit": "8c0d5a3df9d28d87dd3fe0ae46cec69d8a8ebb2f",
+  "inference": "Qwen2.5-Coder-7B-Instruct Q4_K_M, llama.cpp b6500, Linux CPU loopback",
+  "testKind": "explicit named tool call",
+  "exitCode": 0,
+  "mainSteps": [
+    {
+      "reason": "tool-calls",
+      "promptTokens": 2879,
+      "generatedTokens": 19
+    },
+    {
+      "reason": "stop",
+      "promptTokens": 4758,
+      "generatedTokens": 41
+    }
+  ],
+  "answerQuality": {
+    "status": "fail",
+    "missing": [
+      "settle to latest intent",
+      "stop old animation and do not replay when reduced motion is disabled"
+    ]
+  },
+  "implicitSelection": "not tested",
+  "pairedOutputComparison": "not tested"
+}

@@ -5,6 +5,7 @@ README.md
 benchmarks/DISCLOSURE-PERF.md
 benchmarks/NEXUS-FLOW-AB.md
 benchmarks/NEXUS-LOCAL-CONTEXT.md
+benchmarks/OPENCODE-TOOL-CALL.md
 benchmarks/PROTOCOL.md
 benchmarks/REVIEW.md
 benchmarks/SCREENSHOTS.md
@@ -17,11 +18,13 @@ benchmarks/nexus-flow-check.cjs
 benchmarks/nexus-local-ab.py
 benchmarks/nexus-motion.cjs
 benchmarks/nexus-motion.test.cjs
+benchmarks/opencode-skill-receipt.cjs
 benchmarks/replay.py
 benchmarks/results/disclosure-light-linux-chromium140.json
 benchmarks/results/disclosure-linux-chromium140.json
 benchmarks/results/nexus-local-qwen15b-linux.json
 benchmarks/results/nexus-local-qwen7b-linux.json
+benchmarks/results/opencode-motion-load.json
 benchmarks/results/todomvc-baseline-chromium.json
 benchmarks/results/todomvc-baseline-webkit.json
 benchmarks/results/todomvc-calibration.json
@@ -34,6 +37,7 @@ benchmarks/tasks/queue.md
 benchmarks/tasks/todomvc-edit.md
 benchmarks/test-capture.cjs
 benchmarks/test-disclosure-perf.cjs
+benchmarks/test-opencode-skill-receipt.cjs
 benchmarks/test_replay.py
 benchmarks/test_review.py
 benchmarks/todomvc-edit-check.cjs
@@ -44,6 +48,7 @@ docs/DEMO.md
 docs/INSTALL.md
 docs/OFFLINE.md
 docs/SKILL-TRACE.md
+docs/STATUS.md
 docs/assets/cover.svg
 docs/assets/motion-demo.gif
 docs/assets/policy-preview.webp
