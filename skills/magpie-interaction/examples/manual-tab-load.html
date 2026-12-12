@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incident evidence</title>
+<style>
+  :root { color-scheme: light dark; --page: #eff3f9; --card: #fff; --text: #18263d;
+    --muted: #42556e; --line: #bfccdc; --accent: #255eb2; --soft: #eaf2ff; --focus: #174a90; }
+  @media (prefers-color-scheme: dark) {
+    :root { --page: #131b29; --card: #1b273b; --text: #e9f2ff; --muted: #b2c2da; --line: #566987;
+      --accent: #9dc6ff; --soft: #233853; --focus: #acd2ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 39rem; margin: 0 auto; padding: clamp(1rem, 5vw, 3rem); }
+  .shell { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1rem; }
+  h1 { font-size: clamp(1.35rem, 4vw, 2rem); margin: .25rem 0 .4rem; line-height: 1.15; }
+  h2 { font-size: 1.05rem; margin: 0 0 .25rem; }
+  p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+  .eyebrow { font-size: .7rem; letter-spacing: .16em; font-weight: 750; color: var(--accent); text-transform: uppercase; }
+  .tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1.4rem 0 .8rem; }
+  button { font: inherit; cursor: pointer; }
+  [role=tab] { color: var(--text); background: var(--card); border: 1px solid var(--line);
+    border-bottom: 3px solid var(--line); border-radius: .6rem; padding: .45rem .65rem; }
+  [aria-selected=true] { border-bottom-color: var(--accent); background: var(--soft); font-weight: 720; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  [role=tabpanel] { border: 1px solid var(--line); border-radius: .8rem; padding: 1rem; }
+  .status { min-block-size: 3em; padding-block: .45rem; }
+  #after-workbench { margin-block-start: 1rem; color: var(--focus); display: inline-block; }
+  [hidden] { display: none !important; }
+</style>
+<main>
+  <div class="shell">
+    <p class="eyebrow">Incident desk · Delayed content demo</p>
+    <h1>Incident evidence</h1>
+    <p id="help" hidden>Use Left and Right to move. Enter or Space opens the focused view. Review fails the first time so you can try the recovery.</p>
+    <div class="tabs" role="tablist" aria-label="Incident views" hidden>
+      <button id="tab-overview" type="button" role="tab" data-view="overview" aria-controls="pane-overview" aria-selected="true" tabindex="0">Overview</button>
+      <button id="tab-review" type="button" role="tab" data-view="review" aria-controls="pane-review" aria-selected="false" tabindex="-1">Review</button>
+      <button id="tab-archive" type="button" role="tab" data-view="archive" aria-controls="pane-archive" aria-selected="false" tabindex="-1">Archive</button>
+    </div>
+    <p class="status" role="status"></p>
+    <section role="tabpanel" id="pane-overview" aria-labelledby="tab-overview" tabindex="0">
+      <h2>Incident overview</h2><p>The last confirmed timeline stays readable while a new view loads.</p>
+    </section>
+    <section role="tabpanel" id="pane-review" aria-labelledby="tab-review" tabindex="0" hidden>
+      <h2>Review notes</h2><p>The second simulated retrieval succeeds.</p>
+    </section>
+    <section role="tabpanel" id="pane-archive" aria-labelledby="tab-archive" tabindex="0" hidden>
+      <h2>Archived evidence</h2><p>Archived reports are available in this mock workspace.</p>
+    </section>
+    <a id="after-workbench" href="#runbook">Read the runbook notes</a>
+    <p id="runbook">All retrievals are local simulations.</p>
+  </div>
+</main>
+<script>
+  const list = document.querySelector('[role=tablist]');
+  const tabs = Array.from(list.querySelectorAll('[role=tab]'));
+  const status = document.querySelector('[role=status]');
+  const pane = tab => document.getElementById(tab.getAttribute('aria-controls'));
+  let selected = tabs[0];
+  let pending = null;
+  let revision = 0;
+  let reviewAttempt = 0;
+
+  function retrieve(id) {
+    const fails = id === 'review' && ++reviewAttempt === 1;
+    return new Promise(resolve => setTimeout(() => resolve(!fails), id === 'review' ? 900 : 360));
+  }
+
+  function commit(tab) {
+    const repairFocus = pane(selected).contains(document.activeElement);
+    pane(selected).hidden = true;
+    selected.setAttribute('aria-selected', 'false');
+    selected.tabIndex = -1;
+    selected = tab;
+    selected.tabIndex = 0;
+    selected.setAttribute('aria-selected', 'true');
+    pane(selected).hidden = false;
+    if (repairFocus) pane(selected).focus();
+  }
+
+  async function activate(tab) {
+    if (pending === tab) return;
+    const ticket = ++revision;
+    if (tab === selected) {
+      pending = null;
+      status.textContent = '';
+      return;
+    }
+    pending = tab;
+    const label = tab.textContent;
+    status.textContent = 'Loading ' + label + '…';
+    const ready = await retrieve(tab.dataset.view);
+    if (ticket !== revision) return;
+    pending = null;
+    if (ready) commit(tab);
+    status.textContent = ready ? label + ' ready.' : label + ' failed. Activate ' + label + ' again to retry.';
+  }
+
+  for (const tab of tabs) tab.addEventListener('click', () => activate(tab));
+  list.addEventListener('keydown', event => {
+    const index = tabs.indexOf(document.activeElement);
+    if (index < 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const keys = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: tabs.length - 1 };
+    if (!Object.hasOwn(keys, event.key)) return;
+    event.preventDefault();
+    const target = tabs[(keys[event.key] + tabs.length) % tabs.length];
+    target.focus();
+  });
+  document.getElementById('help').hidden = false;
+  list.hidden = false;
+</script>
+</html>

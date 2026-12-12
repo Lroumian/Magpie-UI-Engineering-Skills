@@ -246,3 +246,6 @@ v0.2.90 观察上游 main [ba7358c](https://github.com/yetone/magpie/commit/ba73
 
 
 v0.2.91 核对上游 [47b14cc](https://github.com/yetone/magpie/commit/47b14ccb35d2bc91afae4532be212b2216d706ae) 的导入来源与纵向子导航代码，fork main 仍在 `7a22122`。[三态验收](../skills/magpie-interaction/references/tab-states.md) 将实际 7B 坏例转成自动激活的独立检查，留出手动激活、读屏、原生宿主验证边界。下一轮优先验证延迟加载下的手动激活与返回焦点，或在零付费条件满足时复测新规则。
+
+
+v0.2.92 观测 [上游 main `13b5dac`](https://github.com/yetone/magpie/commit/13b5dac2bc40ea8933cd04711247de796ffd7bc4) 与 fork `7a22122`；重新核对固定 `47b14cc` 的子导航路径，不从新提交推断异步状态。[慢面板验收](../skills/magpie-interaction/references/manual-tab-load.md)覆盖旧回执、重试、取消与焦点修复；真实网络和辅助技术不在本轮。下一轮做多条交互规则联用的回归审查，再推进第二个独立应用验证。
