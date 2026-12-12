@@ -40,11 +40,15 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def prepare(out, variant, installed, descriptions="stock"):
+def prepare(out, variant, installed, descriptions="stock", selection="all"):
     base = BASE.read_bytes()
     if sha(base) != EXPECTED_BASE:
         raise ValueError("Unexpected base task bytes; do not change a frozen probe")
-    if descriptions not in ("stock", "scoped") or (descriptions == "scoped" and not installed):
+    if selection not in ("all", "motion-only") or (selection == "motion-only" and not installed):
+        raise ValueError("Motion-only requires an installed probe")
+    if descriptions not in ("stock", "scoped") or (
+        descriptions == "scoped" and (not installed or selection != "all")
+    ):
         raise ValueError("Scoped descriptions require the seven installed skills")
     if variant not in ("plain", "generic-hint"):
         raise ValueError("Unexpected prompt variant")
@@ -67,7 +71,7 @@ def prepare(out, variant, installed, descriptions="stock"):
     if installed:
         target = work / ".opencode" / "skills"
         target.mkdir(parents=True)
-        for name in NAMES:
+        for name in (("magpie-motion",) if selection == "motion-only" else NAMES):
             shutil.copytree(ROOT / "skills" / name, target / name)
             skill = target / name / "SKILL.md"
             original = skill.read_bytes()
@@ -79,7 +83,8 @@ def prepare(out, variant, installed, descriptions="stock"):
                 skill.write_bytes(changed)
             skill_hashes[name] = sha(skill.read_bytes())
     return {
-        "variant": variant, "installed": installed, "descriptions": descriptions, "promptSha256": sha(prompt),
+        "variant": variant, "installed": installed, "descriptions": descriptions,
+        "selection": selection, "promptSha256": sha(prompt),
         "hostConfigBeforeOpenCodeSha256": sha(CONFIG.encode("ascii")), "skillSha256": skill_hashes,
     }
 
@@ -90,9 +95,10 @@ def main():
     p.add_argument("--variant", choices=["plain", "generic-hint"], required=True)
     p.add_argument("--installation", choices=["installed", "absent"], required=True)
     p.add_argument("--descriptions", choices=["stock", "scoped"], default="stock")
+    p.add_argument("--selection", choices=["all", "motion-only"], default="all")
     args = p.parse_args()
     try:
-        manifest = prepare(args.output, args.variant, args.installation == "installed", args.descriptions)
+        manifest = prepare(args.output, args.variant, args.installation == "installed", args.descriptions, args.selection)
     except (OSError, ValueError) as exc:
         p.error(str(exc))
     print(json.dumps(manifest, indent=2))

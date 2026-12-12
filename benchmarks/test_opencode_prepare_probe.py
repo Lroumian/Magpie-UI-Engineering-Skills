@@ -60,3 +60,18 @@ class ProbeTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 probe.prepare(root / "invalid", "generic-hint", False, "scoped")
             self.assertFalse((root / "invalid").exists())
+
+    def test_motion_only_preserves_stock_body_and_rejects_unsupported_combos(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            motion = probe.prepare(root / "one", "generic-hint", True, selection="motion-only")
+            full = probe.prepare(root / "all", "generic-hint", True)
+            self.assertEqual(motion["skillSha256"], {"magpie-motion": full["skillSha256"]["magpie-motion"]})
+            self.assertEqual(motion["promptSha256"], full["promptSha256"])
+            self.assertEqual(motion["hostConfigBeforeOpenCodeSha256"], full["hostConfigBeforeOpenCodeSha256"])
+            self.assertEqual([p.name for p in (root / "one/project/.opencode/skills").iterdir()],
+                             ["magpie-motion"])
+            for installed, descriptions in ((False, "stock"), (True, "scoped")):
+                with self.assertRaises(ValueError):
+                    probe.prepare(root / "invalid", "generic-hint", installed, descriptions, "motion-only")
+            self.assertFalse((root / "invalid").exists())

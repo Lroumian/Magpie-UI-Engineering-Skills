@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "toolCalls": [
+    {
+      "tool": "skill",
+      "name": "magpie-motion",
+      "status": "completed",
+      "exactBody": true,
+      "installedSha256": "8d75c4bcb86c6bc3e5c7bc8448055d8f40c9aca137c975fda9da2c992bfbed6d"
+    }
+  ],
+  "repeatedSuccessfulSkills": [],
+  "exactMotionLoaded": true,
+  "sessionErrors": 0,
+  "finalAnswerCompleted": true,
+  "finalAnswerSha256": "5f03416fd532be885da481cf0582e073282eaa1fab6ef6f7b9125bbdb7f7df15",
+  "host": "OpenCode 1.19.6",
+  "stockPackageCommit": "e7cc2098b0a1cb5c14f77b5281e218ef47d0531f",
+  "model": "Qwen2.5-Coder-7B-Instruct Q4_K_M; llama.cpp b6500 CPU loopback",
+  "kind": "same generic-hint prompt, project exposes only stock Motion",
+  "taskAndHost": {
+    "promptFileSha256": "e4eb8e8b1d08252c0088fe6af91b154c5517a2af6bd239b6b3b20513dbf08e13",
+    "sameHostConfigSha256": "ece256537c6f7e1cf7818ca8e771bbfca6899c5551fbb335ec9ff078a013bdad"
+  },
+  "discoveredSkills": [
+    "customize-opencode",
+    "magpie-motion"
+  ],
+  "wallLimitSeconds": 420,
+  "exitCode": 0,
+  "mainStepTokens": [
+    {
+      "total": 2474,
+      "input": 2434,
+      "output": 40,
+      "reasoning": 0,
+      "cache": {
+        "write": 0,
+        "read": 0
+      }
+    },
+    {
+      "total": 4373,
+      "input": 4351,
+      "output": 22,
+      "reasoning": 0,
+      "cache": {
+        "write": 0,
+        "read": 0
+      }
+    }
+  ],
+  "taskAnswerProvided": false,
+  "review": {
+    "R1": "unscored",
+    "R2": "unscored",
+    "R3": "unscored",
+    "note": "Terminal prose only announced intention to load the already loaded skill; none of the drawer questions were answered"
+  }
+}
