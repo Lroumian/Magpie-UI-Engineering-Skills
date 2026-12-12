@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.89
+# 覆盖状态 / v0.2.90
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -240,3 +240,6 @@ v0.2.88 观察上游 main [3fb7d9b](https://github.com/yetone/magpie/commit/3fb7
 
 
 v0.2.89 观察上游 main [720ef5a](https://github.com/yetone/magpie/commit/720ef5a61fea286c2de6b6bda8d55e9dbbb96ac5)，fork main 仍是 `7a22122`；看了五个差异提交的文件清单，不增加 Magpie 行为推论。[首批实际本地模型试验](../benchmarks/NEXUS-LOCAL-CONTEXT.md) 仅比较有无固定参考上下文，不计入正式 Codex 样本。下一步换能力更强的离线模型，保持本轮任务与评分条件可对照。
+
+
+v0.2.90 观察上游 main [ba7358c](https://github.com/yetone/magpie/commit/ba7358c3853514afc6f649ca913066d39b6d7696)，fork main 仍是 `7a22122`；相对上轮的一个提交未包含 GUI 路径。[本地 7B 单对诊断](../benchmarks/NEXUS-LOCAL-CONTEXT.md) 实测焦点与选中项分离的失败。下一轮将两者拆成可单独复核的规范验收点，不据单对推断总体收益。

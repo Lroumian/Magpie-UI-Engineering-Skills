@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "type": "isolated-text-context-model-run",
+  "frozen": {
+    "task_sha256": "378b5c55dcd5b3a6d0e6bd4a2112d298fe1db35168901c5496eb947bf4bf2c72",
+    "project_source_sha256": "1e427c1829328da0d10e4397fae45a6de3c981a3b967d2aeb5071a83ef7e36dc",
+    "context_sha256": "13981bd1669b97224ebeb129dd1e2bee8b6f23dab04305e3d7c92ef888f5f41e",
+    "inputs": {
+      "A": "981e9f95a0e276d28cc995a72bfcb892009c196c1f926d2ee3e36ab89edf1fdf",
+      "B": "3db78b49d9be423c5cc04a025268a5c766a73a609e98d22444fe13d5c682e571"
+    },
+    "runtime": "6500 (a7a98e0f)",
+    "temperature": 0.35,
+    "output_max": 2200,
+    "context_max": 8192,
+    "threads": 4,
+    "model_commit": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+    "model_sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c",
+    "seed": 19,
+    "timeout_seconds": 450,
+    "scope": "exploratory single matched pair, independent from Qwen 1.5B and Codex",
+    "concurrency": 1,
+    "weight_repack": false
+  },
+  "parallel_attempt": {
+    "concurrency": 2,
+    "weight_repack": true,
+    "samples": [
+      {
+        "id": "P9X",
+        "group": "A",
+        "exit": 124,
+        "elapsed_seconds": 450.11,
+        "raw_bytes": 1178,
+        "raw_sha256": "58a29ef3ed991e2bbe4614f620ec309e94d501591dd332cfb2c2178d45ea6ebe",
+        "format": "timeout",
+        "prompt_tokens": null,
+        "decode_eval_runs": null
+      },
+      {
+        "id": "V2R",
+        "group": "B",
+        "exit": 124,
+        "elapsed_seconds": 450.11,
+        "raw_bytes": 990,
+        "raw_sha256": "0028eb54d81867db9369804913cd9e061bb9c0176b3005793fcb0cc11924791a",
+        "format": "timeout",
+        "prompt_tokens": null,
+        "decode_eval_runs": null
+      }
+    ]
+  },
+  "serial_samples": [
+    {
+      "id": "P9X",
+      "group": "A",
+      "strict_generation": {
+        "exit": 0,
+        "elapsed_seconds": 311.86,
+        "raw_bytes": 5567,
+        "raw_sha256": "e19f5eb6c65a4192d3469db94cb153c88a32cc75ac725603d65eec0556e1f5d2",
+        "format": "missing-or-extra-code-block",
+        "prompt_tokens": 1624,
+        "decode_eval_runs": 1634
+      },
+      "diagnostic_only": {
+        "build_exit": 0,
+        "chromium": {
+          "version": "140.0.7339.0",
+          "passed": 8,
+          "failed": 16,
+          "unresolved": 4
+        },
+        "original_text_exact_count": 12,
+        "visual_frames": 8,
+        "max_overflow_px": 102,
+        "arrow_right_from_node_locked": {
+          "selected": "NODE_LOCKED",
+          "focus": "NODE_LOCKED"
+        }
+      }
+    },
+    {
+      "id": "V2R",
+      "group": "B",
+      "strict_generation": {
+        "exit": 0,
+        "elapsed_seconds": 393.49,
+        "raw_bytes": 5672,
+        "raw_sha256": "a61e3078372276cc99c12baf10d73f3372702a0adaf68d38d773e5ef3c0ccf5f",
+        "format": "missing-or-extra-code-block",
+        "prompt_tokens": 2442,
+        "decode_eval_runs": 1654
+      },
+      "diagnostic_only": {
+        "build_exit": 0,
+        "chromium": {
+          "version": "140.0.7339.0",
+          "passed": 8,
+          "failed": 16,
+          "unresolved": 4
+        },
+        "original_text_exact_count": 12,
+        "visual_frames": 8,
+        "max_overflow_px": 102,
+        "arrow_right_from_node_locked": {
+          "selected": "FLOATING",
+          "focus": "NODE_LOCKED"
+        }
+      }
+    }
+  ],
+  "formal_codex_samples": 0
+}

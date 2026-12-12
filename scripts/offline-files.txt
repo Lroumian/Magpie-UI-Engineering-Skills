@@ -20,6 +20,7 @@ benchmarks/replay.py
 benchmarks/results/disclosure-light-linux-chromium140.json
 benchmarks/results/disclosure-linux-chromium140.json
 benchmarks/results/nexus-local-qwen15b-linux.json
+benchmarks/results/nexus-local-qwen7b-linux.json
 benchmarks/review.py
 benchmarks/smoke.py
 benchmarks/tasks/archive.md
