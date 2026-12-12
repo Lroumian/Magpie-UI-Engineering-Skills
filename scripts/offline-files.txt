@@ -200,6 +200,7 @@ skills/magpie-ui-review/tests/ops-composition.cjs
 tests/browser.py
 tests/check_pack.py
 tests/check_quickstart.py
+tests/codex_upgrade_discovery.py
 tests/context_test.py
 tests/install_test.py
 tests/magpie_bridge.py

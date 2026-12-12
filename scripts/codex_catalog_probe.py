@@ -15,12 +15,12 @@ from check_context import ROOT, ROUTES
 from check_skill_trace import codex_catalog
 
 
-def exchange(command, cwd, env):
+def exchange(command, cwd, env, projects=None):
     events = Queue()
     messages = (
         {"id":1,"method":"initialize","params":{"clientInfo":{"name":"skill_catalog_probe","version":"1"}}},
         {"method":"initialized"},
-        {"id":2,"method":"skills/list","params":{"cwds":[str(cwd)],"forceReload":True}},
+        {"id":2,"method":"skills/list","params":{"cwds":[str(path) for path in (projects or (cwd,))],"forceReload":True}},
     )
     with subprocess.Popen([command, "app-server"], cwd=cwd, env=env, text=True, encoding="utf-8",
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
@@ -50,6 +50,19 @@ def exchange(command, cwd, env):
                     proc.kill()
 
 
+def isolated_env(home):
+    # Only the process/runtime settings necessary for a local diagnostic.
+    env = {k: os.environ[k] for k in ("PATH","SystemRoot","COMSPEC","PATHEXT","TEMP","TMP","LANG","LC_ALL","TERM")
+           if k in os.environ}
+    for key, path in {"HOME":home,"USERPROFILE":home,"CODEX_HOME":home/"codex",
+                      "XDG_CONFIG_HOME":home/"config","XDG_CACHE_HOME":home/"cache",
+                      "XDG_DATA_HOME":home/"data","XDG_STATE_HOME":home/"state",
+                      "APPDATA":home/"roaming","LOCALAPPDATA":home/"local"}.items():
+        path.mkdir(exist_ok=True)
+        env[key] = str(path)
+    return env
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--codex", default="codex")
@@ -63,15 +76,7 @@ def main():
             home, project = Path(d)/"home", Path(d)/"project"
             home.mkdir()
             project.mkdir()
-            # Only the process/runtime settings necessary for a local diagnostic.
-            env = {k: os.environ[k] for k in ("PATH","SystemRoot","COMSPEC","PATHEXT","TEMP","TMP","LANG","LC_ALL","TERM")
-                   if k in os.environ}
-            for key, path in {"HOME":home,"USERPROFILE":home,"CODEX_HOME":home/"codex",
-                              "XDG_CONFIG_HOME":home/"config","XDG_CACHE_HOME":home/"cache",
-                              "XDG_DATA_HOME":home/"data","XDG_STATE_HOME":home/"state",
-                              "APPDATA":home/"roaming","LOCALAPPDATA":home/"local"}.items():
-                path.mkdir(exist_ok=True)
-                env[key] = str(path)
+            env = isolated_env(home)
             subprocess.run([sys.executable, str(ROOT/"scripts/install.py"), "codex", "--project", str(project), "--apply"],
                            env=env, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
             report = codex_catalog(exchange(codex, project, env), args.route)

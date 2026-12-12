@@ -105,6 +105,14 @@ python tests/browser.py
 
 v0.2.23 用 Skills CLI 1.10.1 和本地源在空项目中验证 `--list` 发现七项且没有落盘。独立安装器在隔离目录先预览、再写入，随后 Codex CLI 0.172.0-alpha.2 的 `skills/list` 重新发现全部七项。没有调用模型，也没有用当前验证替代下面的历史宿主结果。
 
+### 实测升级备份不重复加载
+
+```sh
+python tests/codex_upgrade_discovery.py --codex codex
+```
+
+v0.2.73 在 Linux 隔离用户配置中用 Codex CLI 0.172.0-alpha.2 的 `skills/list` 检查升级前后：目标项目精确列出 7 个活动路径，隔壁项目 0 个。临时移开已升级技能会少 1 个，把旧版副本放回正常位置又会被发现。对照能区分「备份没有被扫描」和「同名条目可能被合并」。默认围绕临时测试包运行；也可用 `--baseline` 指向更旧解压包并通过 `--skill` 选一个有内容差异的技能。它不占用用户项目、不会执行旧包脚本、不调用模型，仅验证 Codex 发现。
+
 ### v0.2 验证边界
 
 - Codex CLI 0.172.0-alpha.2：用干净项目和临时配置，通过 App Server 的 `skills/list` 确认 7 个技能均被发现，未调用模型。

@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.72
+# 覆盖状态 / v0.2.73
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -176,3 +176,7 @@ v0.2.62 上游前进四个提交至 [81e3f13](https://github.com/yetone/magpie/c
 ### v0.2.72：恢复前的只读检查
 
 基于 [v0.2.71 单项升级](https://github.com/Lroumian/Magpie-UI-Engineering-Skills/commit/a355fc08d7f70713d8c97c0ab5f13ca08cbe01b6)产生的备份布局，当前新增相对路径与文件 SHA-256 记录，模拟比较三种项目路径。有记录才判断升级后的变化；旧记录缺失不推断。不是 Magpie Library 行为，不自动回滚或测试 Windows 实机。下一轮用实际 Codex 技能发现检查保留备份是否会造成同名条目，以及相邻项目是否不受影响。
+
+### v0.2.73：备份的实际宿主发现
+
+在隔离 Linux 配置用 Codex CLI 0.172.0-alpha.2 和 [v0.2.68](https://github.com/Lroumian/Magpie-UI-Engineering-Skills/commit/9d2c57d7c11483c65b91f53cce6b7d71a678ff2a) 旧包验证实际升级：前后都只列目标项目的七个活动路径，邻近项目无同套技能；暂时移走本次升级的活动项仅剩六项，证明同名备份未被发现。把备份的副本放到活动目录后重新可见。下一轮复核 OpenCode 项目目录的相同场景；不把 Codex 观测外推给其他宿主，不调用模型。
