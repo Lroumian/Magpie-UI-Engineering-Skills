@@ -44,3 +44,5 @@ description: "Use when designing, implementing, or auditing UI animation, panel 
 显式定位才能滚动。平滑滚动要让滚轮、滚动键和离焦中断，旧完成动作不得抢焦点；系统减动效优先。目标换了从当前位置接续；容器变化重算终点，不重置完成时间。涉及定位时加载 [接管规则与验收](references/reveal-handoff.md)。
 
 **异步状态换行：** [从当前高度接续](references/status-retarget.md)，即时更新文案，不替换编辑节点。
+
+**脚本逐帧动效：** 无 WAAPI 轨迹时测[可见几何和待执行 RAF](references/frame-sampled-marker.md)，不把空记录当静止。

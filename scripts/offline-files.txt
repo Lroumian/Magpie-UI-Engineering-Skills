@@ -190,6 +190,7 @@ skills/magpie-layout/tests/toolbar-localization.cjs
 skills/magpie-motion/SKILL.md
 skills/magpie-motion/examples/anchored-overlay.html
 skills/magpie-motion/examples/disclosure-shell.html
+skills/magpie-motion/examples/frame-sampled-marker.html
 skills/magpie-motion/examples/host-layer-lifecycle.html
 skills/magpie-motion/examples/reversible-panel.html
 skills/magpie-motion/examples/scroll-handoff.html
@@ -197,6 +198,7 @@ skills/magpie-motion/examples/status-retarget.html
 skills/magpie-motion/references/disclosure-shell.md
 skills/magpie-motion/references/eased-reversal.md
 skills/magpie-motion/references/evidence.md
+skills/magpie-motion/references/frame-sampled-marker.md
 skills/magpie-motion/references/host-layer-lifecycle.md
 skills/magpie-motion/references/layout-cost.md
 skills/magpie-motion/references/legacy-fallback.md
@@ -211,6 +213,7 @@ skills/magpie-motion/tests/dialog-fallback.cjs
 skills/magpie-motion/tests/disclosure-light.cjs
 skills/magpie-motion/tests/disclosure-shell.cjs
 skills/magpie-motion/tests/eased-reversal.cjs
+skills/magpie-motion/tests/frame-sampled-marker.cjs
 skills/magpie-motion/tests/host-layer-lifecycle.cjs
 skills/magpie-motion/tests/launch-browser.cjs
 skills/magpie-motion/tests/matrix.cjs

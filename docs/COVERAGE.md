@@ -255,3 +255,5 @@ v0.2.93 观测 [上游 main `3435edf`](https://github.com/yetone/magpie/commit/3
 v0.2.94 观测 [上游 main `d08c390`](https://github.com/yetone/magpie/commit/d08c390986e9f724f791f790b8102838af7be4c9)，fork 仍在 `7a22122`。锁定[第二个应用 TodoMVC](../benchmarks/TODOMVC-TRANSFER.md)，双引擎在未经修改的同版产物测首轮基线。不从此推断 Magpie 新提交行为，也不把应用基线计为模型结果；下轮验证原创隔离校准与对应坏例。
 
 v0.2.95 观测 [上游 main `98aa7c5`](https://github.com/yetone/magpie/commit/98aa7c50329c9e9c329aaab504f799a1fd13f409)，fork 仍在 `7a22122`。[TodoMVC 隔离校准](../benchmarks/TODOMVC-TRANSFER.md#双引擎隔离校准v0295)把具名编辑、返焦与真实路由拆开验收，每引擎 26 项全过且检出三种坏例。这是人工迁移的单流程证据，不是 Agent 自动选用或有无技能对照；下一轮优先清点成熟度尚缺证据，补测一个与动效或真实宿主有关的关键缺口。
+
+v0.2.96 观测 [上游 main `9341157`](https://github.com/yetone/magpie/commit/9341157ed3a216afb22ac30d00bae01c865e2233)，fork 仍在 `7a22122`。重新核对 [固定版本 navlamp](https://github.com/yetone/magpie/blob/7a221222aba91424976620debf5dfd2fc5acce59/internal/gui/assets/navlamp.js#L24-L67) 的 RAF 路径。[脚本逐帧验收](../skills/magpie-motion/references/frame-sampled-marker.md)拓宽独立示例的运动观察范围，不将此结果当作真实项目的合成/帧率。下一轮优先检查在低刷新或丢帧条件下，时间驱动的标记能否继续跟住最新意图。

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery lane</title>
+<style>
+  :root { color-scheme: light dark; --page:#f3f5fb; --surface:#fff; --ink:#182434;
+    --muted:#3d536c; --line:#b7c6d9; --cue:#e8f0ff; --focus:#235084; }
+  @media (prefers-color-scheme: dark) {
+    :root { --page:#121c2a; --surface:#1a2639; --ink:#edf4ff; --muted:#adbfdb;
+      --line:#536d8b; --cue:#293f60; --focus:#b2d6ff; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--ink); background:var(--page); font:16px/1.5 system-ui,sans-serif; }
+  main { margin:auto; max-width:36rem; padding:clamp(1rem, 5vw, 2.75rem); }
+  header p { margin:0 0 1rem; color:var(--muted); }
+  header .eyebrow { font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; font-weight:700; margin-bottom:.3rem; }
+  h1 { font-size:clamp(1.5rem, 4vw, 2.3rem); line-height:1.15; margin:0 0 .5rem; }
+  fieldset { background:var(--surface); min-inline-size:0; border:1px solid var(--line);
+    border-radius:1rem; margin:0; padding:.8rem; }
+  legend { padding:0 .4rem; color:var(--muted); }
+  .rail { position:relative; display:grid; gap:6px; }
+  .rail label { position:relative; min-height:48px; display:flex; align-items:center; gap:.65rem;
+    cursor:pointer; padding:.55rem .7rem; border:1px solid transparent; border-radius:.6rem; }
+  .rail label:has(input:checked) { border-color:var(--line); font-weight:680; }
+  .rail input { accent-color:var(--focus); flex:none; }
+  .rail label:has(:focus-visible) { outline:2px solid var(--focus); outline-offset:2px; }
+  .ribbon { position:absolute; inset:0 0 auto; height:48px; border-radius:.6rem; background:var(--cue);
+    pointer-events:none; }
+  [hidden] { display:none; }
+</style>
+<main>
+  <header>
+    <p class="eyebrow">Dispatch desk · Routing preference</p>
+    <h1>Delivery lane</h1>
+    <p>Choose where the next dispatch should go. The radio state changes immediately; the tinted marker only follows it.</p>
+  </header>
+  <fieldset>
+    <legend>Dispatch destination</legend>
+    <div class="rail">
+      <i class="ribbon" aria-hidden="true" hidden></i>
+      <label><input type="radio" name="lane" value="local" checked>Local queue</label>
+      <label><input type="radio" name="lane" value="review">Manual review</label>
+      <label><input type="radio" name="lane" value="next">Next shipment</label>
+    </div>
+  </fieldset>
+</main>
+<script>
+  const rail = document.querySelector('.rail');
+  const marker = rail.querySelector('.ribbon');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const current = () => rail.querySelector('input:checked').closest('label');
+  const offset = label => label.offsetTop;
+  let frame = 0;
+  let position = 0;
+  function paint(value) {
+    position = value;
+    marker.style.transform = 'translateY(' + value + 'px)';
+  }
+  function stop() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+  }
+  function move(goal) {
+    stop();
+    if (reduce.matches || Math.abs(goal - position) < 0.01) {
+      paint(goal);
+      return;
+    }
+    const from = position;
+    const started = performance.now();
+    function animate(now) {
+      frame = 0;
+      const fraction = Math.max(0, Math.min(1, (now - started) / 220));
+      const eased = 1 - (1 - fraction) ** 3;
+      paint(from + (goal - from) * eased);
+      if (fraction < 1) frame = requestAnimationFrame(animate);
+    }
+    frame = requestAnimationFrame(animate);
+  }
+  function preferenceChanged() {
+    if (!reduce.matches) return;
+    stop();
+    paint(offset(current()));
+  }
+  rail.addEventListener('change', () => move(offset(current())));
+  reduce.addEventListener('change', preferenceChanged);
+  let railWidth = rail.clientWidth;
+  window.addEventListener('resize', () => {
+    if (railWidth === rail.clientWidth) return;
+    railWidth = rail.clientWidth;
+    stop();
+    paint(offset(current()));
+  });
+  window.addEventListener('pagehide', stop);
+  paint(offset(current()));
+  marker.hidden = false;
+</script>
+</html>
