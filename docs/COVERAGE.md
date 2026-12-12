@@ -1,4 +1,4 @@
-# 覆盖状态 / v0.2.76
+# 覆盖状态 / v0.2.77
 
 来源快照：`yetone/magpie` 与 `Lroumian/magpie` 的 main 都是 [7a221222](https://github.com/yetone/magpie/commit/7a221222aba91424976620debf5dfd2fc5acce59)。这是初轮核对时的分支状态。新增滚动证据锁定在上游 [8c65b4c](https://github.com/yetone/magpie/commit/8c65b4ca608745ceb9e1e5a0f042f6f8b9707af0)，此前证据不回标到新版本。本轮比对上游 main [a6dc8ab](https://github.com/yetone/magpie/commit/a6dc8abdec6ba1300a45b465e5a8ff5dc7823e26)，fork main 仍在 `7a22122`。
 
@@ -193,3 +193,7 @@ v0.2.62 上游前进四个提交至 [81e3f13](https://github.com/yetone/magpie/c
 ### v0.2.76：备份同步验证的状态与动效
 
 [上游浏览器交接与轮询](https://github.com/yetone/magpie/blob/b174e35f7752ea31533389230929f6441fdcfc82/internal/gui/assets/syncfiles.js#L69-L107)及[拒绝与关闭的测试](https://github.com/yetone/magpie/blob/b174e35f7752ea31533389230929f6441fdcfc82/internal/gui/tests/gdrive-sync.test.cjs#L199-L219)为源码依据；[独立规则与验证](../skills/magpie-interaction/references/sync-handoff.md)额外包含跨次晚到回执、稳定状态区域和减动效。上游 main 本轮观测为 `99be47a`，fork 仍为 `7a22122`；以上行为仅绑定已读快照。下一轮核对保存前预览与当前已保存目标并存时，怎样呈现差异和错误。
+
+### v0.2.77：已配置目标上的同步预览
+
+[上游方向和差异](https://github.com/yetone/magpie/blob/99be47a5f5ceab7666922cd687da0088b7e61d1e/internal/gui/assets/syncfiles.js#L620-L665)及[确认和重审路径](https://github.com/yetone/magpie/blob/99be47a5f5ceab7666922cd687da0088b7e61d1e/internal/gui/assets/syncfiles.js#L668-L697)是证据，[原创规则](../skills/magpie-interaction/references/sync-preview.md)要求显式刷新、明确未写入才用原计划重试。同轮上游 main `331d091`，fork `7a22122`；不回标源码。下一轮核对撤回同步时如何保护同步之后的本地修改。

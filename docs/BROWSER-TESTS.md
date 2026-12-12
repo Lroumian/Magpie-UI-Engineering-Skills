@@ -258,3 +258,7 @@ v0.2.69 同一入口追加部分失败：同批出现成功、保留与本地写
 ### 备份目标验证交接
 
 `node scripts/ui-check.cjs --check sync-handoff --engine chromium --engine webkit`：320 CSS px 暗色减动效、900 CSS px 亮色常规动效。检查等待区不推移操作区、取消还焦、旧回执隔离、验证不等于保存。真实浏览器、模拟异步回调，无 HTTP 请求。Chromium 负例分别去掉回执 ID 核对和在验证时偷偷保存，两处均被对应断言拦截。
+
+### 同步差异预览
+
+`node scripts/ui-check.cjs --check sync-preview --engine chromium --engine webkit`：320/900 CSS px 分别检查双向差异、过期拦截、键盘还焦、拒绝后重试与无差异。只模拟确定未写入的错误；不验证真实同步。
