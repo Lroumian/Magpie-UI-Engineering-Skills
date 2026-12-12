@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "toolCalls": [
+    {
+      "tool": "skill",
+      "name": "magpie-interaction",
+      "status": "completed",
+      "exactBody": true,
+      "installedSha256": "568289163b39d33c613935c5e613042530cb42eb9a9848df2241a215c990bb41"
+    },
+    {
+      "tool": "skill",
+      "name": "magpie-interaction",
+      "status": "completed",
+      "exactBody": true,
+      "installedSha256": "568289163b39d33c613935c5e613042530cb42eb9a9848df2241a215c990bb41"
+    },
+    {
+      "tool": "skill",
+      "name": "magpie-interaction",
+      "status": "completed",
+      "exactBody": true,
+      "installedSha256": "568289163b39d33c613935c5e613042530cb42eb9a9848df2241a215c990bb41"
+    }
+  ],
+  "repeatedSuccessfulSkills": [
+    "magpie-interaction"
+  ],
+  "exactMotionLoaded": false,
+  "sessionErrors": 0,
+  "finalAnswerCompleted": false,
+  "finalAnswerSha256": null,
+  "host": "OpenCode 1.19.6",
+  "installedPackageCommit": "e4510b11e20529b7face311e7f599dc45c5920d1",
+  "model": "Qwen2.5-Coder-7B-Instruct Q4_K_M; llama.cpp b6500 CPU loopback",
+  "kind": "single generic hint, no skill name",
+  "plainPromptSha256": "42ddaea1c11c541cd4102ad970e8d44f54c62d3d9a8a07693e6322edb105fa64",
+  "promptFileSha256": "e4eb8e8b1d08252c0088fe6af91b154c5517a2af6bd239b6b3b20513dbf08e13",
+  "cliRecordedWrappedPromptSha256": "78eb86b45d56181b11464cb46564b575ab816d7948480e997c962b814bb3a208",
+  "sameHostConfigSha256": "ece256537c6f7e1cf7818ca8e771bbfca6899c5551fbb335ec9ff078a013bdad",
+  "discoveredSkills": [
+    "magpie-components",
+    "magpie-design-system",
+    "magpie-interaction",
+    "magpie-layout",
+    "magpie-motion",
+    "magpie-ui-engineering",
+    "magpie-ui-review"
+  ],
+  "wallLimitSeconds": 420,
+  "exitCode": 124,
+  "mainStepTokens": [
+    {
+      "total": 2964,
+      "input": 2922,
+      "output": 42,
+      "reasoning": 0,
+      "cache": {
+        "write": 0,
+        "read": 0
+      }
+    },
+    {
+      "total": 4627,
+      "input": 4585,
+      "output": 42,
+      "reasoning": 0,
+      "cache": {
+        "write": 0,
+        "read": 0
+      }
+    },
+    {
+      "total": 6287,
+      "input": 6247,
+      "output": 40,
+      "reasoning": 0,
+      "cache": {
+        "write": 0,
+        "read": 0
+      }
+    }
+  ],
+  "review": {
+    "R1": "unscored",
+    "R2": "unscored",
+    "R3": "unscored",
+    "note": "No final answer before wall limit"
+  }
+}

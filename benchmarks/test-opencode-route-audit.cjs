@@ -33,3 +33,10 @@ test('reports a failed native call without inferring that Markdown was read',()=
   assert.equal(r.exactMotionLoaded,false);
   assert.equal(r.sessionErrors,1);
 });
+
+test('counts a repeated body as duplicate loading, not a new route',()=>{
+  const r=run(text,line('magpie-interaction'),line('magpie-interaction'),start,answer,finish);
+  assert.equal(r.toolCalls.length,2);
+  assert.deepEqual(r.repeatedSuccessfulSkills,['magpie-interaction']);
+  assert.equal(r.exactMotionLoaded,false);
+});

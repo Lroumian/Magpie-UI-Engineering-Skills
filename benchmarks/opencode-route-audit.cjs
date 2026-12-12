@@ -31,6 +31,13 @@ function audit(raw, resolveSkill) {
     }
     return result;
   });
+  const seen = new Set();
+  const repeated = new Set();
+  for (const call of toolCalls) {
+    if (!call.exactBody) continue;
+    if (seen.has(call.name)) repeated.add(call.name);
+    seen.add(call.name);
+  }
   const last=events.findLastIndex(e=>e.type==='step_finish');
   const reason=events[last]?.part?.reason;
   const begin=events.slice(0,last).findLastIndex(e=>e.type==='step_start');
@@ -39,6 +46,7 @@ function audit(raw, resolveSkill) {
   return {
     schemaVersion:1,
     toolCalls,
+    repeatedSuccessfulSkills:[...repeated],
     exactMotionLoaded:toolCalls.some(t=>t.name==='magpie-motion' && t.exactBody),
     sessionErrors:events.filter(e=>e.type==='error').length,
     finalAnswerCompleted:/[\p{L}\p{N}]/u.test(response),

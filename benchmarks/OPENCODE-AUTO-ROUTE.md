@@ -35,3 +35,17 @@ node --test benchmarks/test-opencode-route-audit.cjs
 > 先用 magpie-motion 审查设置抽屉，给出实际加载证据。验证关闭中重开仍保持打开，运行中启用减动效立即落到打开态、旧动画停止，取消减动效不重播。先不改代码。
 
 这是一条操作建议，非测试中的提示。下一步在原题末尾只加一句「先查看项目可用的技能，合适时再加载」，仍不点名，探测通用提示能否触发该宿主的选择。不会把这个新提示计成原基准的同题复验。
+
+## 仅加一句通用提醒
+
+保持原题和固定项目技能字节，另外加一句 `First check the project's available skills and load a relevant one if it exists.`。这属于**提示查阅但未点名**，与完全不提醒不是一组，不改动上文原始对照。用本地目录准备命令生成匹配的输入（不启动模型、不联网、不改已有目录）：
+
+```sh
+python benchmarks/opencode-prepare-probe.py ./new-probe --variant generic-hint --installation installed
+```
+
+用 `plain` 重建不加句子的输入，用 `absent` 排除安装目录。命令仅写一个新目录，提供配置、提示、新 HOME 目录和技能哈希；仍需手动就绪同版本的本地模型服务，切到新目录里的 `project` 再运行。使用它生成的配置只指向本机端口，模型服务不会被脚本自动下载或启动。OpenCode 1.19.6 首读配置时会插入 `$schema`；比较配置哈希时分清宿主读取前后。正式运行与[明确点名的命令](OPENCODE-TOOL-CALL.md)相同，但参数换成新目录中的 `prompt.txt`。
+
+**实测：触发了调用，但路由没对。** 装包组发现 7 项，随后三次成功调用均返回了相同的 `magpie-interaction` 正文，未调用 `magpie-motion`。三次已完成步骤的输入分别为 2,922、4,585、6,247 tokens（不可将三者视为不同新内容），420 秒到限时没有最终答复，因此 R1–R3 留空，不写成 0 分。见[结构化回执](results/opencode-generic-hint.json)。没有用新提示替换原对照，也不能从一次循环推断其他模型一定会选错。
+
+下一轮先在隔离项目给 Motion 与 Interaction 的描述划清边界，用同一条增补后的题面和同模型复测；验证前不修改正式技能的任务描述。

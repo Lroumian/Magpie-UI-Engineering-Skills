@@ -19,6 +19,7 @@ benchmarks/nexus-flow-check.cjs
 benchmarks/nexus-local-ab.py
 benchmarks/nexus-motion.cjs
 benchmarks/nexus-motion.test.cjs
+benchmarks/opencode-prepare-probe.py
 benchmarks/opencode-route-audit.cjs
 benchmarks/opencode-skill-receipt.cjs
 benchmarks/replay.py
@@ -27,6 +28,7 @@ benchmarks/results/disclosure-linux-chromium140.json
 benchmarks/results/nexus-local-qwen15b-linux.json
 benchmarks/results/nexus-local-qwen7b-linux.json
 benchmarks/results/opencode-auto-route-pair.json
+benchmarks/results/opencode-generic-hint.json
 benchmarks/results/opencode-motion-load.json
 benchmarks/results/todomvc-baseline-chromium.json
 benchmarks/results/todomvc-baseline-webkit.json
@@ -43,6 +45,7 @@ benchmarks/test-capture.cjs
 benchmarks/test-disclosure-perf.cjs
 benchmarks/test-opencode-route-audit.cjs
 benchmarks/test-opencode-skill-receipt.cjs
+benchmarks/test_opencode_prepare_probe.py
 benchmarks/test_replay.py
 benchmarks/test_review.py
 benchmarks/todomvc-edit-check.cjs

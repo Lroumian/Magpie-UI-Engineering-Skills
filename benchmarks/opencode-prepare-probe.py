@@ -1,0 +1,79 @@
+"""Stage a small synthetic probe. Does not install a runtime or run inference."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import shutil
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = ROOT / "benchmarks" / "tasks" / "opencode-drawer-route.txt"
+NAMES = (
+    "magpie-ui-engineering", "magpie-motion", "magpie-interaction",
+    "magpie-layout", "magpie-design-system", "magpie-components", "magpie-ui-review",
+)
+EXPECTED_BASE = "42ddaea1c11c541cd4102ad970e8d44f54c62d3d9a8a07693e6322edb105fa64"
+HINT = b"First check the project's available skills and load a relevant one if it exists.\n"
+
+# Fixed loopback URL and dummy token. A benchmark cannot point this config at a hosted provider.
+CONFIG = """{
+  "model": "loopback/qwen-local",
+  "small_model": "loopback/qwen-local",
+  "enabled_providers": ["loopback"],
+  "autoupdate": false,
+  "share": "disabled",
+  "permission": { "*": "deny", "skill": "allow" },
+  "provider": {
+    "loopback": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "local test server",
+      "options": { "baseURL": "http://127.0.0.1:19863/v1", "apiKey": "local-synthetic-only" },
+      "models": { "qwen-local": { "name": "Qwen local", "tool_call": true, "limit": {"context": 8192, "output": 512} } }
+    }
+  }
+}
+"""
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def prepare(out, variant, installed):
+    base = BASE.read_bytes()
+    if sha(base) != EXPECTED_BASE:
+        raise ValueError("Unexpected base task bytes; do not change a frozen probe")
+    prompt = base + (HINT if variant == "generic-hint" else b"")
+    out.mkdir()
+    work = out / "project"
+    work.mkdir()
+    (out / "home").mkdir()
+    (work / "opencode.json").write_bytes(CONFIG.encode("ascii"))
+    (out / "prompt.txt").write_bytes(prompt)
+    skill_hashes = {}
+    if installed:
+        target = work / ".opencode" / "skills"
+        target.mkdir(parents=True)
+        for name in NAMES:
+            shutil.copytree(ROOT / "skills" / name, target / name)
+            skill_hashes[name] = sha((target / name / "SKILL.md").read_bytes())
+    return {
+        "variant": variant, "installed": installed, "promptSha256": sha(prompt),
+        "hostConfigBeforeOpenCodeSha256": sha(CONFIG.encode("ascii")), "skillSha256": skill_hashes,
+    }
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("output", type=Path, help="New directory whose parent already exists")
+    p.add_argument("--variant", choices=["plain", "generic-hint"], required=True)
+    p.add_argument("--installation", choices=["installed", "absent"], required=True)
+    args = p.parse_args()
+    try:
+        manifest = prepare(args.output, args.variant, args.installation == "installed")
+    except (OSError, ValueError) as exc:
+        p.error(str(exc))
+    print(json.dumps(manifest, indent=2))
+
+
+if __name__ == "__main__":
+    main()
