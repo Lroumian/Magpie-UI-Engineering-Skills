@@ -1,12 +1,25 @@
 <p align="center">
-  <img src="docs/assets/cover.svg" alt="Magpie UI Engineering Skills: motion, interactions, and design systems backed by source evidence" width="100%">
+  <img src="docs/assets/cover.svg" alt="Magpie UI Engineering Skills" width="100%">
 </p>
 
 # Magpie UI Engineering Skills
 
-**把 Magpie 好用的地方做成可以复用的工程技能。** 连续开合时从当前帧接着走、异步保存失败不丢输入、键盘关窗后回到原位。适用于管理台、SaaS、桌面应用和 Web，不是 Magpie 的主题复刻。
+**给 Codex、Claude Code 和 OpenCode 的 UI 工程技能包。** 面向管理台、SaaS 和桌面应用：弹窗快速开关时从当前画面接着走，异步操作失败不清空草稿，按 Esc 关闭后焦点回到触发按钮。
 
-[试一下](#动效演示) · [快速安装](#快速安装) · [第一次使用](#第一次使用) · [技能地图](#技能地图) · [版本记录](CHANGELOG.md) · [当前完成度](docs/STATUS.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-2d7468)](LICENSE)
+[中文](README.md) · [English](README.en.md) · [看动效](#动效演示) · [快速安装](#快速安装) · [验证状态](docs/STATUS.md)
+
+从 Magpie 的界面实现提炼可迁移的方法。每个专项技能都区分**源码事实、工程推论、独立改进**，附固定提交引用、原创示例和可复跑的浏览器检查。
+
+## 动效演示
+
+<p align="center">
+  <img src="docs/assets/motion-demo.gif" alt="面板在动画途中反向时，从当前位置继续而不是跳回初态" width="704">
+</p>
+
+[打开可反转面板](skills/magpie-motion/examples/reversible-panel.html) · [看键盘可操作的分配预览](skills/magpie-layout/examples/policy-preview.html) · [更多示例](docs/DEMO.md)
+
+下载仓库后直接打开本地 HTML；看演示不需要安装工具、API 或模型。
 
 ## 快速安装
 
@@ -18,7 +31,7 @@
 | Claude Code | 用[仓库市场入口](docs/INSTALL.md#claude-code仓库市场入口)，或用上面的跨工具安装方式，选其一。 |
 | Magpie 管理多个 Agent | [导入 Library 后按项目分发](docs/INSTALL.md#magpie一次导入分发给多个工具)。 |
 
-在**要做 UI 的项目根目录**执行（Node.js 22.20+）。第一条只列出七个技能；第二条执行安装；终端会按环境选择或提示选择。不需要先改全局配置。
+在**要做 UI 的项目根目录**执行（Node.js 22.20+）。第一条只列出七个技能；第二条执行安装；在安装提示中选择项目级范围，不必改全局配置。
 
 ```sh
 npx skills add Lroumian/Magpie-UI-Engineering-Skills --list
@@ -29,41 +42,30 @@ npx skills add Lroumian/Magpie-UI-Engineering-Skills
 
 ## 第一次使用
 
-在安装过的项目里新开一轮对话，粘贴这句。先评审，不碰你的代码：
+先拿项目里一个现有弹窗试手。把这句发给编码助手：
 
-> 用 magpie-ui-engineering 评审当前项目的设置弹窗，先不改代码。先告诉我你实际加载了哪个主技能和为什么，再检查快速关闭重开、减动效、关闭后的焦点。给我能复现的问题、源码文件和最小改动建议。没找到技能就明说，不要假装已经加载。
-
-理想的首轮结果不是一堆样式建议，而是 **指出复现路径、代码位置和怎么验收**。如果宿主没发现入口，先检查当前项目目录及安装位置。已经安装但没有运行模型实测的宿主，不宣称会自动选对技能。
+> 用 magpie-motion 评审当前设置弹窗，先不改代码。检查快速关开时会不会闪回、系统开启减动效后能不能正常用、按 Esc 后焦点有没有回到打开按钮。给出复现步骤、对应文件和最小改动建议。没找到 Skill 就直接说。
 
 ## 技能地图
 
-| 你的任务 | 先开这个 |
+| Skill | 什么时候打开 |
 |---|---|
-| 不知道该加载哪些技能 | [统一入口](skills/magpie-ui-engineering/SKILL.md) |
-| 做开合、切换、打断与反转 | [Motion](skills/magpie-motion/SKILL.md) |
-| 处理焦点、快捷键、拖拽与反馈 | [Interaction](skills/magpie-interaction/SKILL.md) |
-| 做主题、语义色、视觉层级 | [Design System](skills/magpie-design-system/SKILL.md) |
-| 做编辑器、异步表单、菜单和表格 | [Components](skills/magpie-components/SKILL.md) |
-| 做桌面分栏、窄屏和容器布局 | [Layout](skills/magpie-layout/SKILL.md) |
-| 把视觉与交互变成可重跑的验收 | [UI Review](skills/magpie-ui-review/SKILL.md) |
-
-## 动效演示
-
-![原创面板演示：中途反向切换后动画从当前画面继续](docs/assets/motion-demo.gif)
-
-![原创任务分配预览：每项用可见文字标明团队，不靠颜色区分](docs/assets/policy-preview.webp)
-
-下载仓库后，用浏览器打开[可反转面板](skills/magpie-motion/examples/reversible-panel.html)或[分配策略预览](skills/magpie-layout/examples/policy-preview.html)的本地文件。策略预览可用键盘切换，只给实际变化的小标记加动效。无需安装、API 或模型。[看完整示例展厅和 Windows 打开方式](docs/DEMO.md)。
+| [Engineering](skills/magpie-ui-engineering/SKILL.md) | 需求涉及多块 UI，不确定先用哪个技能 |
+| [Motion](skills/magpie-motion/SKILL.md) | 做弹窗开合、切换、动效打断和减动效 |
+| [Interaction](skills/magpie-interaction/SKILL.md) | 做菜单、焦点、快捷键、拖拽和反馈 |
+| [Design System](skills/magpie-design-system/SKILL.md) | 做语义色、视觉层级、主题和图标降级 |
+| [Components](skills/magpie-components/SKILL.md) | 做异步表单、编辑器、表格和菜单 |
+| [Layout](skills/magpie-layout/SKILL.md) | 做桌面分栏、窄屏适配和工具栏收纳 |
+| [UI Review](skills/magpie-ui-review/SKILL.md) | 把 UI 评审变成可复跑的验收 |
 
 ## 证据与验证
 
-- [按需加载预算](docs/CONTEXT-BUDGET.md)：首轮只打开入口与一个主技能；统计文件体积，不估算账单。
-- [研究覆盖](docs/COVERAGE.md) · [浏览器回归](docs/BROWSER-TESTS.md)：准备好 Playwright 后，`node scripts/ui-check.cjs` 快测动效、菜单和工具栏；用 `--list` 选范围，或加 `--json` 将结果交给 AI 或 CI；失败报告附对应 Skill 规则和单项复跑命令。
-- [长表单动效实测](benchmarks/DISCLOSURE-PERF.md)：同一浮层对照高度动画与即时展开，附命令和原始数据。
-- [有 / 无 Skills 对照协议](benchmarks/PROTOCOL.md)含固定题面、[关键状态截图](benchmarks/SCREENSHOTS.md)与盲测复跑命令；`python benchmarks/smoke.py` 可在已安装 Node.js Playwright 的环境验证评测能否抓住已知缺陷。
-- [加载提示时序夹具](benchmarks/WAIT-CUE.md)：快任务已完成但占位仍在时，不误报「仍在加载」。
-- 应用验证：[Nexus 文档策略页](benchmarks/NEXUS-FLOW-AB.md) 与 [TodoMVC 待办列表](benchmarks/TODOMVC-TRANSFER.md)。已做浏览器基线，不等于模型对照。
+- **浏览器：** Chromium 和 WebKit 各通过 50 项回归。范围和复跑命令见[浏览器测试](docs/BROWSER-TESTS.md)。
+- **真实应用：** [Nexus Docs 的策略切换](benchmarks/NEXUS-FLOW-AB.md)和 [TodoMVC 的键盘编辑](benchmarks/TODOMVC-TRANSFER.md)已有独立验证，不能拿它当模型提升证据。
+- **宿主：** Linux 隔离环境验证了 Codex、Claude Code、OpenCode 能识别七项技能；自动选用、强模型产出、Windows 原生和真实读屏仍待验证。详见[完成度](docs/STATUS.md)。
 
-- 每个专项技能将 **源码事实 / 可迁移推论 / 独立改进** 分开，引用固定 Git 提交与行号。
-- `python tests/check_pack.py` 检查技能；`python tests/install_test.py` 检查安装边界。[更多复现方式](docs/INSTALL.md#开发者复验)。
-- 参考 [yetone/magpie](https://github.com/yetone/magpie)（[MIT](https://github.com/yetone/magpie/blob/7a221222aba91424976620debf5dfd2fc5acce59/LICENSE)）。独立项目，不打包上游应用代码、字体或品牌素材。
+[源码覆盖](docs/COVERAGE.md) · [上下文预算](docs/CONTEXT-BUDGET.md) · [对照协议](benchmarks/PROTOCOL.md) · [版本记录](CHANGELOG.md)
+
+## 许可证与致谢
+
+本仓库原创内容按 [MIT License](LICENSE) 发布。灵感与源码证据来自 [yetone/magpie](https://github.com/yetone/magpie)。本项目独立维护，不是 Magpie 官方项目；上游材料的权利和许可保持不变，详见[来源与致谢](NOTICE.md)。

@@ -1,6 +1,9 @@
 .claude-plugin/marketplace.json
 .claude-plugin/plugin.json
 CHANGELOG.md
+LICENSE
+NOTICE.md
+README.en.md
 README.md
 benchmarks/DISCLOSURE-PERF.md
 benchmarks/NEXUS-FLOW-AB.md

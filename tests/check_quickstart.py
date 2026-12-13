@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def validate(root):
     checked = 0
     sources = (
-        "README.md", "docs/INSTALL.md", "docs/DEMO.md", "docs/STATUS.md",
+        "README.md", "README.en.md", "NOTICE.md", "docs/INSTALL.md", "docs/DEMO.md", "docs/STATUS.md",
         "benchmarks/SCREENSHOTS.md", "benchmarks/WAIT-CUE.md",
         "benchmarks/NEXUS-LOCAL-CONTEXT.md", "benchmarks/NEXUS-LAYOUT-PAIR.md",
         "skills/magpie-interaction/references/manual-tab-load.md",
